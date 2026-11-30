@@ -689,6 +689,7 @@ export default function PerformanceContent({ role, chineuseTrigramme }: Performa
   const classementChineuses = useMemo(() => {
     // Accumule ca + ventes + marge brute (prix - achat) par trigramme.
     const map = new Map<string, { ca: number; ventes: number; margeBrute: number }>()
+    const achParMois = new Map<string, { ca: number; margeBrute: number; port: number }>()
 
     ventesCurrentMonth.forEach(v => {
       const tri = (v as any).trigramme || 'unknown'
@@ -707,6 +708,24 @@ export default function PerformanceContent({ role, chineuseTrigramme }: Performa
         ventes: current.ventes + 1,
         margeBrute: current.margeBrute + margeBruteVente,
       })
+      // Acheteuse : on regroupe par mois pour déduire sa commission (palier 4K€/mois).
+      if (tri === ACHETEUSE_TRIGRAMME) {
+        const d = getDateVente(v)
+        const key = d ? `${d.getFullYear()}-${d.getMonth()}` : '?'
+        const m = achParMois.get(key) || { ca: 0, margeBrute: 0, port: 0 }
+        const fraisPort = (v as any).fraisPort ?? (produit as any)?.fraisPort ?? 0
+        achParMois.set(key, {
+          ca: m.ca + prixVente,
+          margeBrute: m.margeBrute + margeBruteVente,
+          port: m.port + (typeof fraisPort === 'number' && margeBruteVente > 0 ? fraisPort : 0),
+        })
+      }
+    })
+    // Commission acheteuse : même base que le P&L (marge HT − port − bonus vendeuse − frais paiement).
+    let commissionAch = 0
+    achParMois.forEach(m => {
+      const base = margeTtcVersHt(m.margeBrute) - m.port - m.ca * TAUX_BONUS_VENDEUSE - m.ca * TAUX_FRAIS_PAIEMENT
+      commissionAch += calcCommissionAchat(Math.round(base))
     })
 
     return Array.from(map.entries())
@@ -718,8 +737,9 @@ export default function PerformanceContent({ role, chineuseTrigramme }: Performa
         const taux = dep?.taux ?? 0
         // NR/ACH : marge nette HT = (prixVente − prixAchat) ÷ 1,20 (TVA sur marge)
         // Autres : bénéf = ca × taux% (rétrocession)
+        // ACH : marge après commission de l'acheteuse.
         const benef = isNR
-          ? Math.round(margeTtcVersHt(data.margeBrute))
+          ? Math.round(margeTtcVersHt(data.margeBrute)) - (tri === ACHETEUSE_TRIGRAMME ? commissionAch : 0)
           : Math.round(data.ca * taux / 100)
         return {
           key: tri,
