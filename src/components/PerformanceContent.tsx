@@ -727,6 +727,10 @@ export default function PerformanceContent({ role, chineuseTrigramme }: Performa
       const base = margeTtcVersHt(m.margeBrute) - m.port - m.ca * TAUX_BONUS_VENDEUSE - m.ca * TAUX_FRAIS_PAIEMENT
       commissionAch += calcCommissionAchat(Math.round(base))
     })
+    // Chineuses sans vente sur la période : affichées à zéro en fin de classement.
+    deposants.forEach(d => {
+      if (d.trigramme && !map.has(d.trigramme)) map.set(d.trigramme, { ca: 0, ventes: 0, margeBrute: 0 })
+    })
 
     return Array.from(map.entries())
       .map(([tri, data]) => {
