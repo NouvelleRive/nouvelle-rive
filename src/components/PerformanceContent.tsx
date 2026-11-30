@@ -55,6 +55,7 @@ type Deposant = {
   trigramme?: string
   type?: string
   taux?: number
+  archivee?: boolean
   'Catégorie de rapport'?: { label?: string; idsquare?: string }[]
 }
 
@@ -685,6 +686,15 @@ export default function PerformanceContent({ role, chineuseTrigramme }: Performa
     return dep?.trigramme || chineuseKey.substring(0, 3).toUpperCase()
   }
 
+  // Archive une chineuse : elle n'apparaît plus à zéro dans le classement
+  // (si elle vend à nouveau, elle réapparaît avec ses ventes).
+  const archiverChineuse = async (tri: string, nom: string) => {
+    const dep = deposants.find(d => d.trigramme === tri)
+    if (!dep || !confirm(`Archiver ${nom.toUpperCase()} ?`)) return
+    await setDoc(doc(db, 'chineuse', dep.id), { archivee: true }, { merge: true })
+    setDeposants(prev => prev.map(d => d.id === dep.id ? { ...d, archivee: true } : d))
+  }
+
   // Classement chineuses - groupé par trigramme
   const classementChineuses = useMemo(() => {
     // Accumule ca + ventes + marge brute (prix - achat) par trigramme.
@@ -737,7 +747,7 @@ export default function PerformanceContent({ role, chineuseTrigramme }: Performa
     const deductionAch = commissionAch + Math.round(fraisAch) + fixeAch
     // Chineuses sans vente sur la période : affichées à zéro en fin de classement.
     deposants.forEach(d => {
-      if (d.trigramme && !map.has(d.trigramme)) map.set(d.trigramme, { ca: 0, ventes: 0, margeBrute: 0 })
+      if (d.trigramme && !d.archivee && !map.has(d.trigramme)) map.set(d.trigramme, { ca: 0, ventes: 0, margeBrute: 0 })
     })
 
     return Array.from(map.entries())
@@ -1393,6 +1403,7 @@ export default function PerformanceContent({ role, chineuseTrigramme }: Performa
                                     {c.trigramme}
                                   </div>
                                   <span className="font-medium text-gray-900">{c.nom.toUpperCase()}</span>
+                                  {c.ventes === 0 && <button onClick={() => archiverChineuse(c.trigramme, c.nom)} className="ml-auto text-[10px] text-gray-400 hover:text-red-500">Archiver</button>}
                                 </div>
                               </td>
                               <td className="py-1.5 px-1.5 text-right font-semibold text-gray-900"><span className="whitespace-nowrap">{formatPrix(c.ca)} €</span></td>
@@ -1424,6 +1435,7 @@ export default function PerformanceContent({ role, chineuseTrigramme }: Performa
                           <div className="flex items-center gap-2">
                             <div className="w-6 h-6 rounded-full bg-gradient-to-br from-[#22209C] to-purple-500 flex items-center justify-center text-white font-bold" style={{ fontSize: '9px' }}>{c.trigramme}</div>
                             <span className="font-medium text-gray-900">{c.nom.toUpperCase()}</span>
+                                  {c.ventes === 0 && <button onClick={() => archiverChineuse(c.trigramme, c.nom)} className="ml-auto text-[10px] text-gray-400 hover:text-red-500">Archiver</button>}
                           </div>
                         </td>
                         <td className="py-1.5 px-1.5 text-right font-semibold text-gray-900 whitespace-nowrap">{formatPrix(c.ca)} €</td>
