@@ -19,7 +19,7 @@ const locationId = "L9SXWZQHWAJF4";
 // le ticket affiche prix de départ + ligne « <Libellé> -X % ».
 // L'opération (id, label, debut, fin) est recopiée sur le produit (`operationRemise`)
 // par l'app, car les functions ne peuvent pas importer la lib du site.
-const OPERATION_PAR_DEFAUT = { label: "Black Week", debut: "2026-11-23", fin: "2026-11-29" };
+const OPERATION_PAR_DEFAUT = { label: "Black Week", debut: "2026-11-23", fin: "2026-12-06" };
 const bwNom = (op, pct) => `${op.label} -${pct} %`;
 
 async function bwTrouverRegle(op, pct) {

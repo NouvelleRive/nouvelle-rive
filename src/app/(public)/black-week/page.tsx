@@ -6,7 +6,7 @@ export const revalidate = 21600
 
 export const metadata: Metadata = {
   title: 'BLACK WEEK — pièces vintage en réduction',
-  description: 'Black Week NOUVELLE RIVE : vintage, archives, designers et luxe à prix réduit, jusqu’au 29 novembre.',
+  description: 'Black Week NOUVELLE RIVE : vintage, archives, designers et luxe à prix réduit, jusqu’au 6 décembre.',
   alternates: { canonical: 'https://www.nouvellerive.eu/black-week' },
 }
 

@@ -43,7 +43,7 @@ export const BLACK_WEEK_2026: OperationRemise = {
   id: 'blackweek2026',
   label: 'Black Week',
   debut: '2026-11-23',
-  fin: '2026-11-29',
+  fin: '2026-12-06',
   partNR: 0.5,
   plafonds: [
     { tauxComMin: 40, remiseMax: 50 },
