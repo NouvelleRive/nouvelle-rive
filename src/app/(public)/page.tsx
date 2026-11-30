@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import BoutiqueListing from '@/components/BoutiqueListing'
 import { getCoupsDeCoeurServer } from '@/lib/produitsServer'
 import { getCloudinaryUrl, getCloudinarySrcSet, CLOUDINARY_GRID_SIZES } from '@/lib/cloudinary'
+import { OPERATION_EN_COURS, operationActive } from '@/lib/remiseOperation'
+import BlackWeekPage from './black-week/page'
 
 export const revalidate = 3600
 
@@ -28,6 +30,8 @@ export const metadata: Metadata = {
 }
 
 export default async function HomePage() {
+  // Pendant une opération de remise, l'accueil affiche directement la sélection remisée
+  if (operationActive(OPERATION_EN_COURS)) return <BlackWeekPage />
   const initialProduits = await getCoupsDeCoeurServer(50)
   // Précharge les 4 premières vignettes dans le <head> du HTML pour que le navigateur les télécharge
   // avant même de parser le corps de la page (React 19 hisse les <link> dans <head>).
