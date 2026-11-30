@@ -5,8 +5,8 @@ import { getAllBoutiqueProduitsServer } from '@/lib/produitsServer'
 export const revalidate = 21600
 
 export const metadata: Metadata = {
-  title: 'BLACK WEEK — pièces vintage en réduction',
-  description: 'Black Week NOUVELLE RIVE : vintage, archives, designers et luxe à prix réduit, jusqu’au 6 décembre.',
+  title: 'CYBER WEEK — pièces vintage en réduction',
+  description: 'Cyber Week NOUVELLE RIVE : vintage, archives, designers et luxe à prix réduit, jusqu’au 6 décembre.',
   alternates: { canonical: 'https://www.nouvellerive.eu/black-week' },
 }
 
@@ -20,8 +20,8 @@ export default async function BlackWeekPage() {
       initialProduits={remisees.slice(0, 60)}
       allBoutiqueMode
       remiseOnly
-      h1Fr="BLACK WEEK"
-      h1En="BLACK WEEK"
+      h1Fr="CYBER WEEK"
+      h1En="CYBER WEEK"
     />
   )
 }

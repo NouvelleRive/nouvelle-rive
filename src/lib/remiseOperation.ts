@@ -24,6 +24,8 @@ export type OperationRemise = {
   id: string
   /** Libellé affiché (facture, ticket Square, UI). */
   label: string
+  /** Libellé affiché sur le site (nav, tags) s'il diffère de `label` (ex. prolongation « Cyber Week »). */
+  labelSite?: string
   /** Premier jour inclus, `yyyy-MM-dd`, heure de Paris. */
   debut: string
   /** Dernier jour inclus, `yyyy-MM-dd`, heure de Paris. */
@@ -42,6 +44,7 @@ export type OperationRemise = {
 export const BLACK_WEEK_2026: OperationRemise = {
   id: 'blackweek2026',
   label: 'Black Week',
+  labelSite: 'Cyber Week',
   debut: '2026-11-23',
   fin: '2026-12-06',
   partNR: 0.5,
@@ -59,7 +62,7 @@ export const BLACK_WEEK_2026: OperationRemise = {
 export const OPERATION_EN_COURS: OperationRemise = BLACK_WEEK_2026
 
 /** Libellé en capitales pour les badges (ex. « BLACK WEEK »). */
-export const libelleMaj = (op: OperationRemise) => op.label.toUpperCase()
+export const libelleMaj = (op: OperationRemise) => (op.labelSite || op.label).toUpperCase()
 
 /** Plafond d'une pièce : stock maison (NR/ACH) → plafondMaison ; chineuse → selon sa commission. */
 export function plafondPiece(op: OperationRemise, opts: { maison?: boolean; tauxCom?: number }): number {
