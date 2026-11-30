@@ -764,7 +764,7 @@ export default function PerformanceContent({ role, chineuseTrigramme }: Performa
         }
       })
       .filter(c => c.key !== 'unknown')
-      .sort((a, b) => b.ca - a.ca)
+      .sort((a, b) => (b.benef - a.benef) || (b.ca - a.ca))
   }, [ventesCurrentMonth, deposants, produitsMap, currentMonthStart, currentMonthEnd])
 
   // Top catégories
