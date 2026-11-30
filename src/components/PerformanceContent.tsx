@@ -727,6 +727,14 @@ export default function PerformanceContent({ role, chineuseTrigramme }: Performa
       const base = margeTtcVersHt(m.margeBrute) - m.port - m.ca * TAUX_BONUS_VENDEUSE - m.ca * TAUX_FRAIS_PAIEMENT
       commissionAch += calcCommissionAchat(Math.round(base))
     })
+    // Marge finale ACH (= « marge nette nette » du P&L) : on retire aussi port,
+    // bonus vendeuse, frais de paiement et fixe vendeuse (un forfait par mois écoulé).
+    let fraisAch = 0
+    achParMois.forEach(m => { fraisAch += m.port + m.ca * TAUX_BONUS_VENDEUSE + m.ca * TAUX_FRAIS_PAIEMENT })
+    const borneAch = currentMonthEnd.getTime() > Date.now() ? new Date() : currentMonthEnd
+    const fixeAch = borneAch < currentMonthStart ? 0 : eachMonthOfInterval({ start: currentMonthStart, end: borneAch })
+      .reduce((s, d) => s + fixeVendeuseMensuel(format(d, 'yyyy-MM-dd')), 0)
+    const deductionAch = commissionAch + Math.round(fraisAch) + fixeAch
     // Chineuses sans vente sur la période : affichées à zéro en fin de classement.
     deposants.forEach(d => {
       if (d.trigramme && !map.has(d.trigramme)) map.set(d.trigramme, { ca: 0, ventes: 0, margeBrute: 0 })
@@ -741,9 +749,9 @@ export default function PerformanceContent({ role, chineuseTrigramme }: Performa
         const taux = dep?.taux ?? 0
         // NR/ACH : marge nette HT = (prixVente − prixAchat) ÷ 1,20 (TVA sur marge)
         // Autres : bénéf = ca × taux% (rétrocession)
-        // ACH : marge après commission de l'acheteuse.
+        // ACH : marge finale (après frais, bonus acheteuse et fixe vendeuse).
         const benef = isNR
-          ? Math.round(margeTtcVersHt(data.margeBrute)) - (tri === ACHETEUSE_TRIGRAMME ? commissionAch : 0)
+          ? Math.round(margeTtcVersHt(data.margeBrute)) - (tri === ACHETEUSE_TRIGRAMME ? deductionAch : 0)
           : Math.round(data.ca * taux / 100)
         return {
           key: tri,
@@ -757,7 +765,7 @@ export default function PerformanceContent({ role, chineuseTrigramme }: Performa
       })
       .filter(c => c.key !== 'unknown')
       .sort((a, b) => b.ca - a.ca)
-  }, [ventesCurrentMonth, deposants, produitsMap])
+  }, [ventesCurrentMonth, deposants, produitsMap, currentMonthStart, currentMonthEnd])
 
   // Top catégories
   const topCategories = useMemo(() => {
