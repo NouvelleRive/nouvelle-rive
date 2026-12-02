@@ -145,11 +145,12 @@ export async function GET(req: NextRequest) {
     // Les codes uniques des relances J+7 sont regroupés (source panier-oublie-j7). Page admin rare → coût négligeable.
     codes.CLUBNR = codes.CLUBNR || 0
     codes.RELANCE_J7 = codes.RELANCE_J7 || 0
+    codes.PRENOM10 = bons.utilises || 0 // bons fidélité MERCI (PRÉNOM10)
     try {
       const cs = await adminDb.collection('codesPromoArticles').limit(300).get()
       for (const doc of cs.docs) {
         const x = doc.data() as any
-        if (x.actif === false || x.source === 'panier-oublie-j7') continue
+        if (x.source === 'panier-oublie-j7') continue // actifs ET inactifs : tous les codes
         codes[doc.id] = codes[doc.id] || 0
       }
     } catch { /* non bloquant */ }

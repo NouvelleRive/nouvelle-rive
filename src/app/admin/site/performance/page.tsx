@@ -284,7 +284,7 @@ export default function BackstagePerformancePage() {
                 <tbody>
                   {(() => {
                     const c = { CLUBNR: 0, RELANCE_J7: 0, ...(stats.codes || {}) } as Record<string, number>
-                    const libelle = (k: string) => k === 'CLUBNR' ? 'CLUBNR (bienvenue club, -10 %)' : k === 'RELANCE_J7' ? 'MERCI10… (panier oublié J+7, -10 %)' : k
+                    const libelle = (k: string) => k === 'CLUBNR' ? 'CLUBNR (bienvenue club, -10 %)' : k === 'RELANCE_J7' ? 'MERCI10… (panier oublié J+7, -10 %)' : k === 'PRENOM10' ? 'PRÉNOM10 (bons fidélité MERCI, -10 %)' : k
                     const lignes = Object.entries(c).sort((x, y) => y[1] - x[1])
                     return lignes.map(([k, n]) => (
                       <tr key={k} className="border-t">
