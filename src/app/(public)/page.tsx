@@ -56,10 +56,10 @@ const SELECTION_CHINEUSES = [
   'age-paris', 'nan-goldies', 'personal-seller', 'vintage-therapy', 'pardon-pardon',
 ]
 
-async function getChineuses(): Promise<HomeChineuse[]> {
+async function getChineuses(): Promise<{ selection: HomeChineuse[]; toutes: HomeChineuse[] }> {
   try {
     const all = await getChineusesLiteCached()
-    return all
+    const visibles = all
       .filter(c => c.displayOnWebsite === true && c.imageUrl)
       .map(c => ({
         nom: c.nom || c.uid,
@@ -72,16 +72,20 @@ async function getChineuses(): Promise<HomeChineuse[]> {
         descriptionEn: c.descriptionEn || '',
         video: c.videos?.[0] || '',
       }))
+    const selection = visibles
       .filter(c => SELECTION_CHINEUSES.includes(c.slug))
       .sort((a, b) => SELECTION_CHINEUSES.indexOf(a.slug) - SELECTION_CHINEUSES.indexOf(b.slug))
+    // Mosaïque : toutes les chineuses visibles sur le site (ordre alphabétique)
+    const toutes = [...visibles].sort((a, b) => a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base' }))
+    return { selection, toutes }
   } catch (err) {
     console.error('[home] getChineuses error:', err)
-    return []
+    return { selection: [], toutes: [] }
   }
 }
 
 export default async function HomePage() {
-  const [chineuses, favs] = await Promise.all([getChineuses(), getCoupsDeCoeurServer(50).catch(() => [])])
+  const [{ selection: chineuses, toutes: mosaique }, favs] = await Promise.all([getChineuses(), getCoupsDeCoeurServer(50).catch(() => [])])
   // Pièces fav : photo = imageUrls[0] (règle site), lien = fiche produit
   const favs12 = favs.filter(p => p.imageUrls?.[0]).slice(0, 12)
   const toHome = (p: (typeof favs12)[number]): HomeProduit => ({
@@ -122,6 +126,7 @@ export default async function HomePage() {
   return (
     <HomeAccueil
       chineuses={chineuses}
+      mosaique={mosaique}
       categories={CATEGORIES}
       favBlocs={favBlocs}
       operationActive={operationActive(OPERATION_EN_COURS)}

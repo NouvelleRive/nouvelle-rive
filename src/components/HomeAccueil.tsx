@@ -188,6 +188,90 @@ function AvisMobile({ lang }: { lang: 'fr' | 'en' }) {
   )
 }
 
+// Chineuse vedette : rotation automatique. Description tapée mot par mot ;
+// on passe à la suivante 8 s après le début (ou à la fin de l'animation si elle est plus longue).
+function ChineuseVedette({ chineuses, lang }: { chineuses: HomeChineuse[]; lang: 'fr' | 'en' }) {
+  const [k, setK] = useState(0)
+  const [n, setN] = useState(0)
+  const c = chineuses[k % chineuses.length]
+  const accroche = lang === 'en' ? c.accrocheEn || c.accroche : c.accroche
+  const description = (lang === 'en' ? c.descriptionEn || c.description : c.description) || ''
+  const mots = description.split(/(?<=\s)/)
+
+  useEffect(() => {
+    setN(0)
+    const debut = Date.now()
+    let i = 0
+    const frappe = setInterval(() => {
+      i++
+      setN(i)
+      if (i >= mots.length) clearInterval(frappe)
+    }, 45)
+    const fin = Math.max(8000, mots.length * 45 + 1500)
+    const suivante = setTimeout(() => setK(x => (x + 1) % chineuses.length), fin - (Date.now() - debut))
+    return () => { clearInterval(frappe); clearTimeout(suivante) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [k, lang])
+
+  const visible = mots.slice(0, n).join('')
+  return (
+    <div className="relative z-[2] bg-white" style={{ borderTop: '1px solid #000' }}>
+      <Link href={`/nos-creatrices/${c.slug}`} className="group block">
+        <div className="px-6 md:px-12 py-8 md:py-10 text-center">
+          <p className="uppercase font-bold group-hover:text-[#0000FF] transition-colors" style={{ fontSize: TITRE, letterSpacing: '-0.01em', lineHeight: 1.1 }}>{c.nom}</p>
+          {accroche && (
+            <p className="mt-3 uppercase text-xs tracking-widest" style={{ lineHeight: 1.9, color: bleu }}>{accroche}</p>
+          )}
+        </div>
+        <div className="grid grid-cols-2 md:h-[70vh]" style={{ borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
+          <div className="relative aspect-[3/4] md:aspect-auto md:h-full overflow-hidden bg-gray-100" style={{ borderRight: '1px solid #000' }}>
+            {c.video ? (
+              <div className="absolute inset-0">
+                <LazyAutoplayVideo key={c.slug} src={c.video} className="w-full h-full" />
+              </div>
+            ) : (
+              <img key={c.slug} src={c.imageUrl} alt={c.nom} className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: c.imagePosition }} />
+            )}
+          </div>
+          <div className="p-4 md:p-12 flex flex-col justify-center overflow-hidden">
+            <p className="relative" style={{ fontSize: 'clamp(12px, 1.1vw, 15px)', lineHeight: 1.8, color: '#222' }}>
+              {visible}
+              {n > 0 && n < mots.length && <span className="animate-pulse">|</span>}
+              <span aria-hidden style={{ visibility: 'hidden' }}>{description.slice(visible.length)}</span>
+            </p>
+            <span className="mt-6 uppercase underline-offset-4 group-hover:underline group-hover:text-[#0000FF]" style={{ fontSize: '10px', letterSpacing: '0.15em', fontWeight: 600 }}>
+              {t('Voir sa sélection', 'See her selection', lang)}
+            </span>
+          </div>
+        </div>
+      </Link>
+    </div>
+  )
+}
+
+// Mosaïque de toutes les chineuses, sur 3 lignes (défile au doigt sur mobile).
+function MosaiqueChineuses({ chineuses }: { chineuses: HomeChineuse[] }) {
+  if (chineuses.length === 0) return null
+  return (
+    <div
+      className="relative z-[2] bg-white grid grid-rows-3 grid-flow-col auto-cols-[22vw] md:auto-cols-[minmax(0,1fr)] overflow-x-auto md:overflow-hidden"
+      style={{ scrollbarWidth: 'none' }}
+    >
+      {chineuses.map(c => (
+        <Link key={c.slug} href={`/nos-creatrices/${c.slug}`} className="group relative aspect-square overflow-hidden" title={c.nom}>
+          <img
+            src={c.imageUrl}
+            alt={c.nom}
+            loading="lazy"
+            className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500"
+            style={{ objectPosition: c.imagePosition }}
+          />
+        </Link>
+      ))}
+    </div>
+  )
+}
+
 function ToutVoir({ href, lang }: { href: string; lang: 'fr' | 'en' }) {
   return (
     <div className="px-6 md:px-12 py-6">
@@ -206,11 +290,13 @@ export type HomeProduit = { id: string; nom: string; marque?: string; prix: numb
 
 export default function HomeAccueil({
   chineuses,
+  mosaique,
   categories,
   favBlocs,
   operationActive,
 }: {
   chineuses: HomeChineuse[]
+  mosaique: HomeChineuse[]
   categories: HomeCategorie[]
   favBlocs: { produits: HomeProduit[]; video: string }[]
   operationActive: boolean
@@ -218,7 +304,6 @@ export default function HomeAccueil({
   const lang = useLang()
   const collections = COLLECTIONS.filter(c => !c.operation || operationActive)
   const catRef = useRef<HTMLDivElement>(null)
-  const [vedette, setVedette] = useState(0)
 
   return (
     <main className="home-accueil" style={{ fontFamily: font }}>
@@ -475,97 +560,41 @@ export default function HomeAccueil({
       </section>
 
 
-      {/* Chineuses : une en grand à gauche (photo + texte), petites vignettes à droite.
-          Clic sur une vignette = elle passe en grand. */}
-      {chineuses.length > 0 && (() => {
-        const c = chineuses[vedette] || chineuses[0]
-        const accroche = lang === 'en' ? c.accrocheEn || c.accroche : c.accroche
-        const description = lang === 'en' ? c.descriptionEn || c.description : c.description
-        return (
-          <section className="home-transparent">
-            <div className="px-6 md:px-12 py-32 md:py-40">
-              <TypewriterSuite
-                blocs={[
-            {
-              text: t(
-                'Pour proposer le meilleur du vintage, nous recherchons les yeux et les cœurs les plus aiguisés de Paris. Nous avons créé au 8 rue des Ecouffes, cœur du Marais, un espace dédié. Chaque portant y est tenu par une chineuse ou créatrice indépendante. Voici leurs histoires.',
-                'To offer the very best of vintage, we look for the sharpest eyes and hearts in Paris. At 8 rue des Ecouffes, in the heart of the Marais, we created a dedicated space. Each rail is run by an independent vintage hunter or designer. Here are their stories.',
-                lang
-              ),
-              className: 'max-w-3xl uppercase font-bold tracking-wider',
-              style: { lineHeight: 1.7, fontSize: 'clamp(14px, 1.3vw, 17px)' },
-            },
-                ]}
-              />
-            </div>
-            <Link href="/nos-creatrices#titre" className="block px-6 md:px-12 pt-6 pb-6 group">
-              <h2
-                className="uppercase font-bold group-hover:text-[#0000FF] transition-colors"
-                style={{ fontSize: TITRE, letterSpacing: '-0.01em', lineHeight: 1.1 }}
+      {/* Chineuses : nom + accroche centrés en haut ; dessous moitié vidéo / moitié texte
+          (machine à écrire) ; passage à la suivante après 8 s (ou fin de l'animation si plus longue).
+          Puis mosaïque de toutes les chineuses + lien vers la page. */}
+      {chineuses.length > 0 && (
+        <section className="home-transparent">
+          <div className="px-6 md:px-12 py-32 md:py-40">
+            <TypewriterSuite
+              blocs={[
+                {
+                  text: t(
+                    'Pour proposer le meilleur du vintage, nous recherchons les yeux et les cœurs les plus aiguisés de Paris. Nous avons créé au 8 rue des Ecouffes, cœur du Marais, un espace dédié. Chaque portant y est tenu par une chineuse ou créatrice indépendante. Voici leurs histoires.',
+                    'To offer the very best of vintage, we look for the sharpest eyes and hearts in Paris. At 8 rue des Ecouffes, in the heart of the Marais, we created a dedicated space. Each rail is run by an independent vintage hunter or designer. Here are their stories.',
+                    lang
+                  ),
+                  className: 'max-w-3xl uppercase font-bold tracking-wider',
+                  style: { lineHeight: 1.7, fontSize: 'clamp(14px, 1.3vw, 17px)' },
+                },
+              ]}
+            />
+          </div>
+          <ChineuseVedette chineuses={chineuses} lang={lang} />
+          <MosaiqueChineuses chineuses={mosaique} />
+          <div className="relative z-[2] bg-white" style={{ borderBottom: '1px solid #000' }}>
+            <div className="px-6 md:px-12 py-6">
+              <Link
+                href="/nos-creatrices#titre"
+                className="uppercase underline-offset-4 hover:underline hover:text-[#0000FF] transition-colors"
+                style={{ fontSize: '10px', letterSpacing: '0.15em', fontWeight: 600 }}
               >
-                {t('Créatrices / Curateurices', 'Designers / Curators', lang)}
-              </h2>
-            </Link>
-            {/* Desktop : bloc à hauteur d'écran ; vidéo vedette en grand, vignettes réduites */}
-            <div className="grid grid-cols-1 md:grid-cols-12 md:h-[calc(100vh-50px)] bg-white" style={{ borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
-              {/* Vedette */}
-              <Link href={`/nos-creatrices/${c.slug}`} className="group grid grid-cols-2 md:grid-cols-[3fr_2fr] md:col-span-8 md:h-full md:min-h-0 border-b md:border-b-0 md:border-r border-black">
-                <div className="relative aspect-[3/4] md:aspect-auto md:h-full overflow-hidden bg-gray-100">
-                  {c.video ? (
-                    <div className="absolute inset-0">
-                      <LazyAutoplayVideo key={c.slug} src={c.video} className="w-full h-full" />
-                    </div>
-                  ) : (
-                    <img
-                      key={c.slug}
-                      src={c.imageUrl}
-                      alt={c.nom}
-                      className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                      style={{ objectPosition: c.imagePosition }}
-                    />
-                  )}
-                </div>
-                <div className="p-4 md:p-8 flex flex-col justify-center overflow-hidden">
-                  <p className="uppercase font-bold" style={{ fontSize: TITRE, letterSpacing: '-0.01em', lineHeight: 1.1 }}>{c.nom}</p>
-                  {accroche && (
-                    <p className="mt-4 uppercase text-xs tracking-widest" style={{ lineHeight: 1.9, color: bleu }}>{accroche}</p>
-                  )}
-                  {description && (
-                    <p className="mt-3 md:mt-4 line-clamp-5 md:line-clamp-[8]" style={{ fontSize: '12px', lineHeight: 1.7, color: '#333' }}>{description}</p>
-                  )}
-                  <span className="mt-6 uppercase underline-offset-4 group-hover:underline group-hover:text-[#0000FF]" style={{ fontSize: '10px', letterSpacing: '0.15em', fontWeight: 600 }}>
-                    {t('Voir sa sélection', 'See her selection', lang)}
-                  </span>
-                </div>
+                {t('Toutes les découvrir', 'Discover them all', lang)}
               </Link>
-              {/* Vignettes */}
-              <div className="grid grid-cols-3 md:col-span-4 md:h-full md:min-h-0 md:auto-rows-fr md:overflow-hidden">
-                {chineuses.map((v, i) => i === vedette ? null : (
-                  <button
-                    key={v.slug}
-                    type="button"
-                    onClick={() => setVedette(i)}
-                    className="group md:min-h-0 flex flex-col text-left"
-                    title={v.nom}
-                  >
-                    <div className="relative aspect-[3/4] md:aspect-auto md:flex-1 md:min-h-0 overflow-hidden bg-gray-100">
-                      <img
-                        src={v.imageUrl}
-                        alt={v.nom}
-                        loading="lazy"
-                        className="absolute inset-0 w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition duration-500"
-                        style={{ objectPosition: v.imagePosition }}
-                      />
-                    </div>
-                    <p className="px-2 py-1.5 uppercase font-semibold truncate group-hover:text-[#0000FF]" style={{ fontSize: '9px' }}>{v.nom}</p>
-                  </button>
-                )).filter(Boolean).slice(0, 9)}
-              </div>
             </div>
-            <ToutVoir href="/nos-creatrices#titre" lang={lang} />
-          </section>
-        )
-      })()}
+          </div>
+        </section>
+      )}
     </main>
   )
 }
