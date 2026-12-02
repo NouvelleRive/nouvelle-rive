@@ -137,10 +137,10 @@ export default function HomeAccueil({
       `}</style>
 
       {/* Présentation : une ligne, fond transparent (mots PARIS / VINTAGE / LE MARAIS visibles derrière) */}
-      <section className="home-transparent px-6 md:px-12 py-10 md:py-14" style={{ borderBottom: '1px solid #000' }}>
+      <section className="home-transparent px-6 md:px-12 pt-10 md:pt-14">
         <h1
           className="uppercase font-semibold"
-          style={{ fontSize: 'clamp(12px, 1.4vw, 14px)', letterSpacing: '0.06em', lineHeight: 1.6, color: '#1e40af' }}
+          style={{ fontSize: 'clamp(12px, 1.4vw, 14px)', letterSpacing: '0.06em', lineHeight: 1.6, color: bleu }}
         >
           <Typewriter text={t('Nous ne sommes pas qu’un physique.', 'We are more than a pretty face.', lang)} />
         </h1>
@@ -155,8 +155,8 @@ export default function HomeAccueil({
 
       {/* Chineuses */}
       {chineuses.length > 0 && (
-        <section>
-          <Link href="/nos-creatrices#titre" className="block px-6 md:px-12 pt-14 pb-8 group">
+        <section className="home-transparent">
+          <Link href="/nos-creatrices#titre" className="block px-6 md:px-12 pt-10 pb-8 group">
             <h2
               className="uppercase font-bold group-hover:text-[#0000FF] transition-colors"
               style={{ fontSize: 'clamp(26px, 5vw, 72px)', letterSpacing: '-0.03em', lineHeight: 0.95 }}
@@ -173,7 +173,7 @@ export default function HomeAccueil({
                 <Link
                   key={`${c.slug}-${i}`}
                   href={`/nos-creatrices/${c.slug}`}
-                  className="group shrink-0 w-[62vw] sm:w-[34vw] md:w-[24vw] lg:w-[19vw]"
+                  className="group shrink-0 w-[62vw] sm:w-[34vw] md:w-[24vw] lg:w-[19vw] bg-white"
                   style={{ borderRight: '1px solid #000' }}
                   aria-hidden={i >= chineuses.length}
                   tabIndex={i >= chineuses.length ? -1 : undefined}
@@ -385,6 +385,16 @@ export default function HomeAccueil({
           </div>
         </section>
       )}
+      {/* Pied de page */}
+      <footer className="relative z-[2] bg-white px-6 md:px-12 py-10 flex flex-wrap gap-x-8 gap-y-3 uppercase" style={{ fontSize: '10px', letterSpacing: '0.15em' }}>
+        <Link href="/journal" className="hover:text-[#0000FF]">Journal</Link>
+        <Link href="/faq#titre" className="hover:text-[#0000FF]">FAQ</Link>
+        <Link href="/legal/retours" className="hover:text-[#0000FF]">{t('Retours', 'Returns', lang)}</Link>
+        <Link href="/legal/mentions-cgv" className="hover:text-[#0000FF]">{t('Mentions & CGV', 'Legal & T&Cs', lang)}</Link>
+        <Link href="/legal/confidentialite" className="hover:text-[#0000FF]">{t('Confidentialité', 'Privacy', lang)}</Link>
+        <a href="https://www.instagram.com/nouvellerive/" target="_blank" rel="noopener noreferrer" className="hover:text-[#0000FF]">Instagram</a>
+        <a href="https://www.tiktok.com/@nouvelle.rive" target="_blank" rel="noopener noreferrer" className="hover:text-[#0000FF]">TikTok</a>
+      </footer>
     </main>
   )
 }

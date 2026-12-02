@@ -150,6 +150,37 @@ export default function NavbarPublic() {
     })),
   ]
 
+  // Accueil (nav en carreaux) : libellés courts, FAQ/Journal en pied de page, SHOP avant les créatrices
+  const HOME_LABELS: Record<string, [string, string]> = {
+    '/coups-de-coeur': ['FAV', 'FAV'],
+    '/hiver': ['HIVER', 'WINTER'],
+    '/ete': ['ÉTÉ', 'SUMMER'],
+    '/soiree': ['SOIRÉE', 'EVENING'],
+    '/sac': ['DESIGNER BAG', 'DESIGNER BAG'],
+    '/luxe': ['LUXE', 'LUXURY'],
+    '/iconiques-upcy': ['UPCYCLING FAV', 'UPCYCLING FAV'],
+    '/les-iconiques': ['VINTAGE ICONIQUES', 'VINTAGE ICONS'],
+    '/boutique': ['SHOP', 'SHOP'],
+    '/nos-creatrices': ['CRÉATRICES & CURATRICES', 'DESIGNERS & CURATORS'],
+    '/nous-rencontrer': ['BOUTIQUE IRL', 'SHOP IRL'],
+  }
+  const homeLinks = (() => {
+    const base = boutiqueLinks
+      .map(l => {
+        const path = l.href.split('#')[0]
+        if (path === '/journal' || path === '/faq') return null
+        const lab = HOME_LABELS[path]
+        return { ...l, path, label: lab && !l.operation ? t(lab[0], lab[1], lang) : l.label }
+      })
+      .filter((l): l is NonNullable<typeof l> => !!l)
+    const shop = base.find(l => l.path === '/boutique')
+    const sansShop = base.filter(l => l.path !== '/boutique')
+    const iCrea = sansShop.findIndex(l => l.path === '/nos-creatrices')
+    if (shop && iCrea >= 0) sansShop.splice(iCrea, 0, shop)
+    else if (shop) sansShop.push(shop)
+    return sansShop
+  })()
+
   const cartLabel = t('PANIER', 'CART', lang)
   const accountLabel = t('MON COMPTE', 'MY ACCOUNT', lang)
   const marqueeText = t(
@@ -159,6 +190,27 @@ export default function NavbarPublic() {
   )
 
   const menuLabel = t('MENU', 'MENU', lang)
+
+  const marqueeTrack = (
+    <div className="nr-nav-marquee flex items-center whitespace-nowrap">
+      {[...Array(10)].map((_, i) => (
+        <span
+          key={i}
+          className="mx-6 md:mx-12"
+          style={{
+            fontSize: '11px',
+            letterSpacing: '0.15em',
+            color: bleuElectrique,
+            fontWeight: '400',
+            fontStyle: 'italic'
+          }}
+        >
+          {marqueeText}{' '}
+          <span style={{ fontWeight: 700 }}>// WORLD WIDE DELIVERY</span>
+        </span>
+      ))}
+    </div>
+  )
 
   return (
     <>
@@ -251,6 +303,10 @@ export default function NavbarPublic() {
             preload="auto"
             className="w-full h-[45vh] md:h-screen object-cover block"
           />
+          {/* Accueil : bandeau défilant collé en bas de la vidéo, sans trait de séparation */}
+          <div className="absolute bottom-0 left-0 right-0 z-10 overflow-hidden py-2 bg-white/85 backdrop-blur-sm">
+            {marqueeTrack}
+          </div>
           {/* Logo top-left blanc sur la vidéo (homepage : pas de fond blanc) */}
           <div
             className="absolute top-4 left-4 md:top-6 md:left-6 z-10 flex items-center"
@@ -365,18 +421,18 @@ export default function NavbarPublic() {
         {/* Accueil : onglets en carreaux (cases bordées, bordures partagées) */}
         {showVideo && (
           <div className="flex w-full overflow-x-auto bg-white" style={{ scrollbarWidth: 'none' }}>
-            {boutiqueLinks.map((link, i) => (
+            {homeLinks.map((link, i) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="nav-link flex-auto flex items-center justify-center text-center px-3 py-3 whitespace-nowrap lg:whitespace-normal hover:bg-black hover:!text-white transition-colors duration-200 uppercase"
+                className="nav-link flex-auto flex items-center justify-center text-center px-3 py-2 whitespace-nowrap hover:bg-black hover:!text-white transition-colors duration-200 uppercase"
                 style={{
                   fontSize: '10px',
                   letterSpacing: '0.1em',
                   lineHeight: 1.3,
                   color: link.operation ? bleuElectrique : '#000',
                   fontWeight: link.operation ? '700' : '500',
-                  borderRight: i < boutiqueLinks.length - 1 ? '1px solid #000' : undefined,
+                  borderRight: i < homeLinks.length - 1 ? '1px solid #000' : undefined,
                 }}
               >
                 {link.label}
@@ -411,28 +467,9 @@ export default function NavbarPublic() {
           </div>
         </div>
 
-        <div style={{ borderBottom: '1px solid #000' }} />
+        {!showVideo && <div style={{ borderBottom: '1px solid #000' }} />}
 
-        <div className="overflow-hidden py-2">
-          <div className="flex items-center animate-marquee whitespace-nowrap">
-            {[...Array(10)].map((_, i) => (
-              <span
-                key={i}
-                className="mx-6 md:mx-12"
-                style={{
-                  fontSize: '11px',
-                  letterSpacing: '0.15em',
-                  color: bleuElectrique,
-                  fontWeight: '400',
-                  fontStyle: 'italic'
-                }}
-              >
-                {marqueeText}{' '}
-                <span style={{ fontWeight: 700 }}>// WORLD WIDE DELIVERY</span>
-              </span>
-            ))}
-          </div>
-        </div>
+        {!showVideo && <div className="overflow-hidden py-2">{marqueeTrack}</div>}
 
         <div style={{ borderBottom: '1px solid #000' }} />
       </nav>
@@ -455,6 +492,12 @@ export default function NavbarPublic() {
       `}</style>
 
       <style jsx global>{`
+        @keyframes nr-nav-marquee {
+          0% { transform: translateX(0); }
+          100% { transform: translateX(-50%); }
+        }
+        .nr-nav-marquee { animation: nr-nav-marquee 10s linear infinite; }
+        .nr-nav-marquee:hover { animation-play-state: paused; }
         .nav-link:hover {
           color: #0000FF !important;
         }

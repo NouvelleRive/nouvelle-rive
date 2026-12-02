@@ -72,7 +72,7 @@ async function getChineuses(): Promise<HomeChineuse[]> {
 }
 
 export default async function HomePage() {
-  const [chineuses, favs] = await Promise.all([getChineuses(), getCoupsDeCoeurServer(6).catch(() => [])])
+  const [chineuses, favs] = await Promise.all([getChineuses(), getCoupsDeCoeurServer(50).catch(() => [])])
   // Pièces fav : photo = imageUrls[0] (règle site), lien = fiche produit
   const favoris: HomeProduit[] = favs
     .filter(p => p.imageUrls?.[0])
