@@ -243,7 +243,7 @@ export default function HomeAccueil({
 
       {/* Présentation : fond transparent (mots PARIS / VINTAGE / LE MARAIS visibles derrière).
           Une seule machine à écrire : titre puis paragraphes, dans l'ordre. */}
-      <section className="home-transparent px-6 md:px-12 pt-10 md:pt-14">
+      <section className="home-transparent px-6 md:px-12 pt-10 md:pt-14 pb-40 md:pb-0">
         <TypewriterSuite
           blocs={[
             {
