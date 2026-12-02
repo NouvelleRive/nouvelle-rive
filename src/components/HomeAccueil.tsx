@@ -133,19 +133,19 @@ export default function HomeAccueil({
       {/* Présentation */}
       <section className="px-6 md:px-12 py-16 md:py-28" style={{ borderBottom: '1px solid #000' }}>
         <h1
-          className="uppercase font-bold"
-          style={{ fontSize: 'clamp(20px, 3vw, 40px)', letterSpacing: '-0.02em', lineHeight: 1.05, color: bleu }}
+          className="uppercase font-semibold"
+          style={{ fontSize: 'clamp(12px, 1.4vw, 14px)', letterSpacing: '0.06em', lineHeight: 1.6, color: '#1e40af' }}
         >
           <Typewriter text={t('Nous ne sommes pas qu’un physique.', 'We are more than a pretty face.', lang)} />
         </h1>
-        <p className="mt-10 max-w-2xl" style={{ fontSize: 'clamp(15px, 1.6vw, 19px)', lineHeight: 1.7 }}>
+        <p className="mt-8 max-w-2xl" style={{ fontSize: '14px', lineHeight: 1.9, color: '#333' }}>
           {t(
             'NOUVELLE RIVE, c’est l’endroit où l’on croise des pièces qui ont vécu, et des copines aussi belles dedans que dehors. Ici, on s’habille avec la tête autant qu’avec le cœur.',
             'NOUVELLE RIVE is where you meet pieces that have lived, and friends as beautiful inside as out. Here, we dress with our heads as much as our hearts.',
             lang
           )}
         </p>
-        <p className="mt-6 max-w-2xl uppercase" style={{ fontSize: '11px', letterSpacing: '0.15em', lineHeight: 1.9 }}>
+        <p className="mt-8 max-w-2xl uppercase text-xs tracking-widest" style={{ lineHeight: 1.9 }}>
           {t(
             'Un portant = une chineuse ou une upcycleuse différente. Chacune son œil, son époque, son obsession.',
             'One rail = one different curator or upcycler. Each with her own eye, her own era, her own obsession.',
