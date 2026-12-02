@@ -259,7 +259,6 @@ function ChineuseVedette({ chineuses, lang }: { chineuses: HomeChineuse[]; lang:
                   {/* réserve la hauteur finale : le bloc centré ne bouge pas pendant la frappe */}
                   <span aria-hidden style={{ visibility: 'hidden' }}>{description.slice(visible.length)}</span>
                 </p>
-                <div className="absolute inset-x-0 bottom-0 h-6 pointer-events-none" style={{ background: 'linear-gradient(to bottom, rgba(255,255,255,0), #fff)' }} />
               </div>
               <span className="pt-3 md:pt-6 uppercase underline-offset-4 group-hover:underline group-hover:text-[#0000FF]" style={{ fontSize: '10px', letterSpacing: '0.15em', fontWeight: 600 }}>
                 {t('Voir sa sélection', 'See her selection', lang)} →
