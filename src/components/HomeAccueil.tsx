@@ -334,16 +334,27 @@ function MosaiqueChineuses({ chineuses }: { chineuses: HomeChineuse[] }) {
 // Avis version ordi : 3 bulles, puis les 3 suivantes d'un coup (fondu rapide), en boucle.
 function AvisDesktop({ lang }: { lang: 'fr' | 'en' }) {
   const [debut, setDebut] = useState(0)
+  const [sortie, setSortie] = useState(false)
   useEffect(() => {
     if (AVIS.length <= 3) return
-    const id = setInterval(() => setDebut(x => (x + 3) % AVIS.length), 5000)
-    return () => clearInterval(id)
+    let t2: ReturnType<typeof setTimeout> | undefined
+    const id = setInterval(() => {
+      setSortie(true) // les 3 bulles partent vite vers la gauche…
+      t2 = setTimeout(() => { setDebut(x => (x + 3) % AVIS.length); setSortie(false) }, 300) // …les suivantes arrivent par la droite
+    }, 5000)
+    return () => { clearInterval(id); if (t2) clearTimeout(t2) }
   }, [])
   const trois = [0, 1, 2].map(k => AVIS[(debut + k) % AVIS.length]).slice(0, Math.min(3, AVIS.length))
   return (
     <div className="hidden md:block px-12">
-      <style>{`@keyframes avis-in { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }`}</style>
-      <div key={debut} className="grid grid-cols-3 gap-8 items-end" style={{ animation: 'avis-in 350ms ease-out' }}>
+      <style>{`@keyframes avis-in { from { opacity: 0; transform: translateX(80px) } to { opacity: 1; transform: none } }`}</style>
+      <div
+        key={debut}
+        className="grid grid-cols-3 gap-8 items-end"
+        style={sortie
+          ? { transform: 'translateX(-120px)', opacity: 0, transition: 'transform 300ms ease-in, opacity 300ms ease-in' }
+          : { animation: 'avis-in 350ms ease-out' }}
+      >
         {trois.map((a, i) => (
           <div key={i} className="flex items-end gap-2">
             <div
