@@ -447,10 +447,10 @@ export default function IconiquesView({
                   setCurrentIndex(idx)
                   setShowCover(false)
                 }}
-                className="relative group text-left bg-white overflow-hidden"
+                className="relative group text-left bg-white overflow-hidden flex flex-col justify-start"
                 style={{ borderRight: '1px solid #000', borderBottom: '1px solid #000' }}
               >
-                <div className="aspect-square overflow-hidden bg-gray-50 relative">
+                <div className="w-full aspect-square shrink-0 overflow-hidden bg-gray-50 relative">
                   {img ? (
                     <img
                       src={img}
