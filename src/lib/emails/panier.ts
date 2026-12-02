@@ -81,6 +81,28 @@ export async function sendRelancePanier(params: {
     : pick(lang, `Ces trésors n’existent qu’en un exemplaire, alors s’ils t’ont tapé dans l’œil, c’est le moment. En choisissant ces pièces, ${soutienFr}, tu fais un petit geste pour la planète et un grand geste pour ta garde-robe.`,
                  `These treasures are one of a kind, so if they caught your eye, now is the time. By choosing these pieces, ${soutienEn}, make a small gesture for the planet and a big one for your wardrobe.`)
 
+  // Relance du lendemain (~24 h) : mail simple
+  const htmlSimple = `
+  <div style="background:#f4f4f4;padding:24px 0;">
+    <div style="font-family:Helvetica,Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;color:#000;">
+      <div style="padding:36px 32px 0 32px;text-align:center;">
+        <a href="${BASE_URL}" style="text-decoration:none;color:#000;font-size:26px;font-weight:700;letter-spacing:-0.5px;">NOUVELLE RIVE</a>
+        <div style="border-top:1px solid #000;margin:24px 0 0 0;"></div>
+        <p style="margin:32px 0 24px 0;font-size:15px;line-height:1.8;">
+          ${prenom ? pick(lang, `Bonjour ${prenom}, ton panier t’attend toujours.`, `Hello ${prenom}, your cart is still waiting for you.`) : pick(lang, 'Bonjour, ton panier t’attend toujours.', 'Hello, your cart is still waiting for you.')}
+        </p>
+      </div>
+      <div style="padding:0 24px;">${grille(pieces.slice(0, 6), 'blanc')}</div>
+      <div style="padding:24px 32px 32px 32px;text-align:center;">
+        ${phrasePromo(pieces, lang) ? `<p style="margin:0 0 20px 0;font-size:14px;line-height:1.7;font-weight:700;color:#0000FF;">${phrasePromo(pieces, lang)}</p>` : ''}
+        <a href="${BASE_URL}/panier" style="display:inline-block;background:#000;color:#fff;padding:16px 28px;border-radius:10px;text-decoration:none;font-size:14px;letter-spacing:1px;">
+          ${pick(lang, 'Retrouver mon panier', 'Back to my cart')}
+        </a>
+        <div style="text-align:left;">${SIGNATURE}</div>
+      </div>
+    </div>
+  </div>`
+
   const html = `
   <div style="background:#f4f4f4;padding:24px 0;">
     <div style="font-family:Helvetica,Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;color:#000;">
@@ -121,8 +143,8 @@ export async function sendRelancePanier(params: {
       to: email,
       subject: relance === 1
         ? pick(lang, une ? '💙 Votre pièce vous attend' : '💙 Vos pièces vous attendent', une ? '💙 Your piece is waiting' : '💙 Your pieces are waiting')
-        : pick(lang, une ? '🌊 Encore là, mais unique' : '🌊 Encore là, mais uniques', une ? '🌊 Still here, but one of a kind' : '🌊 Still here, but one of a kind'),
-      html,
+        : pick(lang, '💙 Ton panier t’attend toujours', '💙 Your cart is still waiting'),
+      html: relance === 2 ? htmlSimple : html,
     })
     return { success: true }
   } catch (error) {
