@@ -38,12 +38,14 @@ export async function POST(req: NextRequest) {
       const valide = (p: any) => p && p.id && p.imageUrl && typeof p.prix === 'number'
       const vusIds = new Set<string>()
       const pieces: PieceMail[] = []
+      // 4 pièces max issues de son panier / de ce qu'elle a regardé → au moins 2 pièces à découvrir
+      const MAX_PERSO = 4
       for (const p of (Array.isArray(panier) ? panier : []).filter(valide)) {
-        if (pieces.length >= 6 || vusIds.has(p.id)) continue
+        if (pieces.length >= MAX_PERSO || vusIds.has(p.id)) continue
         vusIds.add(p.id); pieces.push(versPiece(p, `${BASE}/boutique/${encodeURIComponent(p.id)}`))
       }
       for (const p of (Array.isArray(vus) ? vus : []).filter(valide)) {
-        if (pieces.length >= 6 || vusIds.has(p.id)) continue
+        if (pieces.length >= MAX_PERSO || vusIds.has(p.id)) continue
         const url = typeof p.url === 'string' && p.url.startsWith('/') ? `${BASE}${p.url}` : `${BASE}/boutique/${encodeURIComponent(p.id)}`
         vusIds.add(p.id); pieces.push(versPiece(p, url))
       }
