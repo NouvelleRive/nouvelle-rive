@@ -141,6 +141,19 @@ export async function GET(req: NextRequest) {
     // Produits les plus mis en favoris : likesCount est déjà tenu à jour sur
     // chaque produit (FavoriteButton). Cumul depuis toujours, pas fenêtré.
     // ~25 reads, page admin rare → coût négligeable.
+    // Codes à afficher même à 0 : CLUBNR, relance J+7, et tous les codes ciblés actifs (LOAH15…).
+    // Les codes uniques des relances J+7 sont regroupés (source panier-oublie-j7). Page admin rare → coût négligeable.
+    codes.CLUBNR = codes.CLUBNR || 0
+    codes.RELANCE_J7 = codes.RELANCE_J7 || 0
+    try {
+      const cs = await adminDb.collection('codesPromoArticles').limit(300).get()
+      for (const doc of cs.docs) {
+        const x = doc.data() as any
+        if (x.actif === false || x.source === 'panier-oublie-j7') continue
+        codes[doc.id] = codes[doc.id] || 0
+      }
+    } catch { /* non bloquant */ }
+
     let favoris: Array<{ nom: string; n: number }> = []
     try {
       const favSnap = await adminDb
