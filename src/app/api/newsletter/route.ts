@@ -9,6 +9,7 @@ import { CLUB_CODE, emailValide, inscrireNewsletter, lienDesinscription } from '
 import { sendBienvenueClub, type PieceMail } from '@/lib/emails/bienvenue'
 import { getCoupsDeCoeurServer } from '@/lib/produitsServer'
 import { buildProduitSlug } from '@/lib/produitSlug'
+import { diversifierPieces } from '@/lib/diversifierPieces'
 
 const BASE = 'https://www.nouvellerive.eu'
 const sansSku = (nom: string) => (nom || '').replace(/^[A-Z]+\d+\s*[-–]\s*/i, '')
@@ -49,7 +50,7 @@ export async function POST(req: NextRequest) {
       const depuisPanier = pieces.length > 0
       if (pieces.length < 6) {
         const favs = await getCoupsDeCoeurServer(30).catch(() => [])
-        for (const p of favs) {
+        for (const p of diversifierPieces(favs)) {
           if (pieces.length >= 6 || vusIds.has(p.id) || !p.imageUrls?.[0]) continue
           vusIds.add(p.id)
           pieces.push({ nom: nomComplet(p), marque: p.marque || null, prix: p.prix, image: p.imageUrls[0], url: `${BASE}/${buildProduitSlug(p)}#titre` })

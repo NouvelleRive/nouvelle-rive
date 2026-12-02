@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import HomeAccueil, { type HomeChineuse, type HomeCategorie, type HomeProduit } from '@/components/HomeAccueil'
 import { getCoupsDeCoeurServer } from '@/lib/produitsServer'
 import { buildProduitSlug } from '@/lib/produitSlug'
+import { diversifierPieces } from '@/lib/diversifierPieces'
 import { getChineusesLiteCached } from '@/lib/getChineusesLiteCached'
 import { OPERATION_EN_COURS, operationActive } from '@/lib/remiseOperation'
 
@@ -87,7 +88,8 @@ async function getChineuses(): Promise<{ selection: HomeChineuse[]; toutes: Home
 export default async function HomePage() {
   const [{ selection: chineuses, toutes: mosaique }, favs] = await Promise.all([getChineuses(), getCoupsDeCoeurServer(50).catch(() => [])])
   // Pièces fav : photo = imageUrls[0] (règle site), lien = fiche produit
-  const favs12 = favs.filter(p => p.imageUrls?.[0]).slice(0, 12)
+  // Pas plus de 2 pièces par créatrice, jamais deux d'affilée (ex. sacs Salé collés)
+  const favs12 = diversifierPieces(favs.filter(p => p.imageUrls?.[0])).slice(0, 12)
   const toHome = (p: (typeof favs12)[number]): HomeProduit => ({
     id: p.id,
     nom: (p.nom || '').replace(/^[A-Z]+\d+\s*[-–]\s*/i, ''),
