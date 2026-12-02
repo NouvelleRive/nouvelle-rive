@@ -257,8 +257,9 @@ function MosaiqueChineuses({ chineuses }: { chineuses: HomeChineuse[] }) {
       className="relative z-[2] bg-white grid grid-rows-3 grid-flow-col auto-cols-[22vw] md:auto-cols-[minmax(0,1fr)] overflow-x-auto md:overflow-hidden"
       style={{ scrollbarWidth: 'none' }}
     >
-      {chineuses.map(c => (
-        <Link key={c.slug} href={`/nos-creatrices/${c.slug}`} className="group relative aspect-square overflow-hidden" title={c.nom}>
+      {/* Complète la dernière colonne (3 lignes) en répétant les premières chineuses */}
+      {[...chineuses, ...chineuses.slice(0, (3 - (chineuses.length % 3)) % 3)].map((c, i) => (
+        <Link key={`${c.slug}-${i}`} href={`/nos-creatrices/${c.slug}`} className="group relative aspect-square overflow-hidden">
           <img
             src={c.imageUrl}
             alt={c.nom}
@@ -570,12 +571,17 @@ export default function HomeAccueil({
               blocs={[
                 {
                   text: t(
-                    'Pour proposer le meilleur du vintage, nous recherchons les yeux et les cœurs les plus aiguisés de Paris. Nous avons créé au 8 rue des Ecouffes, cœur du Marais, un espace dédié. Chaque portant y est tenu par une chineuse ou créatrice indépendante. Voici leurs histoires.',
-                    'To offer the very best of vintage, we look for the sharpest eyes and hearts in Paris. At 8 rue des Ecouffes, in the heart of the Marais, we created a dedicated space. Each rail is run by an independent vintage hunter or designer. Here are their stories.',
+                    'Pour proposer le meilleur du vintage, nous recherchons les yeux et les cœurs les plus aiguisés de Paris. Nous avons créé au 8 rue des Ecouffes, cœur du Marais, un espace dédié. Chaque portant y est tenu par une chineuse ou créatrice indépendante.',
+                    'To offer the very best of vintage, we look for the sharpest eyes and hearts in Paris. At 8 rue des Ecouffes, in the heart of the Marais, we created a dedicated space. Each rail is run by an independent vintage hunter or designer.',
                     lang
                   ),
                   className: 'max-w-3xl uppercase font-bold tracking-wider',
                   style: { lineHeight: 1.7, fontSize: 'clamp(14px, 1.3vw, 17px)' },
+                },
+                {
+                  text: t('Voici leurs histoires.', 'Here are their stories.', lang),
+                  className: 'mt-2 max-w-3xl uppercase font-bold tracking-wider',
+                  style: { lineHeight: 1.7, fontSize: 'clamp(14px, 1.3vw, 17px)', color: bleu },
                 },
               ]}
             />
