@@ -46,18 +46,14 @@ export function htmlBienvenueClub(params: ParamsBienvenue): string {
       <div style="padding:36px 32px 0 32px;text-align:center;">
         <a href="${BASE_URL}" style="text-decoration:none;color:#000;font-size:26px;font-weight:700;letter-spacing:-0.5px;">NOUVELLE RIVE</a>
         <div style="border-top:1px solid #000;margin:24px 0 0 0;"></div>
-        <p style="margin:28px 0 0 0;font-size:24px;letter-spacing:2px;color:#555;">${pick(lang, 'Bienvenue', 'Welcome')}</p>
-        <p style="margin:20px 0 0 0;font-size:14px;line-height:1.8;color:#0000FF;font-weight:700;text-transform:uppercase;letter-spacing:1px;">
-          ${pick(lang, 'Bienvenue dans le club NOUVELLE RIVE.', 'Welcome to the NOUVELLE RIVE club.')}
-        </p>
-        <p style="margin:12px 0 0 0;font-size:14px;line-height:1.8;">
+        <p style="margin:32px 0 0 0;font-size:14px;line-height:1.8;">
           ${pick(lang,
-            'Nous sommes une boutique indépendante parisienne, women owned. Nous sélectionnons des créatrices / curateurices vintage, upcycling, régénéré. Chaque pièce est unique et cruelty free.',
-            'We are an independent Parisian boutique, women owned. We select vintage, upcycling and regenerated designers / curators. Every piece is one of a kind and cruelty free.')}
+            'Bienvenue dans le club NR. Nous sommes une boutique indépendante parisienne, women owned.<br>Nous sélectionnons des créatrices / curateurices vintage, upcycling, régénéré. Chaque pièce est unique et cruelty free.',
+            'Welcome to the NR club. We are an independent Parisian boutique, women owned.<br>We select vintage, upcycling and regenerated designers / curators. Every piece is one of a kind and cruelty free.')}
         </p>
-        <p style="margin:12px 0 32px 0;font-size:14px;line-height:1.8;">
+        <p style="margin:16px 0 32px 0;font-size:14px;line-height:1.8;">
           ${pick(lang,
-            'Chaque membre du club est une nouvelle amie potentielle, nous espérons vous garder longtemps avec nous. Laissez-nous vous présenter ce que nous faisons de mieux, et vous offrir un cadeau de bienvenue.',
+            'Chaque membre du club est une nouvelle amie potentielle, nous espérons vous garder lontemps avec nous. Laissez nous vous présenter ce que nous faisons de mieux, et vous offrir un cadeau de bienvenue.',
             'Every club member is a potential new friend, and we hope to keep you with us for a long time. Let us show you what we do best, and give you a welcome gift.')}
         </p>
       </div>
@@ -94,7 +90,7 @@ export async function sendBienvenueClub(params: ParamsBienvenue) {
     await resend.emails.send({
       from: FROM,
       to: email,
-      subject: pick(lang, 'Bienvenue dans le club NOUVELLE RIVE 💙', 'Welcome to the NOUVELLE RIVE club 💙'),
+      subject: pick(lang, '💙 Bienvenue dans le club NOUVELLE RIVE', '💙 Welcome to the NOUVELLE RIVE club'),
       html,
     })
     return { success: true }
