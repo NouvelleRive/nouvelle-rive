@@ -5,6 +5,8 @@
 import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { useLang, t } from '@/lib/i18n'
+import { pixelLead } from '@/lib/metaPixel'
+import { marketingAllowed } from '@/lib/consent'
 
 const CLE_VU = 'nr-club-popup-vu'
 const PAGES_EXCLUES = ['/checkout', '/panier', '/confirmation', '/client']
@@ -47,7 +49,10 @@ export default function PopupClubNR() {
       })
       const data = await r.json()
       setEtat(data.ok ? 'ok' : 'erreur')
-      if (data.ok) try { localStorage.setItem(CLE_VU, '1') } catch {}
+      if (data.ok) {
+        try { localStorage.setItem(CLE_VU, '1') } catch {}
+        if (marketingAllowed()) pixelLead() // Meta : inscription = prospect (seulement si cookies pub acceptés)
+      }
     } catch {
       setEtat('erreur')
     }

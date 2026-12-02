@@ -63,6 +63,12 @@ export function pixelPageView() {
   window.fbq('track', 'PageView')
 }
 
+// Inscription au club NR (pop-up newsletter) → événement « Lead » pour les campagnes Prospects
+export function pixelLead() {
+  if (!ready()) return
+  window.fbq('track', 'Lead', { content_name: 'club NR', currency: 'EUR', value: 0 })
+}
+
 export function pixelViewContent(p: { id: string; value: number; name?: string }) {
   if (!ready()) return
   window.fbq('track', 'ViewContent', {
