@@ -33,14 +33,14 @@ export const metadata: Metadata = {
 // Liste fixe : aucune lecture de données (l'ancien calcul sur tout le cache produits
 // rendait l'accueil extrêmement lent).
 const CATEGORIES: HomeCategorie[] = [
-  { slug: 'veste-manteau', fr: 'Manteaux', en: 'Coats', image: '' },
-  { slug: 'robe', fr: 'Robes', en: 'Dresses', image: '' },
+  { slug: 'veste-manteau', fr: 'Manteaux', en: 'Coats', image: 'https://nouvellerive.b-cdn.net/produits/conserved_1788962231951_juos9t.png' },
+  { slug: 'robe', fr: 'Robes', en: 'Dresses', image: 'https://nouvellerive.b-cdn.net/produits/conserved_1794326545539_uuhtkb.png' },
   { slug: 'pull', fr: 'Pulls', en: 'Knitwear', image: '' },
   { slug: 'haut', fr: 'Hauts', en: 'Tops', image: '' },
   { slug: 'chemise', fr: 'Chemises', en: 'Shirts', image: '' },
   { slug: 'pantalon', fr: 'Pantalons', en: 'Trousers', image: '' },
   { slug: 'jupe', fr: 'Jupes', en: 'Skirts', image: '' },
-  { slug: 'sac', fr: 'Sacs', en: 'Bags', image: '' },
+  { slug: 'sac', fr: 'Sacs', en: 'Bags', image: 'https://nouvellerive.b-cdn.net/produits/detoured_1790092740957_862txf.png' },
   { slug: 'chaussures', fr: 'Chaussures', en: 'Shoes', image: '' },
   { slug: 'ceinture', fr: 'Ceintures', en: 'Belts', image: '' },
   { slug: 'foulard', fr: 'Foulards', en: 'Scarves', image: '' },
