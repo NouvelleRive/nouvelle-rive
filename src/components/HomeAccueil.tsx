@@ -333,7 +333,7 @@ export default function HomeAccueil({
               className="group relative aspect-square overflow-hidden bg-black"
               style={{
                 borderRight: i < collections.length - 1 ? '1px solid #fff' : undefined,
-                background: c.operation && !c.images.length && !c.video ? bleu : undefined,
+                background: c.images.length ? '#fff' : c.operation && !c.video ? bleu : undefined,
               }}
             >
               {c.video ? (
