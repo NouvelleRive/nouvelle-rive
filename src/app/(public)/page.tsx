@@ -47,7 +47,7 @@ const CATEGORIES: HomeCategorie[] = [
   { slug: 'collier', fr: 'Colliers', en: 'Necklaces', image: 'https://nouvellerive.b-cdn.net/produits/HKR2KsdmW7GcKGxxSTWB_face_1770044140168.png' },
   { slug: 'bague', fr: 'Bagues', en: 'Rings', image: '' },
   { slug: 'bracelet', fr: 'Bracelets', en: 'Bracelets', image: '' },
-  { slug: 'boucles-d-oreilles', fr: "Boucles d'oreilles", en: 'Earrings', image: '' },
+  { slug: 'boucles-d-oreilles', fr: "Boucles d'oreilles", en: 'Earrings', image: 'https://nouvellerive.b-cdn.net/produits/conserved_1784623194085_srb7yz.png' },
 ]
 
 async function getChineuses(): Promise<HomeChineuse[]> {
