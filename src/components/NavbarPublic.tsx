@@ -4,7 +4,7 @@
 import Link from 'next/link'
 import { OPERATION_EN_COURS, operationActive, libelleMaj } from '@/lib/remiseOperation'
 import { usePathname } from 'next/navigation'
-import { ShoppingBag, User } from 'lucide-react'
+import { Menu, ShoppingBag, User } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from '@/lib/firebaseConfig'
@@ -252,7 +252,7 @@ export default function NavbarPublic() {
           <button
             type="button"
             onClick={() => setStickyMenuOpen((o) => !o)}
-            className="px-1.5 md:px-4 py-1 md:py-2 border border-black hover:bg-black hover:text-white transition-all duration-200 text-[8px] md:text-[9px]"
+            className="p-1 md:px-4 md:py-2 md:border md:border-black md:hover:bg-black md:hover:text-white transition-all duration-200 text-[8px] md:text-[9px]"
             style={{
               letterSpacing: '0.08em',
               fontWeight: '600',
@@ -261,7 +261,8 @@ export default function NavbarPublic() {
             aria-expanded={stickyMenuOpen}
             aria-controls="sticky-menu-panel"
           >
-            {menuLabel}
+            <span className="md:hidden flex items-center" aria-label={menuLabel} style={{ color: bleuElectrique }}><Menu size={13} strokeWidth={1.8} /></span>
+            <span className="hidden md:inline">{menuLabel}</span>
           </button>
           <Link
             href="/panier"
