@@ -246,7 +246,7 @@ export default function HomeAccueil({
 
       {/* Présentation : fond transparent (mots PARIS / VINTAGE / LE MARAIS visibles derrière).
           Une seule machine à écrire : titre puis paragraphes, dans l'ordre. */}
-      <section className="home-transparent px-6 md:px-12 py-24 md:pt-14 md:pb-0">
+      <section className="home-transparent px-6 md:px-12 py-24 md:pt-14 md:pb-28">
         <TypewriterSuite
           blocs={[
             {
@@ -335,7 +335,7 @@ export default function HomeAccueil({
       {/* Mobile : 2 par ligne (la dernière en pleine largeur si nombre impair) ; desktop : toutes sur une ligne */}
       <section
         className="grid grid-cols-2 md:[grid-template-columns:repeat(var(--nb-tuiles),minmax(0,1fr))]"
-        style={{ borderBottom: '1px solid #000', ['--nb-tuiles' as string]: collections.length }}
+        style={{ ['--nb-tuiles' as string]: collections.length }}
       >
         {collections.map((c, i) => {
           const label = c.operation ? libelleMaj(OPERATION_EN_COURS) : t(c.fr, c.en, lang)
@@ -368,7 +368,9 @@ export default function HomeAccueil({
         })}
       </section>
 
-      <ToutVoir href="/boutique#titre" lang={lang} />
+      <div className="relative z-[2] bg-white" style={{ borderBottom: '1px solid #000' }}>
+        <ToutVoir href="/boutique#titre" lang={lang} />
+      </div>
 
       {/* Pièces fav : 2 blocs « vidéo + 6 favoris » (vidéo à gauche puis à droite), comme Clenquet.
           La vidéo remplit la hauteur des produits (pas de blanc) ; les produits fixent la hauteur. */}
@@ -521,7 +523,7 @@ export default function HomeAccueil({
             {/* Desktop : bloc à hauteur d'écran ; vidéo vedette en grand, vignettes réduites */}
             <div className="grid grid-cols-1 md:grid-cols-12 md:h-[calc(100vh-50px)] bg-white" style={{ borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
               {/* Vedette */}
-              <Link href={`/nos-creatrices/${c.slug}`} className="group grid grid-cols-1 md:grid-cols-[3fr_2fr] md:col-span-8 md:h-full md:min-h-0 md:border-r border-black">
+              <Link href={`/nos-creatrices/${c.slug}`} className="group grid grid-cols-2 md:grid-cols-[3fr_2fr] md:col-span-8 md:h-full md:min-h-0 border-b md:border-b-0 md:border-r border-black">
                 <div className="relative aspect-[3/4] md:aspect-auto md:h-full overflow-hidden bg-gray-100">
                   {c.video ? (
                     <div className="absolute inset-0">
@@ -537,13 +539,13 @@ export default function HomeAccueil({
                     />
                   )}
                 </div>
-                <div className="p-6 md:p-8 flex flex-col justify-center md:overflow-hidden">
+                <div className="p-4 md:p-8 flex flex-col justify-center overflow-hidden">
                   <p className="uppercase font-bold" style={{ fontSize: TITRE, letterSpacing: '-0.01em', lineHeight: 1.1 }}>{c.nom}</p>
                   {accroche && (
                     <p className="mt-4 uppercase text-xs tracking-widest" style={{ lineHeight: 1.9, color: bleu }}>{accroche}</p>
                   )}
                   {description && (
-                    <p className="mt-4 line-clamp-[8]" style={{ fontSize: '13px', lineHeight: 1.8, color: '#333' }}>{description}</p>
+                    <p className="mt-3 md:mt-4 line-clamp-5 md:line-clamp-[8]" style={{ fontSize: '12px', lineHeight: 1.7, color: '#333' }}>{description}</p>
                   )}
                   <span className="mt-6 uppercase underline-offset-4 group-hover:underline group-hover:text-[#0000FF]" style={{ fontSize: '10px', letterSpacing: '0.15em', fontWeight: 600 }}>
                     {t('Voir sa sélection', 'See her selection', lang)}
@@ -551,13 +553,13 @@ export default function HomeAccueil({
                 </div>
               </Link>
               {/* Vignettes */}
-              <div className="flex md:grid md:grid-cols-3 md:col-span-4 md:h-full md:min-h-0 md:auto-rows-fr overflow-x-auto md:overflow-hidden" style={{ scrollbarWidth: 'none' }}>
+              <div className="grid grid-cols-3 md:col-span-4 md:h-full md:min-h-0 md:auto-rows-fr md:overflow-hidden">
                 {chineuses.map((v, i) => i === vedette ? null : (
                   <button
                     key={v.slug}
                     type="button"
                     onClick={() => setVedette(i)}
-                    className="group shrink-0 w-[28vw] md:w-auto md:min-h-0 flex flex-col text-left"
+                    className="group md:min-h-0 flex flex-col text-left"
                     title={v.nom}
                   >
                     <div className="relative aspect-[3/4] md:aspect-auto md:flex-1 md:min-h-0 overflow-hidden bg-gray-100">
