@@ -266,7 +266,6 @@ export default function HomeAccueil({
       {categories.length > 0 && (
         <section>
           <div className="pt-10" />
-          </div>
           <div
             ref={catRef}
             className="home-cats flex overflow-x-auto snap-x snap-mandatory gap-2 md:gap-6 px-4 md:px-10 pb-10"
@@ -318,9 +317,9 @@ export default function HomeAccueil({
       )}
 
       {/* Collections */}
-      {/* Mobile : 2 par ligne (la dernière en pleine largeur si nombre impair) ; desktop : toutes sur une ligne */}
+      {/* Mobile : 2 par ligne (la dernière en pleine largeur si impair) ; ordi : 2 lignes (3 puis 2 sur une grille de 6) */}
       <section
-        className="grid grid-cols-2 md:[grid-template-columns:repeat(var(--nb-tuiles),minmax(0,1fr))]"
+        className="grid grid-cols-2 md:grid-cols-6"
         style={{ ['--nb-tuiles' as string]: collections.length }}
       >
         {collections.map((c, i) => {
@@ -329,7 +328,7 @@ export default function HomeAccueil({
             <Link
               key={c.href}
               href={c.href}
-              className={`group relative overflow-hidden bg-black md:aspect-square ${collections.length % 2 === 1 && i === collections.length - 1 ? 'col-span-2 md:col-span-1 aspect-[2/1]' : 'aspect-square'}`}
+              className={`group relative overflow-hidden bg-black ${collections.length % 2 === 1 && i === collections.length - 1 ? 'col-span-2 aspect-[2/1]' : 'aspect-square'} ${i < Math.ceil(collections.length / 2) ? (Math.ceil(collections.length / 2) === 3 ? 'md:col-span-2 md:aspect-square' : 'md:col-span-3 md:aspect-[3/2]') : 'md:col-span-3 md:aspect-[3/2]'}`}
               style={{
                 borderRight: '1px solid #fff',
                 borderBottom: '1px solid #fff',
