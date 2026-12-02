@@ -63,11 +63,22 @@ export async function sendRelancePanier(params: {
   const details = pieces.slice(0, 6).map((p, i) => `
     <p style="margin:0 0 6px 0;font-size:14px;line-height:1.8;font-weight:700;">${phrasePiece(p, i, Math.min(pieces.length, 6), lang)}</p>
     ${p.description && !p.maison ? `<p style="margin:0 0 20px 0;font-size:13px;line-height:1.8;color:#333;">${esc(p.description)}</p>` : '<div style="height:14px"></div>'}`).join('')
+  // Qui on soutient : créatrice (upcycling / création) ou curatrice (vintage), selon les marques du panier
+  const types = pieces.slice(0, 6).filter(p => !p.maison && p.createur).map(p => typeCreatrice(p.trigramme))
+  const crea = types.some(t => t !== 'chinee'), cura = types.some(t => t === 'chinee')
+  const soutienFr = types.length === 0 ? 'tu soutiens une boutique indépendante'
+    : types.length === 1 ? (crea ? 'tu soutiens cette jeune créatrice' : 'tu soutiens cette jeune curatrice')
+    : crea && cura ? 'tu soutiens ces jeunes créatrices et curatrices'
+    : crea ? 'tu soutiens ces jeunes créatrices' : 'tu soutiens ces jeunes curatrices'
+  const soutienEn = types.length === 0 ? 'you support an independent boutique'
+    : types.length === 1 ? (crea ? 'you support a young independent designer' : 'you support a young independent curator')
+    : crea && cura ? 'you support young independent designers and curators'
+    : crea ? 'you support young independent designers' : 'you support young independent curators'
   const fin = une
-    ? pick(lang, 'Ce trésor n’existe qu’en un exemplaire, alors s’il t’a tapé dans l’œil, c’est le moment. En choisissant cette pièce, tu soutiens cette jeune créateurice / curateurice, tu fais un petit geste pour la planète et un grand geste pour ta garde-robe.',
-                 'This treasure is one of a kind, so if it caught your eye, now is the time. By choosing this piece, you support a young independent designer / curator, make a small gesture for the planet and a big one for your wardrobe.')
-    : pick(lang, 'Ces trésors n’existent qu’en un exemplaire, alors s’ils t’ont tapé dans l’œil, c’est le moment. En choisissant ces pièces, tu soutiens ces jeunes créateurices et curateurices, tu fais un petit geste pour la planète et un grand geste pour ta garde-robe.',
-                 'These treasures are one of a kind, so if they caught your eye, now is the time. By choosing these pieces, you support young independent designers / curators, make a small gesture for the planet and a big one for your wardrobe.')
+    ? pick(lang, `Ce trésor n’existe qu’en un exemplaire, alors s’il t’a tapé dans l’œil, c’est le moment. En choisissant cette pièce, ${soutienFr}, tu fais un petit geste pour la planète et un grand geste pour ta garde-robe.`,
+                 `This treasure is one of a kind, so if it caught your eye, now is the time. By choosing this piece, ${soutienEn}, make a small gesture for the planet and a big one for your wardrobe.`)
+    : pick(lang, `Ces trésors n’existent qu’en un exemplaire, alors s’ils t’ont tapé dans l’œil, c’est le moment. En choisissant ces pièces, ${soutienFr}, tu fais un petit geste pour la planète et un grand geste pour ta garde-robe.`,
+                 `These treasures are one of a kind, so if they caught your eye, now is the time. By choosing these pieces, ${soutienEn}, make a small gesture for the planet and a big one for your wardrobe.`)
 
   const html = `
   <div style="background:#f4f4f4;padding:24px 0;">
