@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
-import HomeAccueil, { type HomeChineuse, type HomeCategorie } from '@/components/HomeAccueil'
+import HomeAccueil, { type HomeChineuse, type HomeCategorie, type HomeProduit } from '@/components/HomeAccueil'
+import { getCoupsDeCoeurServer } from '@/lib/produitsServer'
+import { buildProduitSlug } from '@/lib/produitSlug'
 import { getChineusesLiteCached } from '@/lib/getChineusesLiteCached'
 import { OPERATION_EN_COURS, operationActive } from '@/lib/remiseOperation'
 
@@ -70,11 +72,25 @@ async function getChineuses(): Promise<HomeChineuse[]> {
 }
 
 export default async function HomePage() {
-  const chineuses = await getChineuses()
+  const [chineuses, favs] = await Promise.all([getChineuses(), getCoupsDeCoeurServer(6).catch(() => [])])
+  // Pièces fav : photo = imageUrls[0] (règle site), lien = fiche produit
+  const favoris: HomeProduit[] = favs
+    .filter(p => p.imageUrls?.[0])
+    .slice(0, 6)
+    .map(p => ({
+      id: p.id,
+      nom: (p.nom || '').replace(/^[A-Z]+\d+\s*[-–]\s*/i, ''),
+      marque: p.marque,
+      prix: p.prix,
+      remiseBlackWeek: p.remiseBlackWeek,
+      image: p.imageUrls[0],
+      href: '/' + buildProduitSlug(p) + '#titre',
+    }))
   return (
     <HomeAccueil
       chineuses={chineuses}
       categories={CATEGORIES}
+      favoris={favoris}
       operationActive={operationActive(OPERATION_EN_COURS)}
     />
   )

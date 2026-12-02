@@ -362,8 +362,30 @@ export default function NavbarPublic() {
 
         <div style={{ borderBottom: '1px solid #000' }} />
 
+        {/* Accueil : onglets en carreaux (cases bordées, bordures partagées) */}
+        {showVideo && (
+          <div className="px-4 md:px-6 py-4 flex flex-wrap pl-[calc(1rem+1px)] md:pl-[calc(1.5rem+1px)] pt-[calc(1rem+1px)]">
+            {boutiqueLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="nav-link -ml-px -mt-px px-3 py-2 border border-black bg-white hover:bg-black hover:!text-white transition-colors duration-200 uppercase"
+                style={{
+                  fontSize: '10px',
+                  letterSpacing: '0.12em',
+                  color: link.operation ? bleuElectrique : '#000',
+                  fontWeight: link.operation ? '700' : '500',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </div>
+        )}
+
         {/* Onglets toujours visibles (liste verticale, comme avant) */}
-        <div className="px-4 md:px-6 py-4 flex">
+        <div className={`px-4 md:px-6 py-4 ${showVideo ? 'hidden' : 'flex'}`}>
           <div className="flex flex-col gap-0.5">
             {boutiqueLinks.map((link) => {
               const linkPath = link.href.split('#')[0]

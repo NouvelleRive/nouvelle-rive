@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLang, t } from '@/lib/i18n'
 import { getCloudinaryUrl } from '@/lib/cloudinary'
 import { OPERATION_EN_COURS, libelleMaj } from '@/lib/remiseOperation'
+import PrixBlackWeek, { BadgeBlackWeek } from '@/components/PrixBlackWeek'
 
 export type HomeChineuse = {
   nom: string
@@ -19,7 +20,6 @@ export type HomeCategorie = { slug: string; fr: string; en: string; image: strin
 
 // Tuiles collections : `image` à renseigner avec les photos (vide = tuile noire typo blanche).
 const COLLECTIONS: { href: string; fr: string; en: string; image: string; operation?: boolean }[] = [
-  { href: '/coups-de-coeur#titre', fr: 'Pièces fav', en: 'Favourites', image: '' },
   { href: '/hiver#titre', fr: 'Hiver', en: 'Winter', image: '' },
   { href: '/luxe#titre', fr: 'Luxe', en: 'Luxury', image: '' },
   { href: '/black-week#titre', fr: '', en: '', image: '', operation: true },
@@ -106,49 +106,48 @@ function ToutVoir({ href, lang }: { href: string; lang: 'fr' | 'en' }) {
   )
 }
 
+export type HomeProduit = { id: string; nom: string; marque?: string; prix: number; remiseBlackWeek?: number; image: string; href: string }
+
 export default function HomeAccueil({
   chineuses,
   categories,
+  favoris,
   operationActive,
 }: {
   chineuses: HomeChineuse[]
   categories: HomeCategorie[]
+  favoris: HomeProduit[]
   operationActive: boolean
 }) {
   const lang = useLang()
   const collections = COLLECTIONS.filter(c => !c.operation || operationActive)
-  const ligne1 = categories.filter((_, i) => i % 2 === 0)
-  const ligne2 = categories.filter((_, i) => i % 2 === 1)
+  const catRef = useRef<HTMLDivElement>(null)
 
   return (
-    <main className="bg-white" style={{ fontFamily: font }}>
+    <main className="home-accueil" style={{ fontFamily: font }}>
       <style>{`
         @keyframes home-defile { from { transform: translateX(0) } to { transform: translateX(-50%) } }
         .home-track { display: flex; width: max-content; animation: home-defile var(--d, 60s) linear infinite; }
-        .home-track.reverse { animation-direction: reverse; }
+        .home-cats::-webkit-scrollbar { display: none; }
         .home-row:hover .home-track { animation-play-state: paused; }
         @media (prefers-reduced-motion: reduce) { .home-track { animation: none; } }
+        /* Sections opaques au-dessus des mots de fond (PARIS, LE MARAIS…), sauf la présentation */
+        .home-accueil > section { position: relative; z-index: 2; background: #fff; }
+        .home-accueil > section.home-transparent { background: transparent; }
       `}</style>
 
-      {/* Présentation */}
-      <section className="px-6 md:px-12 py-16 md:py-28" style={{ borderBottom: '1px solid #000' }}>
+      {/* Présentation : une ligne, fond transparent (mots PARIS / VINTAGE / LE MARAIS visibles derrière) */}
+      <section className="home-transparent px-6 md:px-12 py-10 md:py-14" style={{ borderBottom: '1px solid #000' }}>
         <h1
           className="uppercase font-semibold"
           style={{ fontSize: 'clamp(12px, 1.4vw, 14px)', letterSpacing: '0.06em', lineHeight: 1.6, color: '#1e40af' }}
         >
           <Typewriter text={t('Nous ne sommes pas qu’un physique.', 'We are more than a pretty face.', lang)} />
         </h1>
-        <p className="mt-8 max-w-2xl" style={{ fontSize: '14px', lineHeight: 1.9, color: '#333' }}>
+        <p className="mt-4 max-w-2xl uppercase text-xs tracking-widest" style={{ lineHeight: 1.9 }}>
           {t(
-            'NOUVELLE RIVE, c’est l’endroit où l’on croise des pièces qui ont vécu, et des copines aussi belles dedans que dehors. Ici, on s’habille avec la tête autant qu’avec le cœur.',
-            'NOUVELLE RIVE is where you meet pieces that have lived, and friends as beautiful inside as out. Here, we dress with our heads as much as our hearts.',
-            lang
-          )}
-        </p>
-        <p className="mt-8 max-w-2xl uppercase text-xs tracking-widest" style={{ lineHeight: 1.9 }}>
-          {t(
-            'Un portant = une chineuse ou une upcycleuse différente. Chacune son œil, son époque, son obsession.',
-            'One rail = one different curator or upcycler. Each with her own eye, her own era, her own obsession.',
+            'Un portant = une chineuse ou une upcycleuse différente.',
+            'One rail = one different curator or upcycler.',
             lang
           )}
         </p>
@@ -203,7 +202,7 @@ export default function HomeAccueil({
       )}
 
       {/* Collections */}
-      <section className="grid grid-cols-2" style={{ borderBottom: '1px solid #000' }}>
+      <section className="grid" style={{ borderBottom: '1px solid #000', gridTemplateColumns: `repeat(${collections.length}, minmax(0, 1fr))` }}>
         {collections.map((c, i) => {
           const label = c.operation ? libelleMaj(OPERATION_EN_COURS) : t(c.fr, c.en, lang)
           return (
@@ -212,8 +211,7 @@ export default function HomeAccueil({
               href={c.href}
               className="group relative aspect-square overflow-hidden bg-black"
               style={{
-                borderRight: i % 2 === 0 ? '1px solid #000' : undefined,
-                borderTop: i >= 2 ? '1px solid #000' : undefined,
+                borderRight: i < collections.length - 1 ? '1px solid #fff' : undefined,
                 background: c.operation && !c.image ? bleu : undefined,
               }}
             >
@@ -221,8 +219,8 @@ export default function HomeAccueil({
                 <img src={c.image} alt={label} loading="lazy" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-700" />
               )}
               <span
-                className="absolute left-4 bottom-4 md:left-8 md:bottom-8 uppercase font-bold text-white"
-                style={{ fontSize: 'clamp(20px, 4.5vw, 64px)', letterSpacing: '-0.02em', lineHeight: 0.95, textShadow: c.image ? '0 1px 12px rgba(0,0,0,.35)' : undefined }}
+                className="absolute left-2 bottom-2 md:left-5 md:bottom-5 pr-2 uppercase font-bold text-white"
+                style={{ fontSize: 'clamp(11px, 2.2vw, 32px)', letterSpacing: '-0.02em', lineHeight: 0.95, textShadow: c.image ? '0 1px 12px rgba(0,0,0,.35)' : undefined }}
               >
                 {label}
               </span>
@@ -231,75 +229,155 @@ export default function HomeAccueil({
         })}
       </section>
 
-      {/* Catégories produit : 2 lignes qui défilent en sens inverse */}
+      {/* Pièces fav (6) */}
+      {favoris.length > 0 && (
+        <section>
+          <Link href="/coups-de-coeur#titre" className="block px-6 md:px-12 pt-14 pb-8 group" style={{ borderBottom: '1px solid #000' }}>
+            <h2 className="uppercase font-bold group-hover:text-[#0000FF] transition-colors" style={{ fontSize: 'clamp(26px, 5vw, 72px)', letterSpacing: '-0.03em', lineHeight: 0.95 }}>
+              {t('Pièces fav', 'Favourites', lang)} →
+            </h2>
+          </Link>
+          <div className="grid grid-cols-2 sm:grid-cols-3" style={{ borderLeft: '1px solid #000' }}>
+            {favoris.map(p => (
+              <Link
+                key={p.id}
+                href={p.href}
+                className="group flex flex-col"
+                style={{ borderRight: '1px solid #000', borderBottom: '1px solid #000' }}
+              >
+                <div className="aspect-square bg-white overflow-hidden relative">
+                  <BadgeBlackWeek remiseBlackWeek={p.remiseBlackWeek} />
+                  <img
+                    src={getCloudinaryUrl(p.image, 600)}
+                    alt={`${p.marque || ''} ${p.nom}`.trim()}
+                    loading="lazy"
+                    className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                  />
+                </div>
+                <div className="py-4 px-3 text-center">
+                  <h3 className="uppercase font-semibold" style={{ fontSize: '11px' }}>{p.nom}</h3>
+                  {p.marque && <p className="mt-1 uppercase" style={{ fontSize: '10px', color: '#666' }}>{p.marque}</p>}
+                  <p className="mt-1" style={{ fontSize: '11px' }}>
+                    <PrixBlackWeek prix={p.prix} remiseBlackWeek={p.remiseBlackWeek} />
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+          <div className="flex justify-center py-6" style={{ borderBottom: '1px solid #000' }}>
+            <Link
+              href="/coups-de-coeur#titre"
+              className="px-6 py-2 border border-black hover:bg-black hover:text-white transition-all duration-200 uppercase"
+              style={{ fontSize: '10px', letterSpacing: '0.15em', fontWeight: 600 }}
+            >
+              {t('Voir plus', 'See more', lang)}
+            </Link>
+          </div>
+        </section>
+      )}
+
+      {/* Catégories produit : 2 lignes, défilement manuel (flèches / swipe), pas d'auto */}
       {categories.length > 0 && (
         <section>
-          <h2 className="px-6 md:px-12 pt-14 pb-8 uppercase font-bold" style={{ fontSize: 'clamp(26px, 5vw, 72px)', letterSpacing: '-0.03em', lineHeight: 0.95 }}>
-            {t('Par catégorie', 'Shop by category', lang)}
-          </h2>
-          <div style={{ borderTop: '1px solid #000' }}>
-            {[ligne1, ligne2].map((ligne, li) => ligne.length > 0 && (
-              <div key={li} className="home-row overflow-hidden" style={{ borderBottom: '1px solid #000' }}>
-                <div className={`home-track${li === 1 ? ' reverse' : ''}`} style={{ ['--d' as string]: `${Math.max(30, ligne.length * 5)}s` }}>
-                  {[...ligne, ...ligne, ...ligne, ...ligne].map((c, i) => (
-                    <Link
-                      key={`${c.slug}-${i}`}
-                      href={`/${c.slug}#titre`}
-                      className="group shrink-0 w-[42vw] sm:w-[26vw] md:w-[18vw] lg:w-[14vw]"
-                      style={{ borderRight: '1px solid #000' }}
-                      aria-hidden={i >= ligne.length}
-                      tabIndex={i >= ligne.length ? -1 : undefined}
-                    >
-                      <div className="aspect-square overflow-hidden bg-white flex items-center justify-center">
-                        {c.image ? (
-                          <img
-                            src={getCloudinaryUrl(c.image, 500)}
-                            alt={t(c.fr, c.en, lang)}
-                            loading="lazy"
-                            className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                          />
-                        ) : (
-                          <span className="px-3 text-center uppercase font-bold group-hover:text-[#0000FF] transition-colors" style={{ fontSize: 'clamp(18px, 2.4vw, 32px)', letterSpacing: '-0.02em', lineHeight: 1 }}>
-                            {t(c.fr, c.en, lang)}
-                          </span>
-                        )}
-                      </div>
-                      <p className="py-3 text-center uppercase font-semibold group-hover:text-[#0000FF]" style={{ fontSize: '11px', letterSpacing: '0.1em', borderTop: '1px solid #000' }}>
-                        {t(c.fr, c.en, lang)}
-                      </p>
-                    </Link>
-                  ))}
+          <div className="px-6 md:px-12 pt-14 pb-8 flex items-end justify-between gap-4">
+            <h2 className="uppercase font-bold" style={{ fontSize: 'clamp(26px, 5vw, 72px)', letterSpacing: '-0.03em', lineHeight: 0.95 }}>
+              {t('Par catégorie', 'Shop by category', lang)}
+            </h2>
+            <div className="flex shrink-0">
+              {[-1, 1].map(dir => (
+                <button
+                  key={dir}
+                  type="button"
+                  onClick={() => catRef.current?.scrollBy({ left: dir * catRef.current.clientWidth * 0.8, behavior: 'smooth' })}
+                  aria-label={dir < 0 ? t('Précédent', 'Previous', lang) : t('Suivant', 'Next', lang)}
+                  className="-ml-px w-10 h-10 md:w-12 md:h-12 border border-black flex items-center justify-center hover:bg-black hover:text-white transition-colors"
+                  style={{ fontSize: '18px' }}
+                >
+                  {dir < 0 ? '←' : '→'}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div
+            ref={catRef}
+            className="home-cats grid grid-rows-2 grid-flow-col overflow-x-auto snap-x snap-mandatory auto-cols-[42vw] sm:auto-cols-[26vw] md:auto-cols-[18vw] lg:auto-cols-[14vw]"
+            style={{ borderTop: '1px solid #000', scrollbarWidth: 'none' }}
+          >
+            {categories.map(c => (
+              <Link
+                key={c.slug}
+                href={`/${c.slug}#titre`}
+                className="group snap-start"
+                style={{ borderRight: '1px solid #000', borderBottom: '1px solid #000' }}
+              >
+                <div className="aspect-square overflow-hidden bg-white flex items-center justify-center">
+                  {c.image ? (
+                    <img
+                      src={getCloudinaryUrl(c.image, 500)}
+                      alt={t(c.fr, c.en, lang)}
+                      loading="lazy"
+                      className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                    />
+                  ) : (
+                    <span className="px-3 text-center uppercase font-bold group-hover:text-[#0000FF] transition-colors" style={{ fontSize: 'clamp(18px, 2.4vw, 32px)', letterSpacing: '-0.02em', lineHeight: 1 }}>
+                      {t(c.fr, c.en, lang)}
+                    </span>
+                  )}
                 </div>
-              </div>
+                {c.image && (
+                  <p className="py-3 text-center uppercase font-semibold group-hover:text-[#0000FF]" style={{ fontSize: '11px', letterSpacing: '0.1em', borderTop: '1px solid #000' }}>
+                    {t(c.fr, c.en, lang)}
+                  </p>
+                )}
+              </Link>
             ))}
           </div>
           <ToutVoir href="/boutique#titre" lang={lang} />
         </section>
       )}
 
+      {/* La boutique (IRL) */}
+      <section style={{ borderBottom: '1px solid #000' }}>
+        <Link href="/nous-rencontrer#titre" className="group block relative overflow-hidden">
+          <img
+            src="/facade%20paysage.jpg"
+            alt={t('La boutique NOUVELLE RIVE, 8 rue des Ecouffes, Le Marais', 'The NOUVELLE RIVE shop, 8 rue des Ecouffes, Le Marais', lang)}
+            loading="lazy"
+            className="w-full h-[55vh] md:h-[80vh] object-cover group-hover:scale-[1.02] transition duration-700"
+          />
+          <div className="absolute left-4 bottom-4 md:left-8 md:bottom-8 bg-white border border-black px-4 py-3">
+            <p className="uppercase font-bold" style={{ fontSize: 'clamp(14px, 2vw, 24px)', letterSpacing: '-0.01em' }}>
+              {t('Venez nous voir', 'Come and see us', lang)} →
+            </p>
+            <p className="mt-1 uppercase" style={{ fontSize: '10px', letterSpacing: '0.12em', color: bleu }}>
+              8 rue des Ecouffes, 75004 Paris
+            </p>
+          </div>
+        </Link>
+      </section>
+
       {/* Avis clientes : bulles façon commentaires Instagram */}
       {AVIS.length > 0 && (
         <section className="pb-14" style={{ borderBottom: '1px solid #000' }}>
           <h2 className="px-6 md:px-12 pt-14 pb-8 uppercase font-bold" style={{ fontSize: 'clamp(26px, 5vw, 72px)', letterSpacing: '-0.03em', lineHeight: 0.95 }}>
-            {t('Elles en parlent', 'They say', lang)}
+            {t('Vous parlez de nous', 'You talk about us', lang)}
           </h2>
           <div className="home-row overflow-hidden">
-            <div className="home-track items-start gap-4 px-2" style={{ ['--d' as string]: `${Math.max(40, AVIS.length * 8)}s` }}>
+            <div className="home-track items-end gap-5 px-2" style={{ ['--d' as string]: `${Math.max(40, AVIS.length * 8)}s` }}>
               {[...AVIS, ...AVIS, ...AVIS, ...AVIS].map((a, i) => (
-                <div key={i} className="shrink-0 w-[78vw] sm:w-[340px] flex items-start gap-3" aria-hidden={i >= AVIS.length}>
+                <div key={i} className="shrink-0 w-[80vw] sm:w-[360px] flex items-end gap-2" aria-hidden={i >= AVIS.length}>
+                  {/* avatar rond en bas à gauche, comme les DM Instagram */}
                   <div
-                    className="shrink-0 w-10 h-10 rounded-full p-[2px]"
-                    style={{ background: 'linear-gradient(45deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5)' }}
+                    className="shrink-0 w-7 h-7 rounded-full flex items-center justify-center uppercase font-bold text-white"
+                    style={{ fontSize: '11px', background: 'linear-gradient(45deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5)' }}
                   >
-                    <div className="w-full h-full rounded-full bg-white flex items-center justify-center uppercase font-bold" style={{ fontSize: '13px' }}>
-                      {a.pseudo.replace('@', '').charAt(0)}
-                    </div>
+                    {a.pseudo.replace('@', '').charAt(0)}
                   </div>
-                  <div className="rounded-2xl px-4 py-3" style={{ background: '#efefef' }}>
-                    <p className="font-semibold" style={{ fontSize: '12px' }}>{a.pseudo}</p>
-                    <p className="mt-1" style={{ fontSize: '13px', lineHeight: 1.5 }}>
-                      {lang === 'en' ? a.texteEn || a.texte : a.texte}
-                    </p>
+                  <div
+                    className="px-4 py-[10px]"
+                    style={{ background: '#efefef', borderRadius: '22px', fontSize: '15px', lineHeight: 1.35, color: '#000' }}
+                  >
+                    {lang === 'en' ? a.texteEn || a.texte : a.texte}
                   </div>
                 </div>
               ))}
