@@ -152,7 +152,7 @@ export default function NavbarPublic() {
     })),
   ]
 
-  // Nav en carreaux : libellés courts, FAQ/Journal en pied de page, TOUT en dernier
+  // Nav en carreaux : libellés courts, FAQ/Journal en pied de page, TOUT après CYBER WEEK
   const HOME_LABELS: Record<string, [string, string]> = {
     '/coups-de-coeur': ['FAV', 'FAV'],
     '/hiver': ['HIVER', 'WINTER'],
@@ -175,10 +175,13 @@ export default function NavbarPublic() {
         return { ...l, path, label: lab && !l.operation ? t(lab[0], lab[1], lang) : l.label }
       })
       .filter((l): l is NonNullable<typeof l> => !!l)
-    // « TOUT » (/boutique) en dernier, après BOUTIQUE IRL
+    // « TOUT » (/boutique) juste après l'onglet de l'opération (CYBER WEEK), avant FAV
     const tout = base.find(l => l.path === '/boutique')
     const sansTout = base.filter(l => l.path !== '/boutique')
-    if (tout) sansTout.push(tout)
+    if (tout) {
+      const iOp = sansTout.findIndex(l => l.operation)
+      sansTout.splice(iOp >= 0 ? iOp + 1 : 0, 0, tout)
+    }
     return sansTout
   })()
 
