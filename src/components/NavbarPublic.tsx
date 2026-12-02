@@ -196,7 +196,7 @@ export default function NavbarPublic() {
   const cartContent = (
     <>
       <span className="md:hidden flex items-center gap-1" aria-label={cartLabel} style={{ color: bleuElectrique, fontSize: '11px', fontWeight: 700 }}>
-        <ShoppingBag size={20} strokeWidth={1.6} />
+        <ShoppingBag size={13} strokeWidth={1.8} />
         {hydrated && count > 0 ? count : null}
       </span>
       <span className="hidden md:inline">{cartLabel} {hydrated && count > 0 ? `(${count})` : ''}</span>
@@ -204,7 +204,7 @@ export default function NavbarPublic() {
   )
   const accountContent = (
     <>
-      <span className="md:hidden flex items-center" aria-label={accountLabel} style={{ color: bleuElectrique }}><User size={20} strokeWidth={1.6} /></span>
+      <span className="md:hidden flex items-center" aria-label={accountLabel} style={{ color: bleuElectrique }}><User size={13} strokeWidth={1.8} /></span>
       <span className="hidden md:inline">{accountLabel}</span>
     </>
   )
