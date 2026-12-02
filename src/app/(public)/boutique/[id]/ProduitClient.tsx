@@ -161,6 +161,19 @@ export default function ProduitClient({
     }
   }, [produit.id, produit.vendu, produit.sku, produit.prix, produit.nom])
 
+  // Pièces récemment vues (navigateur uniquement) : reprises dans le mail de bienvenue du club NR.
+  useEffect(() => {
+    if (produit.vendu) return
+    const image = produit.imageUrls?.[0] || produit.photos?.face
+    if (!image) return
+    try {
+      const cle = 'nr-vus'
+      const vus = JSON.parse(localStorage.getItem(cle) || '[]').filter((p: any) => p?.id !== produit.id)
+      vus.unshift({ id: produit.id, nom: produit.nom, prix: produit.prix, imageUrl: image, marque: produit.marque || null, url: window.location.pathname })
+      localStorage.setItem(cle, JSON.stringify(vus.slice(0, 12)))
+    } catch { /* stockage bloqué : rien de grave */ }
+  }, [produit.id, produit.vendu, produit.nom, produit.prix, produit.marque, produit.imageUrls, produit.photos])
+
   const afficherTaille = (categorie: any) => {
     const catLower = (typeof categorie === 'string' ? categorie : categorie?.label || '').toLowerCase()
     return !categoriesSansTaille.some(cat => catLower.includes(cat))

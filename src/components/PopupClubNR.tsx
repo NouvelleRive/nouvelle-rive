@@ -37,7 +37,13 @@ export default function PopupClubNR() {
       const r = await fetch('/api/newsletter', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, lang }),
+        // Son panier (navigateur) → le mail de bienvenue lui montre ses pièces repérées
+        body: JSON.stringify({
+          email,
+          lang,
+          panier: (() => { try { return JSON.parse(localStorage.getItem('nouvelle-rive-cart') || '[]') } catch { return [] } })(),
+          vus: (() => { try { return JSON.parse(localStorage.getItem('nr-vus') || '[]') } catch { return [] } })(),
+        }),
       })
       const data = await r.json()
       setEtat(data.ok ? 'ok' : 'erreur')

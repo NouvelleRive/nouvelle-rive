@@ -26,7 +26,7 @@ const pick = (lang: Lang, fr: string, en: string) => (lang === 'en' ? en : fr)
 // Signature de marque commune à tous les mails (identique fr/en).
 // Logos site / Instagram / TikTok en images (public/social/*.png) — JAMAIS le mot
 // "Instagram" en toutes lettres. Mails = noreply : on n'invite JAMAIS à répondre.
-const SIGNATURE = `
+export const SIGNATURE = `
   <div style="margin-top:24px;padding-top:16px;border-top:1px solid #000;font-size:12px;line-height:1.7;color:#000;">
     <p style="margin:0;font-weight:600;letter-spacing:2px;">NOUVELLE RIVE</p>
     <p style="margin:12px 0;">

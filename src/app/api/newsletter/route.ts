@@ -1,18 +1,53 @@
 // app/api/newsletter/route.ts
-// Inscription newsletter depuis le pop-up d'accueil → renvoie le code CLUBNR.
+// Inscription newsletter depuis le pop-up → renvoie le code CLUBNR et, à la 1re inscription,
+// envoie le mail de bienvenue (son panier s'il y en a un, sinon nos pièces fav).
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
 import { NextRequest, NextResponse } from 'next/server'
-import { CLUB_CODE, emailValide, inscrireNewsletter } from '@/lib/clubNR'
+import { CLUB_CODE, emailValide, inscrireNewsletter, lienDesinscription } from '@/lib/clubNR'
+import { sendBienvenueClub, type PieceMail } from '@/lib/emails/bienvenue'
+import { getCoupsDeCoeurServer } from '@/lib/produitsServer'
+import { buildProduitSlug } from '@/lib/produitSlug'
+
+const BASE = 'https://www.nouvellerive.eu'
+const sansSku = (nom: string) => (nom || '').replace(/^[A-Z]+\d+\s*[-–]\s*/i, '')
 
 export async function POST(req: NextRequest) {
   try {
-    const { email, lang } = await req.json()
+    const { email, lang, panier, vus } = await req.json()
     if (!emailValide(String(email || ''))) {
       return NextResponse.json({ ok: false }, { status: 400 })
     }
-    await inscrireNewsletter(String(email), String(lang || 'fr'))
+    const langue: 'fr' | 'en' = lang === 'en' ? 'en' : 'fr'
+    const nouvelle = await inscrireNewsletter(String(email), langue)
+
+    if (nouvelle) {
+      // Pièces du mail (6 max) : son panier, puis les pièces qu'elle a regardées, complétées par nos pièces fav
+      const versPiece = (p: any, url: string): PieceMail => ({ nom: sansSku(String(p.nom)), marque: p.marque || null, prix: p.prix, image: String(p.imageUrl), url })
+      const valide = (p: any) => p && p.id && p.imageUrl && typeof p.prix === 'number'
+      const vusIds = new Set<string>()
+      const pieces: PieceMail[] = []
+      for (const p of (Array.isArray(panier) ? panier : []).filter(valide)) {
+        if (pieces.length >= 6 || vusIds.has(p.id)) continue
+        vusIds.add(p.id); pieces.push(versPiece(p, `${BASE}/boutique/${encodeURIComponent(p.id)}`))
+      }
+      for (const p of (Array.isArray(vus) ? vus : []).filter(valide)) {
+        if (pieces.length >= 6 || vusIds.has(p.id)) continue
+        const url = typeof p.url === 'string' && p.url.startsWith('/') ? `${BASE}${p.url}` : `${BASE}/boutique/${encodeURIComponent(p.id)}`
+        vusIds.add(p.id); pieces.push(versPiece(p, url))
+      }
+      const depuisPanier = pieces.length > 0
+      if (pieces.length < 6) {
+        const favs = await getCoupsDeCoeurServer(30).catch(() => [])
+        for (const p of favs) {
+          if (pieces.length >= 6 || vusIds.has(p.id) || !p.imageUrls?.[0]) continue
+          vusIds.add(p.id)
+          pieces.push({ nom: sansSku(p.nom), marque: p.marque || null, prix: p.prix, image: p.imageUrls[0], url: `${BASE}/${buildProduitSlug(p)}#titre` })
+        }
+      }
+      await sendBienvenueClub({ email: String(email).trim(), lang: langue, pieces, depuisPanier, lienDesinscription: lienDesinscription(String(email)) })
+    }
     return NextResponse.json({ ok: true, code: CLUB_CODE }, { headers: { 'Cache-Control': 'no-store' } })
   } catch {
     return NextResponse.json({ ok: false }, { status: 400 })

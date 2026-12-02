@@ -6,6 +6,7 @@
 // Zéro-facture : lecture par ID + 2 requêtes limit(1). Aucun scan.
 import { adminDb } from '@/lib/firebaseAdmin'
 import { Timestamp } from 'firebase-admin/firestore'
+import { createHmac } from 'crypto'
 
 export const CLUB_CODE = 'CLUBNR'
 export const CLUB_REMISE_PCT = 10
@@ -13,12 +14,27 @@ export const CLUB_REMISE_PCT = 10
 export const emailKey = (email: string) => (email || '').trim().toLowerCase()
 export const emailValide = (email: string) => /^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(emailKey(email))
 
-export async function inscrireNewsletter(email: string, lang: string) {
+/** Inscrit l'email ; renvoie true seulement à la 1re inscription (→ mail de bienvenue une seule fois). */
+export async function inscrireNewsletter(email: string, lang: string): Promise<boolean> {
   const key = emailKey(email)
   const ref = adminDb.collection('newsletter').doc(key)
   const snap = await ref.get()
-  if (snap.exists) return
-  await ref.set({ email: key, lang: lang === 'en' ? 'en' : 'fr', source: 'popup', createdAt: Timestamp.now() })
+  if (snap.exists && !snap.data()?.desinscrit) return false
+  await ref.set({ email: key, lang: lang === 'en' ? 'en' : 'fr', source: 'popup', createdAt: Timestamp.now(), desinscrit: false })
+  return !snap.exists
+}
+
+// Lien de désinscription signé (HMAC) : personne ne peut désinscrire un email qui n'est pas le sien.
+export function jetonDesinscription(email: string): string {
+  return createHmac('sha256', process.env.RESEND_API_KEY || 'nr').update(emailKey(email)).digest('hex').slice(0, 32)
+}
+export function lienDesinscription(email: string): string {
+  return `https://www.nouvellerive.eu/api/newsletter/desinscription?e=${encodeURIComponent(emailKey(email))}&t=${jetonDesinscription(email)}`
+}
+export async function desinscrire(email: string, jeton: string): Promise<boolean> {
+  if (!email || jeton !== jetonDesinscription(email)) return false
+  await adminDb.collection('newsletter').doc(emailKey(email)).set({ desinscrit: true, desinscritAt: Timestamp.now() }, { merge: true })
+  return true
 }
 
 export type ClubValidation = { ok: true } | { ok: false; raison: 'non-inscrite' | 'deja-cliente' }
