@@ -16,10 +16,10 @@ const sansSku = (nom: string) => (nom || '').replace(/^[A-Z]+\d+\s*[-–]\s*/i, 
 // Nom complet comme sur les cartes du site : nom (sans SKU ni marque) + matière + couleur + taille
 function nomComplet(p: { nom?: string; marque?: string | null; material?: string; color?: string; taille?: string }) {
   let t = sansSku(p.nom || '')
-  if (p.marque) t = t.replace(new RegExp(p.marque.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '').replace(/\s*[-–]\s*$/, '').replace(/^\s*[-–]\s*/, '').trim()
+  if (p.marque) t = t.replace(new RegExp('^\\s*' + String(p.marque).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*[-–:]?\\s*', 'i'), '').trim() // marque retirée en tête seulement (« Lady Dior » reste)
   const bas = t.toLowerCase()
-  const extras = [p.material, p.color].map(v => (v || '').split(',')[0].trim()).filter(v => v && !bas.includes(v.toLowerCase()))
-  if (p.taille && !bas.includes(p.taille.toLowerCase())) extras.push(p.taille)
+  const extras = [p.material, p.color].map(v => (v || '').split(',')[0].trim()).filter(v => v && !bas.includes(v.toLowerCase())).map(v => v.toLowerCase())
+  if (p.taille && !bas.includes(p.taille.toLowerCase())) extras.push(p.taille.toLowerCase())
   return [t, ...extras].join(' ').replace(/\s+/g, ' ').trim() || sansSku(p.nom || '')
 }
 

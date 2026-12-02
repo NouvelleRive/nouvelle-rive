@@ -57,7 +57,7 @@ export async function sendRelancePanier(params: {
   const une = pieces.length === 1
   const bonjour = prenom ? pick(lang, `Bonjour ${prenom}, merci pour ta visite !`, `Hello ${prenom}, thank you for your visit!`) : pick(lang, 'Bonjour, merci pour ta visite !', 'Hello, thank you for your visit!')
   const presentation = pick(lang,
-    'Nous sommes NOUVELLE RIVE une boutique indépendante parisienne women owned. Nous sélectionnons des créatrices / curateurices vintage, upcycling, régénéré. Chaque pièce est unique et cruelty free.',
+    'Nous sommes NOUVELLE RIVE une boutique indépendante, parisienne et women owned. Nous sélectionnons des créatrices / curateurices vintage, upcycling, régénéré. Chaque pièce est unique et cruelty free.',
     'We are NOUVELLE RIVE, an independent Parisian boutique, women owned. We select vintage, upcycling and regenerated designers / curators. Every piece is one of a kind and cruelty free.')
   const details = pieces.slice(0, 6).map((p, i) => phrasePiece(p, i, Math.min(pieces.length, 6), lang)).join(' ')
   const fin = une

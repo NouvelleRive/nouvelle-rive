@@ -32,10 +32,10 @@ function createurDe(p: any, liste: ChineuseLite[]) {
 // Nom complet comme sur les cartes du site : nom sans SKU ni marque + matière + couleur + taille
 function nomCompletPiece(p: any, repli?: string) {
   let t = String(p.nom || repli || '').replace(/^[A-Z]+\d+\s*[-–]\s*/i, '')
-  if (p.marque) t = t.replace(new RegExp(String(p.marque).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '').replace(/\s*[-–]\s*$/, '').replace(/^\s*[-–]\s*/, '').trim()
+  if (p.marque) t = t.replace(new RegExp('^\\s*' + String(p.marque).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*[-–:]?\\s*', 'i'), '').trim() // marque retirée en tête seulement (« Lady Dior » reste)
   const bas = t.toLowerCase()
-  const extras = [p.material, p.color].map((v: any) => String(v || '').split(',')[0].trim()).filter((v: string) => v && !bas.includes(v.toLowerCase()))
-  if (p.taille && !bas.includes(String(p.taille).toLowerCase())) extras.push(String(p.taille))
+  const extras = [p.material, p.color].map((v: any) => String(v || '').split(',')[0].trim()).filter((v: string) => v && !bas.includes(v.toLowerCase())).map((v: string) => v.toLowerCase())
+  if (p.taille && !bas.includes(String(p.taille).toLowerCase())) extras.push(String(p.taille).toLowerCase())
   return [t, ...extras].join(' ').replace(/\s+/g, ' ').trim()
 }
 import { Resend } from 'resend'
