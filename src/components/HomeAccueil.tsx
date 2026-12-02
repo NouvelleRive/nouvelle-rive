@@ -17,6 +17,7 @@ export type HomeChineuse = {
   accrocheEn: string
   description: string
   descriptionEn: string
+  video: string
 }
 
 export type HomeCategorie = { slug: string; fr: string; en: string; image: string }
@@ -213,14 +214,20 @@ export default function HomeAccueil({
             <div className="grid grid-cols-1 md:grid-cols-2 bg-white" style={{ borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
               {/* Vedette */}
               <Link href={`/nos-creatrices/${c.slug}`} className="group grid grid-cols-1 lg:grid-cols-2 md:border-r border-black">
-                <div className="aspect-[3/4] overflow-hidden bg-gray-100">
-                  <img
-                    key={c.slug}
-                    src={c.imageUrl}
-                    alt={c.nom}
-                    className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                    style={{ objectPosition: c.imagePosition }}
-                  />
+                <div className="relative aspect-[3/4] overflow-hidden bg-gray-100">
+                  {c.video ? (
+                    <div className="absolute inset-0">
+                      <LazyAutoplayVideo key={c.slug} src={c.video} className="w-full h-full" />
+                    </div>
+                  ) : (
+                    <img
+                      key={c.slug}
+                      src={c.imageUrl}
+                      alt={c.nom}
+                      className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                      style={{ objectPosition: c.imagePosition }}
+                    />
+                  )}
                 </div>
                 <div className="p-6 md:p-8 flex flex-col justify-center">
                   <p className="uppercase font-bold" style={{ fontSize: TITRE, letterSpacing: '-0.01em', lineHeight: 1.1 }}>{c.nom}</p>

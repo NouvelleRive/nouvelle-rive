@@ -70,6 +70,7 @@ async function getChineuses(): Promise<HomeChineuse[]> {
         accrocheEn: c.accrocheEn || '',
         description: c.description || '',
         descriptionEn: c.descriptionEn || '',
+        video: c.videos?.[0] || '',
       }))
       .filter(c => SELECTION_CHINEUSES.includes(c.slug))
       .sort((a, b) => SELECTION_CHINEUSES.indexOf(a.slug) - SELECTION_CHINEUSES.indexOf(b.slug))
