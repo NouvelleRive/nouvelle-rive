@@ -43,7 +43,7 @@ const CATEGORIES: HomeCategorie[] = [
   { slug: 'sac', fr: 'Sacs', en: 'Bags', image: 'https://nouvellerive.b-cdn.net/produits/detoured_1790092740957_862txf.png' },
   { slug: 'chaussures', fr: 'Chaussures', en: 'Shoes', image: 'https://nouvellerive.b-cdn.net/produits/conserved_1791818745097_t5pswn.png' },
   { slug: 'foulard', fr: 'Foulards', en: 'Scarves', image: 'https://nouvellerive.b-cdn.net/produits/conserved_1784413695130_d40p1b.png' },
-  { slug: 'lunettes', fr: 'Lunettes', en: 'Sunglasses', image: '' },
+  { slug: 'lunettes', fr: 'Lunettes', en: 'Sunglasses', image: 'https://nouvellerive.b-cdn.net/produits/conserved_1784630038100_m7p627.png' },
   { slug: 'collier', fr: 'Colliers', en: 'Necklaces', image: 'https://nouvellerive.b-cdn.net/produits/HKR2KsdmW7GcKGxxSTWB_face_1770044140168.png' },
   { slug: 'bague', fr: 'Bagues', en: 'Rings', image: 'https://nouvellerive.b-cdn.net/produits/conserved_1792507449535_qxvqs6.png' },
   { slug: 'bracelet', fr: 'Bracelets', en: 'Bracelets', image: '' },
