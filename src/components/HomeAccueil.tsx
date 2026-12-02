@@ -65,11 +65,13 @@ const bleu = '#0000FF'
 // Démarre quand le texte devient visible. Le reste du texte est réservé (invisible)
 // pour que la mise en page ne saute pas.
 type BlocTexte = { text: string; className?: string; style?: React.CSSProperties }
-function TypewriterSuite({ blocs, speed = 22 }: { blocs: BlocTexte[]; speed?: number }) {
+function TypewriterSuite({ blocs, speed = 110 }: { blocs: BlocTexte[]; speed?: number }) {
   const ref = useRef<HTMLDivElement>(null)
   const [started, setStarted] = useState(false)
   const [n, setN] = useState(0)
-  const total = blocs.reduce((s, b) => s + b.text.length, 0)
+  // Animation MOT PAR MOT : chaque bloc découpé en mots (espaces conservés)
+  const mots = blocs.map(b => b.text.split(/(?<=\s)/))
+  const total = mots.reduce((s, m) => s + m.length, 0)
   const cle = blocs.map(b => b.text).join('|')
 
   useEffect(() => {
@@ -98,9 +100,10 @@ function TypewriterSuite({ blocs, speed = 22 }: { blocs: BlocTexte[]; speed?: nu
   return (
     <div ref={ref}>
       {blocs.map((b, k) => {
-        const visible = Math.max(0, Math.min(b.text.length, n - avant))
-        const enCours = visible > 0 && visible < b.text.length
-        avant += b.text.length
+        const nb = Math.max(0, Math.min(mots[k].length, n - avant))
+        const enCours = nb > 0 && nb < mots[k].length
+        const visible = mots[k].slice(0, nb).join('').length
+        avant += mots[k].length
         const Balise = k === 0 ? 'h1' : 'p' // 1er bloc = titre de la page (SEO)
         return (
           <Balise key={k} className={b.className} style={b.style}>
@@ -237,6 +240,62 @@ export default function HomeAccueil({
           ]}
         />
       </section>
+
+      {/* Catégories produit : 2 lignes, défilement manuel (flèches / swipe), pas d'auto */}
+      {categories.length > 0 && (
+        <section>
+          <div className="px-6 md:px-12 pt-14 pb-8 flex items-end justify-between gap-4">
+            <h2 className="uppercase font-bold" style={{ fontSize: TITRE, letterSpacing: '-0.01em', lineHeight: 1.1 }}>
+              {t('Par catégorie', 'Shop by category', lang)}
+            </h2>
+            <div className="flex shrink-0">
+              {[-1, 1].map(dir => (
+                <button
+                  key={dir}
+                  type="button"
+                  onClick={() => catRef.current?.scrollBy({ left: dir * catRef.current.clientWidth * 0.8, behavior: 'smooth' })}
+                  aria-label={dir < 0 ? t('Précédent', 'Previous', lang) : t('Suivant', 'Next', lang)}
+                  className="-ml-px w-10 h-10 md:w-12 md:h-12 border border-black flex items-center justify-center hover:bg-black hover:text-white transition-colors"
+                  style={{ fontSize: '18px' }}
+                >
+                  {dir < 0 ? '←' : '→'}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div
+            ref={catRef}
+            className="home-cats flex overflow-x-auto snap-x snap-mandatory gap-2 md:gap-6 px-4 md:px-10 pb-10"
+            style={{ scrollbarWidth: 'none' }}
+          >
+            {categories.map(c => (
+              <Link
+                key={c.slug}
+                href={`/${c.slug}#titre`}
+                className="group snap-start shrink-0 w-[40vw] sm:w-[26vw] md:w-[19vw] lg:w-[16vw] flex flex-col items-center"
+              >
+                <div className="w-full aspect-square bg-white flex items-center justify-center overflow-hidden">
+                  {c.image && (
+                    <img
+                      src={getCloudinaryUrl(c.image, 500)}
+                      alt={t(c.fr, c.en, lang)}
+                      loading="lazy"
+                      className="w-[80%] h-[80%] object-contain group-hover:scale-105 transition duration-500"
+                    />
+                  )}
+                </div>
+                <span
+                  className="mt-3 px-4 py-1.5 rounded-full whitespace-nowrap group-hover:bg-black group-hover:text-white transition-colors"
+                  style={{ background: '#d9d9d9', fontSize: '14px' }}
+                >
+                  {t(c.fr, c.en, lang)}
+                </span>
+              </Link>
+            ))}
+          </div>
+          <ToutVoir href="/boutique#titre" lang={lang} />
+        </section>
+      )}
 
       {/* Chineuses : une en grand à gauche (photo + texte), petites vignettes à droite.
           Clic sur une vignette = elle passe en grand. */}
@@ -403,62 +462,6 @@ export default function HomeAccueil({
               {t('Voir plus', 'See more', lang)}
             </Link>
           </div>
-        </section>
-      )}
-
-      {/* Catégories produit : 2 lignes, défilement manuel (flèches / swipe), pas d'auto */}
-      {categories.length > 0 && (
-        <section>
-          <div className="px-6 md:px-12 pt-14 pb-8 flex items-end justify-between gap-4">
-            <h2 className="uppercase font-bold" style={{ fontSize: TITRE, letterSpacing: '-0.01em', lineHeight: 1.1 }}>
-              {t('Par catégorie', 'Shop by category', lang)}
-            </h2>
-            <div className="flex shrink-0">
-              {[-1, 1].map(dir => (
-                <button
-                  key={dir}
-                  type="button"
-                  onClick={() => catRef.current?.scrollBy({ left: dir * catRef.current.clientWidth * 0.8, behavior: 'smooth' })}
-                  aria-label={dir < 0 ? t('Précédent', 'Previous', lang) : t('Suivant', 'Next', lang)}
-                  className="-ml-px w-10 h-10 md:w-12 md:h-12 border border-black flex items-center justify-center hover:bg-black hover:text-white transition-colors"
-                  style={{ fontSize: '18px' }}
-                >
-                  {dir < 0 ? '←' : '→'}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div
-            ref={catRef}
-            className="home-cats flex overflow-x-auto snap-x snap-mandatory gap-2 md:gap-6 px-4 md:px-10 pb-10"
-            style={{ scrollbarWidth: 'none' }}
-          >
-            {categories.map(c => (
-              <Link
-                key={c.slug}
-                href={`/${c.slug}#titre`}
-                className="group snap-start shrink-0 w-[40vw] sm:w-[26vw] md:w-[19vw] lg:w-[16vw] flex flex-col items-center"
-              >
-                <div className="w-full aspect-square bg-white flex items-center justify-center overflow-hidden">
-                  {c.image && (
-                    <img
-                      src={getCloudinaryUrl(c.image, 500)}
-                      alt={t(c.fr, c.en, lang)}
-                      loading="lazy"
-                      className="w-[80%] h-[80%] object-contain group-hover:scale-105 transition duration-500"
-                    />
-                  )}
-                </div>
-                <span
-                  className="mt-3 px-4 py-1.5 rounded-full whitespace-nowrap group-hover:bg-black group-hover:text-white transition-colors"
-                  style={{ background: '#d9d9d9', fontSize: '14px' }}
-                >
-                  {t(c.fr, c.en, lang)}
-                </span>
-              </Link>
-            ))}
-          </div>
-          <ToutVoir href="/boutique#titre" lang={lang} />
         </section>
       )}
 
