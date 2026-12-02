@@ -37,7 +37,7 @@ const CATEGORIES: HomeCategorie[] = [
   { slug: 'robe', fr: 'Robes', en: 'Dresses', image: 'https://nouvellerive.b-cdn.net/produits/conserved_1794326545539_uuhtkb.png' },
   { slug: 'pull-gilet', fr: 'Pulls', en: 'Knitwear', image: '' },
   { slug: 'haut', fr: 'Hauts', en: 'Tops', image: '' },
-  { slug: 'chemise', fr: 'Chemises', en: 'Shirts', image: '' },
+  { slug: 'chemise', fr: 'Chemises', en: 'Shirts', image: 'https://nouvellerive.b-cdn.net/produits/conserved_1795008106964_4y5xit.png' },
   { slug: 'pantalon', fr: 'Pantalons', en: 'Trousers', image: 'https://nouvellerive.b-cdn.net/produits/conserved_1791220682111_i81a9f.png' },
   { slug: 'jupe-short', fr: 'Jupes', en: 'Skirts', image: 'https://nouvellerive.b-cdn.net/produits/conserved_1795711567345_b5naaw.png' },
   { slug: 'sac', fr: 'Sacs', en: 'Bags', image: 'https://nouvellerive.b-cdn.net/produits/detoured_1790092740957_862txf.png' },
