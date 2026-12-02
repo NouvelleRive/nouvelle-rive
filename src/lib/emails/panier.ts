@@ -57,12 +57,14 @@ export async function sendRelancePanier(params: {
   const une = pieces.length === 1
   const bonjour = prenom ? pick(lang, `Bonjour ${prenom}, merci pour ta visite !`, `Hello ${prenom}, thank you for your visit!`) : pick(lang, 'Bonjour, merci pour ta visite !', 'Hello, thank you for your visit!')
   const presentation = pick(lang,
-    'Nous sommes une boutique indépendante parisienne, women owned.<br>Nous sélectionnons des créatrices / curateurices vintage, upcycling, régénéré. Chaque pièce est unique et cruelty free.',
-    'We are an independent Parisian boutique, women owned.<br>We select vintage, upcycling and regenerated designers / curators. Every piece is one of a kind and cruelty free.')
+    'Nous sommes une boutique indépendante parisienne, women owned.<br>Nous sélectionnons des créatrices / curateurices vintage, upcycling, régénéré. Chaque pièce est unique et cruelty free. Nous sommes la solution la plus écologique, et la plus chic, après le nu.',
+    'We are an independent Parisian boutique, women owned.<br>We select vintage, upcycling and regenerated designers / curators. Every piece is one of a kind and cruelty free. We are the most sustainable, and the most chic, option after going naked.')
   const details = pieces.slice(0, 6).map((p, i) => phrasePiece(p, i, Math.min(pieces.length, 6), lang)).join(' ')
   const fin = une
-    ? pick(lang, 'Ce trésor n’existe qu’en un exemplaire, alors s’il t’a tapé dans l’œil, c’est le moment.', 'This treasure is one of a kind, so if it caught your eye, now is the time.')
-    : pick(lang, 'Ces trésors n’existent qu’en un exemplaire, alors s’ils t’ont tapé dans l’œil, c’est le moment.', 'These treasures are one of a kind, so if they caught your eye, now is the time.')
+    ? pick(lang, 'Ce trésor n’existe qu’en un exemplaire, alors s’il t’a tapé dans l’œil, c’est le moment. En choisissant cette pièce, tu soutiens cette jeune créatrice / curatrice, tu fais un petit geste pour la planète et un grand geste pour ta garde-robe.',
+                 'This treasure is one of a kind, so if it caught your eye, now is the time. By choosing this piece, you support a young independent designer / curator, make a small gesture for the planet and a big one for your wardrobe.')
+    : pick(lang, 'Ces trésors n’existent qu’en un exemplaire, alors s’ils t’ont tapé dans l’œil, c’est le moment. En choisissant ces pièces, tu soutiens ces jeunes créatrices / curatrices, tu fais un petit geste pour la planète et un grand geste pour ta garde-robe.',
+                 'These treasures are one of a kind, so if they caught your eye, now is the time. By choosing these pieces, you support young independent designers / curators, make a small gesture for the planet and a big one for your wardrobe.')
 
   const html = `
   <div style="background:#f4f4f4;padding:24px 0;">
