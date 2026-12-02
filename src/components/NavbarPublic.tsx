@@ -4,6 +4,7 @@
 import Link from 'next/link'
 import { OPERATION_EN_COURS, operationActive, libelleMaj } from '@/lib/remiseOperation'
 import { usePathname } from 'next/navigation'
+import { ShoppingBag, User } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from '@/lib/firebaseConfig'
@@ -192,6 +193,23 @@ export default function NavbarPublic() {
 
   const menuLabel = t('MENU', 'MENU', lang)
 
+  // Mobile : icônes (sac / bonhomme) à la place du texte pour gagner de la place
+  const cartContent = (
+    <>
+      <span className="md:hidden flex items-center gap-1" aria-label={cartLabel}>
+        <ShoppingBag size={14} strokeWidth={1.75} />
+        {hydrated && count > 0 ? count : null}
+      </span>
+      <span className="hidden md:inline">{cartLabel} {hydrated && count > 0 ? `(${count})` : ''}</span>
+    </>
+  )
+  const accountContent = (
+    <>
+      <span className="md:hidden flex items-center" aria-label={accountLabel}><User size={14} strokeWidth={1.75} /></span>
+      <span className="hidden md:inline">{accountLabel}</span>
+    </>
+  )
+
   const marqueeTrack = (
     <div className="nr-nav-marquee flex items-center whitespace-nowrap">
       {[...Array(10)].map((_, i) => (
@@ -339,10 +357,10 @@ export default function NavbarPublic() {
           </div>
           {/* Boutons top-right blancs sur la vidéo */}
           <div
-            className="absolute top-4 right-4 md:top-6 md:right-6 flex flex-col md:flex-row items-end md:items-center gap-2 md:gap-3 z-10"
+            className="absolute top-4 right-4 md:top-6 md:right-6 flex flex-row items-center gap-2 md:gap-3 z-10"
             style={{ fontFamily: fontHelvetica }}
           >
-            <div className="order-1 md:order-2 flex items-center gap-2 md:gap-3">
+            <div className="order-2 flex items-center gap-2 md:gap-3">
               <Link
                 href="/panier"
                 className="relative px-1.5 md:px-4 py-1 md:py-2 border border-white text-white bg-black/30 backdrop-blur-sm hover:bg-white hover:text-black transition-all duration-200 text-[8px] md:text-[9px]"
@@ -352,7 +370,7 @@ export default function NavbarPublic() {
                   whiteSpace: 'nowrap'
                 }}
               >
-                {cartLabel} {hydrated && count > 0 ? `(${count})` : ''}
+                {cartContent}
               </Link>
               <Link
                 href={compteHref}
@@ -363,10 +381,10 @@ export default function NavbarPublic() {
                   whiteSpace: 'nowrap'
                 }}
               >
-                {accountLabel}
+                {accountContent}
               </Link>
             </div>
-            <div className="order-2 md:order-1 scale-75 md:scale-100 origin-top-right">
+            <div className="order-1 scale-90 md:scale-100 origin-right">
               <LanguageSwitcher />
             </div>
           </div>
@@ -397,6 +415,10 @@ export default function NavbarPublic() {
                 NOUVELLE RIVE
               </Link>
               <div className="flex items-center gap-1.5 md:gap-3 shrink-0">
+                {/* Mobile : FR/EN avant le panier, sur la même ligne */}
+                <div className="md:hidden scale-90 origin-right">
+                  <LanguageSwitcher />
+                </div>
                 <Link
                   href="/panier"
                   className="relative px-1.5 md:px-4 py-1 md:py-2 border border-black hover:bg-black hover:text-white transition-all duration-200 text-[8px] md:text-[9px]"
@@ -406,7 +428,7 @@ export default function NavbarPublic() {
                     whiteSpace: 'nowrap'
                   }}
                 >
-                  {cartLabel} {hydrated && count > 0 ? `(${count})` : ''}
+                  {cartContent}
                 </Link>
                 <Link
                   href={compteHref}
@@ -417,14 +439,14 @@ export default function NavbarPublic() {
                     whiteSpace: 'nowrap'
                   }}
                 >
-                  {accountLabel}
+                  {accountContent}
                 </Link>
               </div>
             </div>
           )}
 
           {!showVideo && (
-            <div className="flex justify-end">
+            <div className="hidden md:flex justify-end">
               <div className="scale-75 md:scale-100 origin-top-right">
                 <LanguageSwitcher />
               </div>
