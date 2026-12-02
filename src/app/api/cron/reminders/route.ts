@@ -1195,6 +1195,9 @@ export async function GET(req: NextRequest) {
         code,
         codeExpire,
       })
+      // Compteur pour la page Performance du site (doc journalier backstage_jours)
+      await adminDb.collection('backstage_jours').doc(new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' }))
+        .set({ relances: { [`r${relance}`]: FieldValue.increment(1) } }, { merge: true }).catch(() => {})
       if (relance === 3) { await doc.ref.delete() } else {
         await doc.ref.update(relance === 1
           ? { relance1SentAt: FieldValue.serverTimestamp() }

@@ -32,6 +32,8 @@ type Stats = {
   parJour: Array<{ day: string; sessions: number; pageviews: number; conversions: number; revenue: number }>
   devices: { mobile: number; desktop: number }
   bons?: { envoyes: number; utilises: number }
+  relances?: { r1: number; r2: number; r3: number }
+  club?: { inscriptions: number }
   pages: Array<{ page: string; vues: number; tempsMoyenMs: number }>
   journalPages?: Array<{ page: string; vues: number; tempsMoyenMs: number }>
   pagesLongues: Array<{ page: string; vues: number; tempsMoyenMs: number }>
@@ -247,6 +249,26 @@ export default function BackstagePerformancePage() {
                       <span className="text-gray-400 ml-2">{pourcent(etape.n, sessions)}</span>
                     </span>
                   </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Mails automatiques : bienvenue club + relances panier oublié */}
+          <div className="bg-white border rounded-lg p-4">
+            <div className="font-semibold text-sm">💙 Mails automatiques</div>
+            <div className="text-xs text-gray-400 mb-3">Sur {days} jours (compteurs depuis le 2 décembre 2026)</div>
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+              {[
+                { label: 'Inscriptions club (mail de bienvenue)', n: stats.club?.inscriptions || 0 },
+                { label: 'Relances panier — 1 h', n: stats.relances?.r1 || 0 },
+                { label: 'Relances panier — lendemain', n: stats.relances?.r2 || 0 },
+                { label: 'Relances panier — J+7 (-10 %)', n: stats.relances?.r3 || 0 },
+                { label: 'Total relances panier', n: (stats.relances?.r1 || 0) + (stats.relances?.r2 || 0) + (stats.relances?.r3 || 0) },
+              ].map(k => (
+                <div key={k.label}>
+                  <div className="text-xs uppercase tracking-wide text-gray-500">{k.label}</div>
+                  <div className="text-2xl font-bold mt-1" style={{ color: BLEU }}>{formatPrix(k.n)}</div>
                 </div>
               ))}
             </div>

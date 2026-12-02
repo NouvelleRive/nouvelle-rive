@@ -92,6 +92,8 @@ export async function GET(req: NextRequest) {
     const pays = new Map<string, { label: string; v: number; ms: number; n: number }>()
     const devices = { mobile: 0, desktop: 0 }
     const bons = { envoyes: 0, utilises: 0 }
+    const relances = { r1: 0, r2: 0, r3: 0 }
+    const club = { inscriptions: 0 }
 
     snaps.forEach((snap, i) => {
       const d = (snap.exists ? snap.data() : {}) as Record<string, unknown>
@@ -126,6 +128,12 @@ export async function GET(req: NextRequest) {
       const b = (d.bons as Record<string, number>) || {}
       bons.envoyes += Number(b.envoyes) || 0
       bons.utilises += Number(b.utilises) || 0
+      const rl = (d.relances as Record<string, number>) || {}
+      relances.r1 += Number(rl.r1) || 0
+      relances.r2 += Number(rl.r2) || 0
+      relances.r3 += Number(rl.r3) || 0
+      const cl = (d.club as Record<string, number>) || {}
+      club.inscriptions += Number(cl.inscriptions) || 0
     })
 
     // Produits les plus mis en favoris : likesCount est déjà tenu à jour sur
@@ -166,6 +174,8 @@ export async function GET(req: NextRequest) {
         parJour,
         devices,
         bons,
+        relances,
+        club,
         pages: pagesList.slice(0, 60),
         // Toutes les pages du Journal (pas seulement le top 60) — vues souvent faibles au début.
         journalPages: pagesList.filter((p) => p.page.startsWith('/journal')).slice(0, 40),

@@ -11,6 +11,8 @@ import { getCoupsDeCoeurServer } from '@/lib/produitsServer'
 import { buildProduitSlug } from '@/lib/produitSlug'
 import { diversifierPieces } from '@/lib/diversifierPieces'
 import { prixMail } from '@/lib/emails/promoPiece'
+import { adminDb } from '@/lib/firebaseAdmin'
+import { FieldValue } from 'firebase-admin/firestore'
 
 const BASE = 'https://www.nouvellerive.eu'
 const sansSku = (nom: string) => (nom || '').replace(/^[A-Z]+\d+\s*[-–]\s*/i, '')
@@ -60,6 +62,9 @@ export async function POST(req: NextRequest) {
         }
       }
       // Français par défaut ; anglais pour les visiteuses du site en anglais
+      // Compteur pour la page Performance du site (1 inscription = 1 mail de bienvenue)
+      await adminDb.collection('backstage_jours').doc(new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' }))
+        .set({ club: { inscriptions: FieldValue.increment(1) } }, { merge: true }).catch(() => {})
       await sendBienvenueClub({ email: String(email).trim(), lang: langue, pieces, depuisPanier, lienDesinscription: lienDesinscription(String(email)) })
     }
     return NextResponse.json({ ok: true, code: CLUB_CODE }, { headers: { 'Cache-Control': 'no-store' } })
