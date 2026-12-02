@@ -93,7 +93,7 @@ const bleu = '#0000FF'
 // Démarre quand le texte devient visible. Le reste du texte est réservé (invisible)
 // pour que la mise en page ne saute pas.
 type BlocTexte = { text: string; className?: string; style?: React.CSSProperties }
-function TypewriterSuite({ blocs, speed = 45 }: { blocs: BlocTexte[]; speed?: number }) {
+function TypewriterSuite({ blocs, speed = 45, titre = false }: { blocs: BlocTexte[]; speed?: number; titre?: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
   const [started, setStarted] = useState(false)
   const [n, setN] = useState(0)
@@ -132,7 +132,7 @@ function TypewriterSuite({ blocs, speed = 45 }: { blocs: BlocTexte[]; speed?: nu
         const enCours = nb > 0 && nb < mots[k].length
         const visible = mots[k].slice(0, nb).join('').length
         avant += mots[k].length
-        const Balise = k === 0 ? 'h1' : 'p' // 1er bloc = titre de la page (SEO)
+        const Balise = titre && k === 0 ? 'h1' : 'p' // un seul H1 sur la page (SEO)
         return (
           <Balise key={k} className={b.className} style={b.style}>
             {b.text.slice(0, visible)}
@@ -335,6 +335,7 @@ export default function HomeAccueil({
           Une seule machine à écrire : titre puis paragraphes, dans l'ordre. */}
       <section className="home-transparent px-6 md:px-12 py-32 md:py-40">
         <TypewriterSuite
+          titre
           blocs={[
             {
               text: t(

@@ -71,7 +71,7 @@ export default function NavbarPublic() {
   // Barre sticky : apparaît après ~120px de scroll (quand la barre boutons du haut a disparu).
   useEffect(() => {
     if (typeof window === 'undefined') return
-    const onScroll = () => setStickyVisible(window.scrollY > 120)
+    const onScroll = () => setStickyVisible(window.scrollY > 40)
     window.addEventListener('scroll', onScroll, { passive: true })
     onScroll()
     return () => window.removeEventListener('scroll', onScroll)
