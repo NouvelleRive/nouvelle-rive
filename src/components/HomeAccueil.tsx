@@ -484,7 +484,7 @@ export default function HomeAccueil({
                 ]}
               />
             </div>
-            <Link href="/nos-creatrices#titre" className="block px-6 md:px-12 pt-10 pb-8 group">
+            <Link href="/nos-creatrices#titre" className="block px-6 md:px-12 pt-6 pb-6 group">
               <h2
                 className="uppercase font-bold group-hover:text-[#0000FF] transition-colors"
                 style={{ fontSize: TITRE, letterSpacing: '-0.01em', lineHeight: 1.1 }}
@@ -492,10 +492,11 @@ export default function HomeAccueil({
                 {t('Créatrices / Curateurices', 'Designers / Curators', lang)}
               </h2>
             </Link>
-            <div className="grid grid-cols-1 md:grid-cols-2 bg-white" style={{ borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
+            {/* Desktop : bloc à hauteur d'écran ; vidéo vedette en grand, vignettes réduites */}
+            <div className="grid grid-cols-1 md:grid-cols-12 md:h-[calc(100vh-50px)] bg-white" style={{ borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
               {/* Vedette */}
-              <Link href={`/nos-creatrices/${c.slug}`} className="group grid grid-cols-1 lg:grid-cols-2 md:border-r border-black">
-                <div className="relative aspect-[3/4] lg:aspect-auto lg:h-full overflow-hidden bg-gray-100">
+              <Link href={`/nos-creatrices/${c.slug}`} className="group grid grid-cols-1 md:grid-cols-[3fr_2fr] md:col-span-8 md:h-full md:min-h-0 md:border-r border-black">
+                <div className="relative aspect-[3/4] md:aspect-auto md:h-full overflow-hidden bg-gray-100">
                   {c.video ? (
                     <div className="absolute inset-0">
                       <LazyAutoplayVideo key={c.slug} src={c.video} className="w-full h-full" />
@@ -510,7 +511,7 @@ export default function HomeAccueil({
                     />
                   )}
                 </div>
-                <div className="p-6 md:p-8 flex flex-col justify-center">
+                <div className="p-6 md:p-8 flex flex-col justify-center md:overflow-hidden">
                   <p className="uppercase font-bold" style={{ fontSize: TITRE, letterSpacing: '-0.01em', lineHeight: 1.1 }}>{c.nom}</p>
                   {accroche && (
                     <p className="mt-4 uppercase text-xs tracking-widest" style={{ lineHeight: 1.9, color: bleu }}>{accroche}</p>
@@ -524,25 +525,25 @@ export default function HomeAccueil({
                 </div>
               </Link>
               {/* Vignettes */}
-              <div className="flex md:grid md:grid-cols-3 overflow-x-auto md:overflow-visible md:content-start" style={{ scrollbarWidth: 'none' }}>
+              <div className="flex md:grid md:grid-cols-3 md:col-span-4 md:h-full md:min-h-0 md:auto-rows-fr overflow-x-auto md:overflow-hidden" style={{ scrollbarWidth: 'none' }}>
                 {chineuses.map((v, i) => i === vedette ? null : (
                   <button
                     key={v.slug}
                     type="button"
                     onClick={() => setVedette(i)}
-                    className="group shrink-0 w-[28vw] md:w-auto text-left"
+                    className="group shrink-0 w-[28vw] md:w-auto md:min-h-0 flex flex-col text-left"
                     title={v.nom}
                   >
-                    <div className="aspect-[3/4] overflow-hidden bg-gray-100">
+                    <div className="relative aspect-[3/4] md:aspect-auto md:flex-1 md:min-h-0 overflow-hidden bg-gray-100">
                       <img
                         src={v.imageUrl}
                         alt={v.nom}
                         loading="lazy"
-                        className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition duration-500"
+                        className="absolute inset-0 w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition duration-500"
                         style={{ objectPosition: v.imagePosition }}
                       />
                     </div>
-                    <p className="px-2 py-2 uppercase font-semibold truncate group-hover:text-[#0000FF]" style={{ fontSize: '10px' }}>{v.nom}</p>
+                    <p className="px-2 py-1.5 uppercase font-semibold truncate group-hover:text-[#0000FF]" style={{ fontSize: '9px' }}>{v.nom}</p>
                   </button>
                 )).filter(Boolean).slice(0, 9)}
               </div>
