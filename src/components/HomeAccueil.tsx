@@ -65,7 +65,7 @@ const bleu = '#0000FF'
 // Démarre quand le texte devient visible. Le reste du texte est réservé (invisible)
 // pour que la mise en page ne saute pas.
 type BlocTexte = { text: string; className?: string; style?: React.CSSProperties }
-function TypewriterSuite({ blocs, speed = 110 }: { blocs: BlocTexte[]; speed?: number }) {
+function TypewriterSuite({ blocs, speed = 45 }: { blocs: BlocTexte[]; speed?: number }) {
   const ref = useRef<HTMLDivElement>(null)
   const [started, setStarted] = useState(false)
   const [n, setN] = useState(0)
