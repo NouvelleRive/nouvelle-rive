@@ -1127,7 +1127,8 @@ export async function GET(req: NextRequest) {
     const now = Date.now()
     const H1 = 60 * 60 * 1000
     const H24 = 24 * H1
-    const H26 = 26 * H1
+    const D7 = 7 * H24
+    const D8 = 8 * H24
     const snap = await adminDb.collection('paniersEnAttente').limit(100).get()
     const chineusesLite = snap.empty ? [] : await getChineusesLiteCached().catch(() => [])
     for (const doc of snap.docs) {
@@ -1136,17 +1137,18 @@ export async function GET(req: NextRequest) {
       const created = d.createdAt?.toDate?.()?.getTime?.()
       if (!created) continue
       const age = now - created
-      // Abandon > 26h (24h + fenêtre d'envoi) → on arrête et on nettoie.
-      if (age > H26) { await doc.ref.delete(); continue }
+      // 3 relances : ~1 h (complète), ~24 h (simple), ~7 j (-10 % sur ses pièces). Nettoyage après 8 j.
+      if (age > D8) { await doc.ref.delete(); continue }
 
-      let relance: 1 | 2 | null = null
-      if (age >= H24 && !d.relance2SentAt) relance = 2
+      let relance: 1 | 2 | 3 | null = null
+      if (age >= D7 && !d.relance3SentAt) relance = 3
+      else if (age >= H24 && age < D7 && !d.relance2SentAt) relance = 2
       else if (age >= H1 && age < H24 && !d.relance1SentAt) relance = 1
       if (!relance) continue
 
       // Revérif dispo au moment de l'envoi
       const articles = Array.isArray(d.articles) ? d.articles : []
-      const dispo: { id: string; nom: string; marque: string | null; prix: number; prixAvant?: number; remisePct?: number; image: string | null; url: string; createur?: string; accroche?: string; description?: string; maison?: boolean; trigramme?: string }[] = []
+      const dispo: { id: string; sku: string; nom: string; marque: string | null; prix: number; prixAvant?: number; remisePct?: number; image: string | null; url: string; createur?: string; accroche?: string; description?: string; maison?: boolean; trigramme?: string }[] = []
       for (const a of articles) {
         if (!a?.id) continue
         const ps = await adminDb.collection('produits').doc(a.id).get()
@@ -1158,6 +1160,7 @@ export async function GET(req: NextRequest) {
         if ((p.quantite == null ? 1 : p.quantite) <= 0) continue
         dispo.push({
           id: a.id,
+          sku: String(p.sku || '').toUpperCase(),
           nom: nomCompletPiece(p, a.nom),
           marque: p.marque || null,
           ...prixMail({ prix: p.prix ?? a.prix, remiseBlackWeek: p.remiseBlackWeek }),
@@ -1169,16 +1172,34 @@ export async function GET(req: NextRequest) {
       // Plus rien de dispo → pas de mail, on nettoie.
       if (dispo.length === 0) { await doc.ref.delete(); continue }
 
+      // J+7 : code -10 % ciblé sur ses pièces encore dispo et pas déjà remisées (financé par NR)
+      let code: string | undefined
+      let codeExpire: Date | undefined
+      let piecesMail = dispo
+      if (relance === 3) {
+        piecesMail = dispo.filter(x => !x.remisePct && x.sku)
+        if (piecesMail.length === 0) { await doc.ref.delete(); continue }
+        code = `MERCI10${Math.random().toString(36).slice(2, 6).toUpperCase()}`
+        codeExpire = new Date(Date.now() + 7 * H24)
+        await adminDb.collection('codesPromoArticles').doc(code).set({
+          remisePct: 10, skus: piecesMail.map(x => x.sku), actif: true,
+          expiresAt: codeExpire, source: 'panier-oublie-j7', email: d.email, createdAt: new Date(),
+        })
+      }
       await sendRelancePanier({
         email: d.email,
         prenom: d.prenom || '',
-        pieces: dispo.filter(x => x.image).map(x => ({ nom: x.nom, marque: x.marque, prix: x.prix, prixAvant: x.prixAvant, remisePct: x.remisePct, image: x.image as string, url: x.url, createur: x.createur, accroche: x.accroche, description: x.description, maison: x.maison, trigramme: x.trigramme })),
+        pieces: piecesMail.filter(x => x.image).map(x => ({ nom: x.nom, marque: x.marque, prix: x.prix, prixAvant: x.prixAvant, remisePct: x.remisePct, image: x.image as string, url: x.url, createur: x.createur, accroche: x.accroche, description: x.description, maison: x.maison, trigramme: x.trigramme })),
         relance,
         lang: langFromPays(d.paysCode),
+        code,
+        codeExpire,
       })
-      await doc.ref.update(relance === 1
-        ? { relance1SentAt: FieldValue.serverTimestamp() }
-        : { relance2SentAt: FieldValue.serverTimestamp() })
+      if (relance === 3) { await doc.ref.delete() } else {
+        await doc.ref.update(relance === 1
+          ? { relance1SentAt: FieldValue.serverTimestamp() }
+          : { relance2SentAt: FieldValue.serverTimestamp() })
+      }
       actions.push(`panier-oublie-r${relance}-${doc.id}`)
     }
   } catch (e: any) {

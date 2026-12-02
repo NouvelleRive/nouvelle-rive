@@ -15,6 +15,9 @@ export async function lireCodePromo(code: string): Promise<CodePromo | null> {
   const snap = await adminDb.collection('codesPromoArticles').doc(c).get()
   const d = snap.data()
   if (!d || d.actif === false) return null
+  // Codes à durée limitée (ex. relance panier J+7) : expirés → invalides
+  const exp = d.expiresAt?.toMillis?.() || 0
+  if (exp && exp < Date.now()) return null
   return {
     code: c,
     remisePct: Number(d.remisePct) || 0,

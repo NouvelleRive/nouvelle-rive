@@ -50,10 +50,12 @@ export async function sendRelancePanier(params: {
   email: string
   prenom: string
   pieces: PiecePanier[]
-  relance: 1 | 2
+  relance: 1 | 2 | 3
   lang?: 'fr' | 'en'
+  code?: string
+  codeExpire?: Date
 }) {
-  const { email, prenom, pieces, relance, lang = 'fr' } = params
+  const { email, prenom, pieces, relance, lang = 'fr', code, codeExpire } = params
   if (pieces.length === 0) return { success: false, error: 'no pieces' }
   const une = pieces.length === 1
   const bonjour = prenom ? pick(lang, `Bonjour ${prenom}, merci pour ta visite !`, `Hello ${prenom}, thank you for your visit!`) : pick(lang, 'Bonjour, merci pour ta visite !', 'Hello, thank you for your visit!')
@@ -103,6 +105,42 @@ export async function sendRelancePanier(params: {
     </div>
   </div>`
 
+  // Relance J+7 : -10 % sur ses pièces encore dispo (code ciblé à durée limitée)
+  const finCode = codeExpire ? codeExpire.toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Paris' }) : ''
+  const htmlCode = `
+  <div style="background:#f4f4f4;padding:24px 0;">
+    <div style="font-family:Helvetica,Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;color:#000;">
+      <div style="padding:36px 32px 0 32px;text-align:center;">
+        <a href="${BASE_URL}" style="text-decoration:none;color:#000;font-size:26px;font-weight:700;letter-spacing:-0.5px;">NOUVELLE RIVE</a>
+        <div style="border-top:1px solid #000;margin:24px 0 0 0;"></div>
+        <p style="margin:32px 0 0 0;font-size:15px;line-height:1.8;">
+          ${prenom ? pick(lang, `Bonjour ${prenom},`, `Hello ${prenom},`) : pick(lang, 'Bonjour,', 'Hello,')}
+        </p>
+        <p style="margin:8px 0 24px 0;font-size:15px;line-height:1.8;">
+          ${pick(lang,
+            une ? 'ta pièce est toujours là, et on a pensé à toi : voici -10 % rien que sur elle.' : 'tes pièces sont toujours là, et on a pensé à toi : voici -10 % rien que sur elles.',
+            une ? 'your piece is still here, and we thought of you: here is 10% off, just on it.' : 'your pieces are still here, and we thought of you: here is 10% off, just on them.')}
+        </p>
+      </div>
+      <div style="padding:0 24px;">${grille(pieces.slice(0, 6), 'blanc')}</div>
+      <div style="padding:24px 32px 32px 32px;text-align:center;">
+        <div style="background:#0000FF;color:#fff;padding:22px 24px;">
+          <p style="margin:0;font-size:16px;line-height:1.7;font-weight:700;color:#fff;">
+            ${pick(lang, `-10 % avec le code ${code}`, `10% off with the code ${code}`)}
+          </p>
+          <p style="margin:6px 0 0 0;font-size:12px;line-height:1.6;color:#fff;">
+            ${pick(lang, `Valable jusqu’au ${finCode} inclus, sur ${une ? 'cette pièce' : 'ces pièces'}. Non cumulable avec les pièces déjà remisées.`,
+                         `Valid until ${finCode} included, on ${une ? 'this piece' : 'these pieces'}. Not combinable with already discounted pieces.`)}
+          </p>
+        </div>
+        <a href="${BASE_URL}/panier" style="display:inline-block;margin-top:24px;background:#000;color:#fff;padding:16px 28px;border-radius:10px;text-decoration:none;font-size:14px;letter-spacing:1px;">
+          ${pick(lang, 'Retrouver mon panier', 'Back to my cart')}
+        </a>
+        <div style="text-align:left;">${SIGNATURE}</div>
+      </div>
+    </div>
+  </div>`
+
   const html = `
   <div style="background:#f4f4f4;padding:24px 0;">
     <div style="font-family:Helvetica,Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;color:#000;">
@@ -143,8 +181,10 @@ export async function sendRelancePanier(params: {
       to: email,
       subject: relance === 1
         ? pick(lang, une ? '💙 Votre pièce vous attend' : '💙 Vos pièces vous attendent', une ? '💙 Your piece is waiting' : '💙 Your pieces are waiting')
-        : pick(lang, '💙 Ton panier t’attend toujours', '💙 Your cart is still waiting'),
-      html: relance === 2 ? htmlSimple : html,
+        : relance === 2
+          ? pick(lang, '💙 Ton panier t’attend toujours', '💙 Your cart is still waiting')
+          : pick(lang, '💙 -10 % sur ton panier, rien que pour toi', '💙 10% off your cart, just for you'),
+      html: relance === 3 ? htmlCode : relance === 2 ? htmlSimple : html,
     })
     return { success: true }
   } catch (error) {
