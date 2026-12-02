@@ -478,8 +478,8 @@ export default function HomeAccueil({
                 'To offer the very best of vintage, we look for the sharpest eyes and hearts in Paris. At 8 rue des Ecouffes, in the heart of the Marais, we created a dedicated space. Each rail is run by an independent vintage hunter or designer. Here are their stories.',
                 lang
               ),
-              className: 'max-w-2xl uppercase text-xs tracking-widest',
-              style: { lineHeight: 1.9 },
+              className: 'max-w-3xl uppercase font-bold tracking-wider',
+              style: { lineHeight: 1.7, fontSize: 'clamp(14px, 1.3vw, 17px)' },
             },
                 ]}
               />
