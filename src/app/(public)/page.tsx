@@ -45,7 +45,7 @@ const CATEGORIES: HomeCategorie[] = [
   { slug: 'ceinture', fr: 'Ceintures', en: 'Belts', image: '' },
   { slug: 'foulard', fr: 'Foulards', en: 'Scarves', image: '' },
   { slug: 'lunettes', fr: 'Lunettes', en: 'Sunglasses', image: '' },
-  { slug: 'collier', fr: 'Colliers', en: 'Necklaces', image: '' },
+  { slug: 'collier', fr: 'Colliers', en: 'Necklaces', image: 'https://nouvellerive.b-cdn.net/produits/HKR2KsdmW7GcKGxxSTWB_face_1770044140168.png' },
   { slug: 'bague', fr: 'Bagues', en: 'Rings', image: '' },
   { slug: 'bracelet', fr: 'Bracelets', en: 'Bracelets', image: '' },
   { slug: 'boucles-d-oreilles', fr: "Boucles d'oreilles", en: 'Earrings', image: '' },
