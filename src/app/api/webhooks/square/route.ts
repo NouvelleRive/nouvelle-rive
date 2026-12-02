@@ -649,8 +649,11 @@ export async function POST(request: Request) {
       try {
         const jour = saleDate.toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' })
         const ca = Math.round(traitements.reduce((s, t) => s + (Number(t.prixPaye) || 0), 0))
+        // Code promo utilisé → compteur par code (les codes uniques de relance J+7 regroupés)
+        const codeBrut = String(metadata.promoCode || '').trim().toUpperCase()
+        const codeCle = !codeBrut ? null : /^MERCI10[A-Z0-9]{4}$/.test(codeBrut) ? 'RELANCE_J7' : codeBrut.replace(/[^A-Z0-9_]/g, '')
         await adminDb.collection('backstage_jours').doc(jour).set(
-          { conversions: FieldValue.increment(1), revenue: FieldValue.increment(ca) },
+          { conversions: FieldValue.increment(1), revenue: FieldValue.increment(ca), ...(codeCle ? { codes: { [codeCle]: FieldValue.increment(1) } } : {}) },
           { merge: true }
         )
       } catch (e: any) {

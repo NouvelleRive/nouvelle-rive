@@ -34,6 +34,7 @@ type Stats = {
   bons?: { envoyes: number; utilises: number }
   relances?: { r1: number; r2: number; r3: number }
   club?: { inscriptions: number }
+  codes?: Record<string, number>
   pages: Array<{ page: string; vues: number; tempsMoyenMs: number }>
   journalPages?: Array<{ page: string; vues: number; tempsMoyenMs: number }>
   pagesLongues: Array<{ page: string; vues: number; tempsMoyenMs: number }>
@@ -254,23 +255,46 @@ export default function BackstagePerformancePage() {
             </div>
           </div>
 
-          {/* Mails automatiques : bienvenue club + relances panier oublié */}
-          <div className="bg-white border rounded-lg p-4">
-            <div className="font-semibold text-sm">💙 Mails automatiques</div>
-            <div className="text-xs text-gray-400 mb-3">Sur {days} jours (compteurs depuis le 2 décembre 2026)</div>
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-              {[
-                { label: 'Inscriptions club (mail de bienvenue)', n: stats.club?.inscriptions || 0 },
-                { label: 'Relances panier — 1 h', n: stats.relances?.r1 || 0 },
-                { label: 'Relances panier — lendemain', n: stats.relances?.r2 || 0 },
-                { label: 'Relances panier — J+7 (-10 %)', n: stats.relances?.r3 || 0 },
-                { label: 'Total relances panier', n: (stats.relances?.r1 || 0) + (stats.relances?.r2 || 0) + (stats.relances?.r3 || 0) },
-              ].map(k => (
-                <div key={k.label}>
-                  <div className="text-xs uppercase tracking-wide text-gray-500">{k.label}</div>
-                  <div className="text-2xl font-bold mt-1" style={{ color: BLEU }}>{formatPrix(k.n)}</div>
-                </div>
-              ))}
+          {/* Mails envoyés (personnes) et codes utilisés */}
+          <div className="grid md:grid-cols-2 gap-4">
+            <div className="bg-white border rounded-lg p-4">
+              <div className="font-semibold text-sm">💙 Mails envoyés</div>
+              <div className="text-xs text-gray-400 mb-3">Nombre de personnes qui ont reçu chaque mail — sur {days} jours (comptés depuis le 2/12/2026)</div>
+              <table className="w-full text-sm">
+                <tbody>
+                  {[
+                    ['Bienvenue club (inscription newsletter)', stats.club?.inscriptions || 0],
+                    ['Panier oublié — 1 h après', stats.relances?.r1 || 0],
+                    ['Panier oublié — le lendemain', stats.relances?.r2 || 0],
+                    ['Panier oublié — J+7 avec -10 %', stats.relances?.r3 || 0],
+                    ['MERCI (10 j après un achat)', stats.bons?.envoyes || 0],
+                  ].map(([l, n]) => (
+                    <tr key={l as string} className="border-t">
+                      <td className="py-2">{l}</td>
+                      <td className="py-2 text-right font-bold tabular-nums" style={{ color: BLEU }}>{formatPrix(n as number)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="bg-white border rounded-lg p-4">
+              <div className="font-semibold text-sm">🎟️ Codes utilisés</div>
+              <div className="text-xs text-gray-400 mb-3">Nombre de commandes payées avec chaque code — sur {days} jours</div>
+              <table className="w-full text-sm">
+                <tbody>
+                  {(() => {
+                    const c = { CLUBNR: 0, RELANCE_J7: 0, ...(stats.codes || {}) } as Record<string, number>
+                    const libelle = (k: string) => k === 'CLUBNR' ? 'CLUBNR (bienvenue club, -10 %)' : k === 'RELANCE_J7' ? 'MERCI10… (panier oublié J+7, -10 %)' : k
+                    const lignes = Object.entries(c).sort((x, y) => y[1] - x[1])
+                    return lignes.map(([k, n]) => (
+                      <tr key={k} className="border-t">
+                        <td className="py-2">{libelle(k)}</td>
+                        <td className="py-2 text-right font-bold tabular-nums" style={{ color: BLEU }}>{formatPrix(n)}</td>
+                      </tr>
+                    ))
+                  })()}
+                </tbody>
+              </table>
             </div>
           </div>
 

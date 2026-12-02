@@ -94,6 +94,7 @@ export async function GET(req: NextRequest) {
     const bons = { envoyes: 0, utilises: 0 }
     const relances = { r1: 0, r2: 0, r3: 0 }
     const club = { inscriptions: 0 }
+    const codes: Record<string, number> = {}
 
     snaps.forEach((snap, i) => {
       const d = (snap.exists ? snap.data() : {}) as Record<string, unknown>
@@ -134,6 +135,7 @@ export async function GET(req: NextRequest) {
       relances.r3 += Number(rl.r3) || 0
       const cl = (d.club as Record<string, number>) || {}
       club.inscriptions += Number(cl.inscriptions) || 0
+      for (const [k, v] of Object.entries((d.codes as Record<string, number>) || {})) codes[k] = (codes[k] || 0) + (Number(v) || 0)
     })
 
     // Produits les plus mis en favoris : likesCount est déjà tenu à jour sur
@@ -176,6 +178,7 @@ export async function GET(req: NextRequest) {
         bons,
         relances,
         club,
+        codes,
         pages: pagesList.slice(0, 60),
         // Toutes les pages du Journal (pas seulement le top 60) — vues souvent faibles au début.
         journalPages: pagesList.filter((p) => p.page.startsWith('/journal')).slice(0, 40),
