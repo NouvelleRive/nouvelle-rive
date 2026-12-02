@@ -87,6 +87,8 @@ function CheckoutContent() {
       if (!data.valid) {
         setPromo(null)
         setPromoMsg(t('Code invalide.', 'Invalid code.', lang))
+      } else if (data.tout) {
+        setPromo({ code: data.code, remisePct: data.remisePct, skus: items.map(i => (i.sku || '').toUpperCase()) })
       } else if (!items.some(i => data.skus.includes((i.sku || '').toUpperCase()))) {
         setPromo(null)
         setPromoMsg(t('Ce code ne concerne aucune pièce de votre panier.', 'This code does not apply to any item in your cart.', lang))
@@ -140,7 +142,13 @@ function CheckoutContent() {
         window.location.href = data.checkoutUrl
       } else if (data?.promoInvalid) {
         setPromo(null)
-        setPromoMsg(t('Code invalide.', 'Invalid code.', lang))
+        setPromoMsg(
+          data.clubRaison === 'deja-cliente'
+            ? t('Ce code est réservé à un premier achat.', 'This code is for a first order only.', lang)
+            : data.clubRaison === 'non-inscrite'
+              ? t('Ce code est lié à l’email inscrit à la newsletter.', 'This code is linked to the email you subscribed with.', lang)
+              : t('Code invalide.', 'Invalid code.', lang)
+        )
       } else if (data?.soldOutId) {
         removeItem(data.soldOutId)
         alert(t(

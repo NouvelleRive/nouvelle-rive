@@ -1,9 +1,7 @@
 import type { Metadata } from 'next'
-import BoutiqueListing from '@/components/BoutiqueListing'
-import { getCoupsDeCoeurServer } from '@/lib/produitsServer'
-import { getCloudinaryUrl, getCloudinarySrcSet, CLOUDINARY_GRID_SIZES } from '@/lib/cloudinary'
+import HomeAccueil, { type HomeChineuse, type HomeCategorie } from '@/components/HomeAccueil'
+import { getChineusesLiteCached } from '@/lib/getChineusesLiteCached'
 import { OPERATION_EN_COURS, operationActive } from '@/lib/remiseOperation'
-import BlackWeekPage from './black-week/page'
 
 export const revalidate = 3600
 
@@ -29,35 +27,55 @@ export const metadata: Metadata = {
   },
 }
 
+// Catégories du slider (libellés courts). `image` = photo à fournir (vide = tuile typo).
+// Liste fixe : aucune lecture de données (l'ancien calcul sur tout le cache produits
+// rendait l'accueil extrêmement lent).
+const CATEGORIES: HomeCategorie[] = [
+  { slug: 'veste-manteau', fr: 'Manteaux', en: 'Coats', image: '' },
+  { slug: 'robe', fr: 'Robes', en: 'Dresses', image: '' },
+  { slug: 'pull', fr: 'Pulls', en: 'Knitwear', image: '' },
+  { slug: 'haut', fr: 'Hauts', en: 'Tops', image: '' },
+  { slug: 'chemise', fr: 'Chemises', en: 'Shirts', image: '' },
+  { slug: 'pantalon', fr: 'Pantalons', en: 'Trousers', image: '' },
+  { slug: 'jupe', fr: 'Jupes', en: 'Skirts', image: '' },
+  { slug: 'sac', fr: 'Sacs', en: 'Bags', image: '' },
+  { slug: 'chaussures', fr: 'Chaussures', en: 'Shoes', image: '' },
+  { slug: 'ceinture', fr: 'Ceintures', en: 'Belts', image: '' },
+  { slug: 'foulard', fr: 'Foulards', en: 'Scarves', image: '' },
+  { slug: 'lunettes', fr: 'Lunettes', en: 'Sunglasses', image: '' },
+  { slug: 'collier', fr: 'Colliers', en: 'Necklaces', image: '' },
+  { slug: 'bague', fr: 'Bagues', en: 'Rings', image: '' },
+  { slug: 'bracelet', fr: 'Bracelets', en: 'Bracelets', image: '' },
+  { slug: 'boucles-d-oreilles', fr: "Boucles d'oreilles", en: 'Earrings', image: '' },
+]
+
+async function getChineuses(): Promise<HomeChineuse[]> {
+  try {
+    const all = await getChineusesLiteCached()
+    return all
+      .filter(c => c.displayOnWebsite === true && c.imageUrl && c.accroche)
+      .map(c => ({
+        nom: c.nom || c.uid,
+        slug: c.slug || c.uid,
+        imageUrl: c.imageUrl!,
+        imagePosition: c.imagePosition || '50% 50%',
+        accroche: c.accroche || '',
+        accrocheEn: c.accrocheEn || '',
+      }))
+      .sort((a, b) => a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base' }))
+  } catch (err) {
+    console.error('[home] getChineuses error:', err)
+    return []
+  }
+}
+
 export default async function HomePage() {
-  // Pendant une opération de remise, l'accueil affiche directement la sélection remisée
-  if (operationActive(OPERATION_EN_COURS)) return <BlackWeekPage />
-  const initialProduits = await getCoupsDeCoeurServer(50)
-  // Précharge les 4 premières vignettes dans le <head> du HTML pour que le navigateur les télécharge
-  // avant même de parser le corps de la page (React 19 hisse les <link> dans <head>).
-  const preloadImages = initialProduits
-    .slice(0, 4)
-    .map((p) => p.imageUrls?.[0])
-    .filter((u): u is string => !!u)
+  const chineuses = await getChineuses()
   return (
-    <>
-      {preloadImages.map((u) => (
-        <link
-          key={u}
-          rel="preload"
-          as="image"
-          href={getCloudinaryUrl(u)}
-          imageSrcSet={getCloudinarySrcSet(u)}
-          imageSizes={CLOUDINARY_GRID_SIZES}
-          fetchPriority="high"
-        />
-      ))}
-      <BoutiqueListing
-        initialProduits={initialProduits}
-        h1Fr="NOS PIÈCES PRÉFÉRÉES"
-        h1En="OUR FAVOURITES"
-        skipClientRefetch
-      />
-    </>
+    <HomeAccueil
+      chineuses={chineuses}
+      categories={CATEGORIES}
+      operationActive={operationActive(OPERATION_EN_COURS)}
+    />
   )
 }

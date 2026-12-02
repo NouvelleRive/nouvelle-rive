@@ -5,6 +5,7 @@ import { initializeApp, getApps, cert } from 'firebase-admin/app'
 import { getFirestore } from 'firebase-admin/firestore'
 import { getFraisLivraison } from '@/lib/shipping'
 import { lireCodePromo } from '@/lib/codesPromo'
+import { CLUB_CODE, CLUB_REMISE_PCT, verifierClubNR } from '@/lib/clubNR'
 import { OPERATION_EN_COURS, remiseEffective, prixClient } from '@/lib/remiseOperation'
 
 if (!getApps().length) {
@@ -106,7 +107,18 @@ export async function POST(request: Request) {
 
     // Code promo ciblé (lib/codesPromo) : remise sur les seules pièces listées,
     // jamais sur la livraison. Financée par NR : la vente chineuse reste au prix plein.
-    const promo = promoCode ? await lireCodePromo(String(promoCode)) : null
+    // CLUBNR (lib/clubNR) : -10 % sur tout le panier, 1er achat d'une inscrite newsletter.
+    const estClub = String(promoCode || '').trim().toUpperCase() === CLUB_CODE
+    let promo = null as Awaited<ReturnType<typeof lireCodePromo>>
+    if (estClub) {
+      const v = await verifierClubNR(clientInfo.email)
+      if (!v.ok) {
+        return NextResponse.json({ success: false, error: 'Code promo invalide', promoInvalid: true, clubRaison: v.raison }, { status: 400 })
+      }
+      promo = { code: CLUB_CODE, remisePct: CLUB_REMISE_PCT, skus: prixServeur.map(p => p.sku) }
+    } else {
+      promo = promoCode ? await lireCodePromo(String(promoCode)) : null
+    }
     if (promoCode && String(promoCode).trim() && !promo) {
       return NextResponse.json({ success: false, error: 'Code promo invalide', promoInvalid: true }, { status: 400 })
     }
