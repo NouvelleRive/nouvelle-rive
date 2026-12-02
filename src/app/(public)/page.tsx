@@ -74,9 +74,26 @@ async function getChineuses(): Promise<HomeChineuse[]> {
 export default async function HomePage() {
   const [chineuses, favs] = await Promise.all([getChineuses(), getCoupsDeCoeurServer(50).catch(() => [])])
   // Pièces fav : photo = imageUrls[0] (règle site), lien = fiche produit
-  const favoris: HomeProduit[] = favs
-    .filter(p => p.imageUrls?.[0])
-    .slice(0, 6)
+  const favs4 = favs.filter(p => p.imageUrls?.[0]).slice(0, 4)
+
+  // Vidéo à côté des favoris : celle de la chineuse d'une des pièces affichées
+  // (trigramme = préfixe du SKU, longest-match pour MAKCHA → MAK), via le cache chineuses.
+  let favVideo = ''
+  try {
+    const lite = await getChineusesLiteCached()
+    const tris = lite
+      .filter(c => c.trigramme && c.videos?.length)
+      .sort((a, b) => b.trigramme.length - a.trigramme.length)
+    for (const p of favs4) {
+      const prefix = (p.sku || '').match(/^[A-Za-z]+/)?.[0]?.toUpperCase()
+      const ch = prefix ? tris.find(c => prefix.startsWith(c.trigramme.toUpperCase())) : undefined
+      if (ch) { favVideo = ch.videos[0]; break }
+    }
+  } catch (err) {
+    console.error('[home] favVideo error:', err)
+  }
+
+  const favoris: HomeProduit[] = favs4
     .map(p => ({
       id: p.id,
       nom: (p.nom || '').replace(/^[A-Z]+\d+\s*[-–]\s*/i, ''),
@@ -91,6 +108,7 @@ export default async function HomePage() {
       chineuses={chineuses}
       categories={CATEGORIES}
       favoris={favoris}
+      favVideo={favVideo}
       operationActive={operationActive(OPERATION_EN_COURS)}
     />
   )

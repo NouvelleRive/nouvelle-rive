@@ -9,6 +9,7 @@ import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from '@/lib/firebaseConfig'
 import { useCart } from '@/lib/cart'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
+import DecompteOperation from '@/components/DecompteOperation'
 import { useLang, t } from '@/lib/i18n'
 import { getNavPages } from '@/lib/site-pages'
 import type { NavPage } from '@/lib/nav-config'
@@ -360,6 +361,9 @@ export default function NavbarPublic() {
           </div>
         </div>
       )}
+
+      {/* Accueil : décompte de l'opération en cours, juste sous la vidéo */}
+      {showVideo && operationActive(OPERATION_EN_COURS) && <DecompteOperation />}
 
       <nav
         className={`relative ${showVideo ? 'bg-transparent' : 'bg-white'}`}

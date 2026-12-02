@@ -6,6 +6,7 @@ import { useLang, t } from '@/lib/i18n'
 import { getCloudinaryUrl } from '@/lib/cloudinary'
 import { OPERATION_EN_COURS, libelleMaj } from '@/lib/remiseOperation'
 import PrixBlackWeek, { BadgeBlackWeek } from '@/components/PrixBlackWeek'
+import LazyAutoplayVideo from '@/components/LazyAutoplayVideo'
 
 export type HomeChineuse = {
   nom: string
@@ -52,6 +53,8 @@ const AVIS: { pseudo: string; texte: string; texteEn?: string }[] = [
 ]
 
 const font = '"Helvetica Neue", Helvetica, Arial, sans-serif'
+// 2 tailles seulement sur l'accueil : TITRE pour les titres, text-xs pour les petits textes
+const TITRE = 'clamp(18px, 2.2vw, 28px)'
 const bleu = '#0000FF'
 
 // Machine à écrire (même effet que les pages créatrice), lancée quand le bloc devient visible.
@@ -112,11 +115,13 @@ export default function HomeAccueil({
   chineuses,
   categories,
   favoris,
+  favVideo,
   operationActive,
 }: {
   chineuses: HomeChineuse[]
   categories: HomeCategorie[]
   favoris: HomeProduit[]
+  favVideo: string
   operationActive: boolean
 }) {
   const lang = useLang()
@@ -139,8 +144,8 @@ export default function HomeAccueil({
       {/* Présentation : une ligne, fond transparent (mots PARIS / VINTAGE / LE MARAIS visibles derrière) */}
       <section className="home-transparent px-6 md:px-12 pt-10 md:pt-14">
         <h1
-          className="uppercase font-semibold"
-          style={{ fontSize: 'clamp(12px, 1.4vw, 14px)', letterSpacing: '0.06em', lineHeight: 1.6, color: bleu }}
+          className="uppercase font-bold"
+          style={{ fontSize: TITRE, letterSpacing: '-0.01em', lineHeight: 1.1, color: bleu }}
         >
           <Typewriter text={t('Nous ne sommes pas qu’un physique.', 'We are more than a pretty face.', lang)} />
         </h1>
@@ -159,11 +164,11 @@ export default function HomeAccueil({
           <Link href="/nos-creatrices#titre" className="block px-6 md:px-12 pt-10 pb-8 group">
             <h2
               className="uppercase font-bold group-hover:text-[#0000FF] transition-colors"
-              style={{ fontSize: 'clamp(26px, 5vw, 72px)', letterSpacing: '-0.03em', lineHeight: 0.95 }}
+              style={{ fontSize: TITRE, letterSpacing: '-0.01em', lineHeight: 1.1 }}
             >
               {t('Découvrez nos expertes', 'Meet our experts', lang)} →
             </h2>
-            <p className="mt-3 uppercase" style={{ fontSize: '11px', letterSpacing: '0.15em', color: bleu }}>
+            <p className="mt-4 uppercase text-xs tracking-widest" style={{ lineHeight: 1.9, color: bleu }}>
               {t('Les yeux les plus aiguisés de Paris', 'The sharpest eyes in Paris', lang)}
             </p>
           </Link>
@@ -229,40 +234,51 @@ export default function HomeAccueil({
         })}
       </section>
 
-      {/* Pièces fav (6) */}
+      {/* Pièces fav : vidéo + 4 favoris */}
       {favoris.length > 0 && (
         <section>
           <Link href="/coups-de-coeur#titre" className="block px-6 md:px-12 pt-14 pb-8 group" style={{ borderBottom: '1px solid #000' }}>
-            <h2 className="uppercase font-bold group-hover:text-[#0000FF] transition-colors" style={{ fontSize: 'clamp(26px, 5vw, 72px)', letterSpacing: '-0.03em', lineHeight: 0.95 }}>
+            <h2 className="uppercase font-bold group-hover:text-[#0000FF] transition-colors" style={{ fontSize: TITRE, letterSpacing: '-0.01em', lineHeight: 1.1 }}>
               {t('Pièces fav', 'Favourites', lang)} →
             </h2>
           </Link>
-          <div className="grid grid-cols-2 sm:grid-cols-3" style={{ borderLeft: '1px solid #000' }}>
-            {favoris.map(p => (
-              <Link
-                key={p.id}
-                href={p.href}
-                className="group flex flex-col"
-                style={{ borderRight: '1px solid #000', borderBottom: '1px solid #000' }}
-              >
-                <div className="aspect-square bg-white overflow-hidden relative">
-                  <BadgeBlackWeek remiseBlackWeek={p.remiseBlackWeek} />
-                  <img
-                    src={getCloudinaryUrl(p.image, 600)}
-                    alt={`${p.marque || ''} ${p.nom}`.trim()}
-                    loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                  />
-                </div>
-                <div className="py-4 px-3 text-center">
-                  <h3 className="uppercase font-semibold" style={{ fontSize: '11px' }}>{p.nom}</h3>
-                  {p.marque && <p className="mt-1 uppercase" style={{ fontSize: '10px', color: '#666' }}>{p.marque}</p>}
-                  <p className="mt-1" style={{ fontSize: '11px' }}>
-                    <PrixBlackWeek prix={p.prix} remiseBlackWeek={p.remiseBlackWeek} />
-                  </p>
-                </div>
-              </Link>
-            ))}
+          {/* Comme Clenquet : vidéo d'un côté, 4 favoris en 2×2 de l'autre */}
+          <div className="grid grid-cols-1 md:grid-cols-2" style={{ borderBottom: '1px solid #000' }}>
+            {favVideo && (
+              <div className="relative bg-black aspect-square md:aspect-auto md:h-full" style={{ borderRight: '1px solid #000' }}>
+                <LazyAutoplayVideo src={favVideo} className="absolute inset-0 w-full h-full object-cover" />
+              </div>
+            )}
+            <div className={`grid grid-cols-2 ${favVideo ? '' : 'md:col-span-2 md:grid-cols-4'}`}>
+              {favoris.map((p, i) => (
+                <Link
+                  key={p.id}
+                  href={p.href}
+                  className="group flex flex-col"
+                  style={{
+                    borderRight: i % 2 === 0 ? '1px solid #000' : undefined,
+                    borderBottom: i < 2 ? '1px solid #000' : undefined,
+                  }}
+                >
+                  <div className="aspect-square bg-white overflow-hidden relative">
+                    <BadgeBlackWeek remiseBlackWeek={p.remiseBlackWeek} />
+                    <img
+                      src={getCloudinaryUrl(p.image, 600)}
+                      alt={`${p.marque || ''} ${p.nom}`.trim()}
+                      loading="lazy"
+                      className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                    />
+                  </div>
+                  <div className="py-4 px-3 text-center">
+                    <h3 className="uppercase font-semibold" style={{ fontSize: '11px' }}>{p.nom}</h3>
+                    {p.marque && <p className="mt-1 uppercase" style={{ fontSize: '10px', color: '#666' }}>{p.marque}</p>}
+                    <p className="mt-1" style={{ fontSize: '11px' }}>
+                      <PrixBlackWeek prix={p.prix} remiseBlackWeek={p.remiseBlackWeek} />
+                    </p>
+                  </div>
+                </Link>
+              ))}
+            </div>
           </div>
           <div className="flex justify-center py-6" style={{ borderBottom: '1px solid #000' }}>
             <Link
@@ -280,7 +296,7 @@ export default function HomeAccueil({
       {categories.length > 0 && (
         <section>
           <div className="px-6 md:px-12 pt-14 pb-8 flex items-end justify-between gap-4">
-            <h2 className="uppercase font-bold" style={{ fontSize: 'clamp(26px, 5vw, 72px)', letterSpacing: '-0.03em', lineHeight: 0.95 }}>
+            <h2 className="uppercase font-bold" style={{ fontSize: TITRE, letterSpacing: '-0.01em', lineHeight: 1.1 }}>
               {t('Par catégorie', 'Shop by category', lang)}
             </h2>
             <div className="flex shrink-0">
@@ -300,35 +316,31 @@ export default function HomeAccueil({
           </div>
           <div
             ref={catRef}
-            className="home-cats grid grid-rows-2 grid-flow-col overflow-x-auto snap-x snap-mandatory auto-cols-[42vw] sm:auto-cols-[26vw] md:auto-cols-[18vw] lg:auto-cols-[14vw]"
-            style={{ borderTop: '1px solid #000', scrollbarWidth: 'none' }}
+            className="home-cats flex overflow-x-auto snap-x snap-mandatory gap-2 md:gap-6 px-4 md:px-10 pb-10"
+            style={{ scrollbarWidth: 'none' }}
           >
             {categories.map(c => (
               <Link
                 key={c.slug}
                 href={`/${c.slug}#titre`}
-                className="group snap-start"
-                style={{ borderRight: '1px solid #000', borderBottom: '1px solid #000' }}
+                className="group snap-start shrink-0 w-[40vw] sm:w-[26vw] md:w-[19vw] lg:w-[16vw] flex flex-col items-center"
               >
-                <div className="aspect-square overflow-hidden bg-white flex items-center justify-center">
-                  {c.image ? (
+                <div className="w-full aspect-square bg-white flex items-center justify-center overflow-hidden">
+                  {c.image && (
                     <img
                       src={getCloudinaryUrl(c.image, 500)}
                       alt={t(c.fr, c.en, lang)}
                       loading="lazy"
-                      className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                      className="w-[80%] h-[80%] object-contain group-hover:scale-105 transition duration-500"
                     />
-                  ) : (
-                    <span className="px-3 text-center uppercase font-bold group-hover:text-[#0000FF] transition-colors" style={{ fontSize: 'clamp(18px, 2.4vw, 32px)', letterSpacing: '-0.02em', lineHeight: 1 }}>
-                      {t(c.fr, c.en, lang)}
-                    </span>
                   )}
                 </div>
-                {c.image && (
-                  <p className="py-3 text-center uppercase font-semibold group-hover:text-[#0000FF]" style={{ fontSize: '11px', letterSpacing: '0.1em', borderTop: '1px solid #000' }}>
-                    {t(c.fr, c.en, lang)}
-                  </p>
-                )}
+                <span
+                  className="mt-3 px-4 py-1.5 rounded-full whitespace-nowrap group-hover:bg-black group-hover:text-white transition-colors"
+                  style={{ background: '#d9d9d9', fontSize: '14px' }}
+                >
+                  {t(c.fr, c.en, lang)}
+                </span>
               </Link>
             ))}
           </div>
@@ -359,7 +371,7 @@ export default function HomeAccueil({
       {/* Avis clientes : bulles façon commentaires Instagram */}
       {AVIS.length > 0 && (
         <section className="pb-14" style={{ borderBottom: '1px solid #000' }}>
-          <h2 className="px-6 md:px-12 pt-14 pb-8 uppercase font-bold" style={{ fontSize: 'clamp(26px, 5vw, 72px)', letterSpacing: '-0.03em', lineHeight: 0.95 }}>
+          <h2 className="px-6 md:px-12 pt-14 pb-8 uppercase font-bold" style={{ fontSize: TITRE, letterSpacing: '-0.01em', lineHeight: 1.1 }}>
             {t('Vous parlez de nous', 'You talk about us', lang)}
           </h2>
           <div className="home-row overflow-hidden">
