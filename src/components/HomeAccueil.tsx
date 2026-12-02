@@ -114,6 +114,49 @@ function TypewriterSuite({ blocs, speed = 22 }: { blocs: BlocTexte[]; speed?: nu
   )
 }
 
+// Avis version mobile (DA type « Vos messages ») : bulle centrée, pause de lecture,
+// transition rapide vers la suivante, points de pagination.
+function AvisMobile({ lang }: { lang: 'fr' | 'en' }) {
+  const [i, setI] = useState(0)
+  useEffect(() => {
+    const id = setInterval(() => setI(x => (x + 1) % AVIS.length), 4500)
+    return () => clearInterval(id)
+  }, [])
+  return (
+    <div className="md:hidden">
+      <div className="overflow-hidden">
+        <div
+          className="flex transition-transform duration-500 ease-out"
+          style={{ transform: `translateX(-${i * 100}%)` }}
+        >
+          {AVIS.map((a, k) => (
+            <div key={k} className="w-full shrink-0 flex items-center justify-center px-8 min-h-[140px]" aria-hidden={k !== i}>
+              <div
+                className="px-5 py-4"
+                style={{ background: '#efefef', borderRadius: '24px', fontSize: '15px', lineHeight: 1.45, color: '#000' }}
+              >
+                {lang === 'en' ? a.texteEn || a.texte : a.texte}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="flex justify-center gap-2 mt-6">
+        {AVIS.map((_, k) => (
+          <button
+            key={k}
+            type="button"
+            onClick={() => setI(k)}
+            aria-label={`${k + 1}`}
+            className="w-2 h-2 rounded-full transition-colors"
+            style={{ background: k === i ? '#000' : '#d4d4d4' }}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
 function ToutVoir({ href, lang }: { href: string; lang: 'fr' | 'en' }) {
   return (
     <div className="px-6 md:px-12 py-6">
@@ -425,7 +468,9 @@ export default function HomeAccueil({
           <h2 className="px-6 md:px-12 pt-14 pb-8 uppercase font-bold" style={{ fontSize: TITRE, letterSpacing: '-0.01em', lineHeight: 1.1 }}>
             {t('Vous parlez de nous', 'You talk about us', lang)}
           </h2>
-          <div className="home-row overflow-hidden">
+          {/* Mobile : une bulle à la fois, le temps de la lire, puis glisse vite à la suivante */}
+          <AvisMobile lang={lang} />
+          <div className="home-row overflow-hidden hidden md:block">
             <div className="home-track items-end gap-5 px-2" style={{ ['--d' as string]: `${Math.max(120, AVIS.length * 30)}s` }}>
               {[...AVIS, ...AVIS, ...AVIS, ...AVIS].map((a, i) => (
                 <div key={i} className="shrink-0 w-[80vw] sm:w-[360px] flex items-end gap-2" aria-hidden={i >= AVIS.length}>
