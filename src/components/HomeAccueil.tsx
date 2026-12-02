@@ -134,7 +134,7 @@ export default function HomeAccueil({
       <section className="px-6 md:px-12 py-16 md:py-28" style={{ borderBottom: '1px solid #000' }}>
         <h1
           className="uppercase font-bold"
-          style={{ fontSize: 'clamp(30px, 6.5vw, 96px)', letterSpacing: '-0.03em', lineHeight: 0.95, color: bleu }}
+          style={{ fontSize: 'clamp(20px, 3vw, 40px)', letterSpacing: '-0.02em', lineHeight: 1.05, color: bleu }}
         >
           <Typewriter text={t('Nous ne sommes pas qu’un physique.', 'We are more than a pretty face.', lang)} />
         </h1>
