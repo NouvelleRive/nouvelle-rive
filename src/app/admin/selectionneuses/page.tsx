@@ -3,7 +3,7 @@
 
   import { useState, useMemo, useEffect } from 'react'
   import { useAdmin } from '@/lib/admin/context'
-  import { Search, Plus, X, Trash2, Edit2 } from 'lucide-react'
+  import { Search, Plus, X, Trash2, Edit2, Archive, ArchiveRestore } from 'lucide-react'
   import { getAuth } from 'firebase/auth'
   import { collection, doc, getDocs, getDoc, setDoc, deleteDoc, serverTimestamp, query, where } from 'firebase/firestore'
   import { db } from '@/lib/firebaseConfig'
@@ -147,7 +147,16 @@
     const [maxPap, setMaxPap] = useState(0)
     const [maxMaro, setMaxMaro] = useState(0)
     const [savingCapacite, setSavingCapacite] = useState(false)
-    const [filterType, setFilterType] = useState<'toutes' | 'chineuses' | 'deposantes'>('toutes')
+    const [filterType, setFilterType] = useState<'toutes' | 'chineuses' | 'deposantes' | 'archivees'>('toutes')
+    // Archivage chineuse : flag `archivee` sur le doc ; override local pour un affichage immédiat.
+    const [archOverride, setArchOverride] = useState<Record<string, boolean>>({})
+    const isArchivee = (d: any) => archOverride[d.id] ?? !!d.archivee
+    const toggleArchive = async (d: any) => {
+      const next = !isArchivee(d)
+      if (!confirm(`${next ? 'Archiver' : 'Désarchiver'} ${(d.nom || '').toUpperCase()} ?`)) return
+      await setDoc(doc(db, 'chineuse', d.id), { archivee: next }, { merge: true })
+      setArchOverride(prev => ({ ...prev, [d.id]: next }))
+    }
     const [showDeposanteModal, setShowDeposanteModal] = useState(false)
     const [deposanteFormData, setDeposanteFormData] = useState(EMPTY_DEPOSANTE_FORM)
     const [savingDeposante, setSavingDeposante] = useState(false)
@@ -572,7 +581,8 @@
     // UNIFIED LIST
     // =====================
     const unifiedList = useMemo(() => {
-      const chineuses = deposantesFiltreesParChineuse.map((d: any) => ({ ...d, _type: 'chineuse' as const }))
+      const toutesChineuses = deposantesFiltreesParChineuse.map((d: any) => ({ ...d, _type: 'chineuse' as const }))
+      const chineuses = toutesChineuses.filter((d: any) => !isArchivee(d))
       const deposantes = deposantesParticulieres.map((d: any) => ({ ...d, _type: 'deposante' as const }))
 
       let combined = [...chineuses, ...deposantes]
@@ -580,6 +590,7 @@
       // Apply filter
       if (filterType === 'chineuses') combined = chineuses
       if (filterType === 'deposantes') combined = deposantes
+      if (filterType === 'archivees') combined = toutesChineuses.filter((d: any) => isArchivee(d))
 
       // Apply search
       if (rechercheDeposante) {
@@ -595,7 +606,7 @@
         const nomB = (b.nom || '').toLowerCase()
         return nomA.localeCompare(nomB)
       })
-    }, [deposantesFiltreesParChineuse, deposantesParticulieres, filterType, rechercheDeposante])
+    }, [deposantesFiltreesParChineuse, deposantesParticulieres, filterType, rechercheDeposante, archOverride])
 
     // Helper pour afficher si un champ est vide
     const fieldStatus = (value: string | undefined) => {
@@ -708,7 +719,7 @@
         {/* FILTER BAR */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 mb-4">
           <div className="flex items-center gap-2">
-            {(['toutes', 'chineuses', 'deposantes'] as const).map((type) => (
+            {(['toutes', 'chineuses', 'deposantes', 'archivees'] as const).map((type) => (
               <button
                 key={type}
                 onClick={() => setFilterType(type)}
@@ -718,7 +729,7 @@
                     : 'bg-white border text-gray-700 hover:bg-gray-50'
                 }`}
               >
-                {type === 'toutes' ? 'Toutes' : type === 'chineuses' ? 'Chineuses' : 'Déposantes'}
+                {type === 'toutes' ? 'Toutes' : type === 'chineuses' ? 'Chineuses' : type === 'deposantes' ? 'Déposantes' : 'Archivées'}
               </button>
             ))}
           </div>
@@ -840,6 +851,15 @@
                     >
                       <Edit2 size={18} />
                     </button>
+                    {isChineuse && (
+                      <button
+                        onClick={() => toggleArchive(d)}
+                        className="p-2 text-gray-500 hover:text-[#22209C]"
+                        title={isArchivee(d) ? 'Désarchiver' : 'Archiver'}
+                      >
+                        {isArchivee(d) ? <ArchiveRestore size={18} /> : <Archive size={18} />}
+                      </button>
+                    )}
                     <button
                       onClick={() => isChineuse ? handleDelete(d.id, d.nom) : handleDeleteDeposante(d.id, d.nom)}
                       className="p-2 text-red-400 hover:text-red-600"
