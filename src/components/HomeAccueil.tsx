@@ -185,11 +185,8 @@ export default function HomeAccueil({
               className="uppercase font-bold group-hover:text-[#0000FF] transition-colors"
               style={{ fontSize: TITRE, letterSpacing: '-0.01em', lineHeight: 1.1 }}
             >
-              {t('Découvrez nos expertes', 'Meet our experts', lang)} →
+              {t('Créatrices / Curateurices', 'Designers / Curators', lang)}
             </h2>
-            <p className="mt-4 uppercase text-xs tracking-widest" style={{ lineHeight: 1.9, color: bleu }}>
-              {t('Les yeux les plus aiguisés de Paris', 'The sharpest eyes in Paris', lang)}
-            </p>
           </Link>
           <div className="home-row overflow-hidden" style={{ borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
             <div className="home-track" style={{ ['--d' as string]: `${Math.max(40, chineuses.length * 6)}s` }}>
