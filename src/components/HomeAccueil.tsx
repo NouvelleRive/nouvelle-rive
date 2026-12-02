@@ -269,10 +269,7 @@ export default function HomeAccueil({
       {/* Catégories produit : 2 lignes, défilement manuel (flèches / swipe), pas d'auto */}
       {categories.length > 0 && (
         <section>
-          <div className="px-6 md:px-12 pt-14 pb-8 flex items-end justify-between gap-4">
-            <h2 className="uppercase font-bold" style={{ fontSize: TITRE, letterSpacing: '-0.01em', lineHeight: 1.1 }}>
-              {t('Par catégorie', 'Shop by category', lang)}
-            </h2>
+          <div className="px-6 md:px-12 pt-10 pb-6 flex items-end justify-end gap-4">
             <div className="flex shrink-0">
               {[-1, 1].map(dir => (
                 <button
