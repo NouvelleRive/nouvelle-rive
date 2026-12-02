@@ -152,7 +152,7 @@ export default function NavbarPublic() {
     })),
   ]
 
-  // Accueil (nav en carreaux) : libellés courts, FAQ/Journal en pied de page, SHOP avant les créatrices
+  // Nav en carreaux : libellés courts, FAQ/Journal en pied de page, TOUT en dernier
   const HOME_LABELS: Record<string, [string, string]> = {
     '/coups-de-coeur': ['FAV', 'FAV'],
     '/hiver': ['HIVER', 'WINTER'],
@@ -162,7 +162,7 @@ export default function NavbarPublic() {
     '/luxe': ['LUXE', 'LUXURY'],
     '/iconiques-upcy': ['UPCYCLING FAV', 'UPCYCLING FAV'],
     '/les-iconiques': ['VINTAGE ICONIQUES', 'VINTAGE ICONS'],
-    '/boutique': ['SHOP', 'SHOP'],
+    '/boutique': ['TOUT', 'ALL'],
     '/nos-creatrices': ['CRÉATRICES & CURATRICES', 'DESIGNERS & CURATORS'],
     '/nous-rencontrer': ['BOUTIQUE IRL', 'SHOP IRL'],
   }
@@ -175,12 +175,11 @@ export default function NavbarPublic() {
         return { ...l, path, label: lab && !l.operation ? t(lab[0], lab[1], lang) : l.label }
       })
       .filter((l): l is NonNullable<typeof l> => !!l)
-    const shop = base.find(l => l.path === '/boutique')
-    const sansShop = base.filter(l => l.path !== '/boutique')
-    const iCrea = sansShop.findIndex(l => l.path === '/nos-creatrices')
-    if (shop && iCrea >= 0) sansShop.splice(iCrea, 0, shop)
-    else if (shop) sansShop.push(shop)
-    return sansShop
+    // « TOUT » (/boutique) en dernier, après BOUTIQUE IRL
+    const tout = base.find(l => l.path === '/boutique')
+    const sansTout = base.filter(l => l.path !== '/boutique')
+    if (tout) sansTout.push(tout)
+    return sansTout
   })()
 
   const cartLabel = t('PANIER', 'CART', lang)
