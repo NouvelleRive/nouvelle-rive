@@ -102,10 +102,10 @@ function Typewriter({ text, speed = 55, delay = 0 }: { text: string; speed?: num
 
 function ToutVoir({ href, lang }: { href: string; lang: 'fr' | 'en' }) {
   return (
-    <div className="flex justify-center py-6" style={{ borderBottom: '1px solid #000' }}>
+    <div className="px-6 md:px-12 py-6">
       <Link
         href={href}
-        className="px-6 py-2 border border-black hover:bg-black hover:text-white transition-all duration-200 uppercase"
+        className="uppercase underline-offset-4 hover:underline hover:text-[#0000FF] transition-colors"
         style={{ fontSize: '10px', letterSpacing: '0.15em', fontWeight: 600 }}
       >
         {t('Tout voir', 'See all', lang)}
@@ -302,10 +302,10 @@ export default function HomeAccueil({
               </div>
             )
           })}
-          <div className="flex justify-center py-6" style={{ borderBottom: '1px solid #000' }}>
+          <div className="px-6 md:px-12 py-6">
             <Link
               href="/coups-de-coeur#titre"
-              className="px-6 py-2 border border-black hover:bg-black hover:text-white transition-all duration-200 uppercase"
+              className="uppercase underline-offset-4 hover:underline hover:text-[#0000FF] transition-colors"
               style={{ fontSize: '10px', letterSpacing: '0.15em', fontWeight: 600 }}
             >
               {t('Voir plus', 'See more', lang)}
