@@ -238,8 +238,9 @@ function ChineuseVedette({ chineuses, lang }: { chineuses: HomeChineuse[]; lang:
             <p className="mt-3 uppercase text-xs tracking-widest" style={{ lineHeight: 1.9, color: bleu }}>{accroche}</p>
           )}
         </div>
-        <div className="grid grid-cols-2 md:h-[70vh]" style={{ borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
-          <div className="relative aspect-[3/4] md:aspect-auto md:h-full overflow-hidden bg-gray-100" style={{ borderRight: '1px solid #000' }}>
+        {/* Vidéo au format du reel (9:16) affichée en entier ; le texte prend le reste */}
+        <div className="grid grid-cols-2 md:grid-cols-[auto_minmax(0,1fr)] md:h-[80vh]" style={{ borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
+          <div className="relative aspect-[9/16] md:h-full overflow-hidden bg-black" style={{ borderRight: '1px solid #000' }}>
             {c.video ? (
               <div className="absolute inset-0">
                 <LazyAutoplayVideo key={c.slug} src={c.video} className="w-full h-full" />
