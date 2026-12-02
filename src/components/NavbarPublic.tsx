@@ -195,8 +195,8 @@ export default function NavbarPublic() {
   // Mobile : icônes (sac / bonhomme) à la place du texte pour gagner de la place
   const cartContent = (
     <>
-      <span className="md:hidden flex items-center gap-1" aria-label={cartLabel}>
-        <ShoppingBag size={14} strokeWidth={1.75} />
+      <span className="md:hidden flex items-center gap-1" aria-label={cartLabel} style={{ color: bleuElectrique, fontSize: '11px', fontWeight: 700 }}>
+        <ShoppingBag size={20} strokeWidth={1.6} />
         {hydrated && count > 0 ? count : null}
       </span>
       <span className="hidden md:inline">{cartLabel} {hydrated && count > 0 ? `(${count})` : ''}</span>
@@ -204,7 +204,7 @@ export default function NavbarPublic() {
   )
   const accountContent = (
     <>
-      <span className="md:hidden flex items-center" aria-label={accountLabel}><User size={14} strokeWidth={1.75} /></span>
+      <span className="md:hidden flex items-center" aria-label={accountLabel} style={{ color: bleuElectrique }}><User size={20} strokeWidth={1.6} /></span>
       <span className="hidden md:inline">{accountLabel}</span>
     </>
   )
@@ -265,25 +265,25 @@ export default function NavbarPublic() {
           </button>
           <Link
             href="/panier"
-            className="relative px-1.5 md:px-4 py-1 md:py-2 border border-black hover:bg-black hover:text-white transition-all duration-200 text-[8px] md:text-[9px]"
+            className="relative p-1 md:px-4 md:py-2 md:border md:border-black md:hover:bg-black md:hover:text-white transition-all duration-200 text-[8px] md:text-[9px]"
             style={{
               letterSpacing: '0.08em',
               fontWeight: '600',
               whiteSpace: 'nowrap',
             }}
           >
-            {cartLabel} {hydrated && count > 0 ? `(${count})` : ''}
+            {cartContent}
           </Link>
           <Link
             href={compteHref}
-            className="px-1.5 md:px-4 py-1 md:py-2 border border-black hover:bg-black hover:text-white transition-all duration-200 text-[8px] md:text-[9px]"
+            className="p-1 md:px-4 md:py-2 md:border md:border-black md:hover:bg-black md:hover:text-white transition-all duration-200 text-[8px] md:text-[9px]"
             style={{
               letterSpacing: '0.08em',
               fontWeight: '600',
               whiteSpace: 'nowrap',
             }}
           >
-            {accountLabel}
+            {accountContent}
           </Link>
         </div>
         {stickyMenuOpen && (
@@ -362,7 +362,7 @@ export default function NavbarPublic() {
             <div className="order-2 flex items-center gap-2 md:gap-3">
               <Link
                 href="/panier"
-                className="relative px-1.5 md:px-4 py-1 md:py-2 border border-white text-white bg-black/30 backdrop-blur-sm hover:bg-white hover:text-black transition-all duration-200 text-[8px] md:text-[9px]"
+                className="relative p-1 md:px-4 md:py-2 md:border md:border-white md:text-white md:bg-black/30 md:backdrop-blur-sm md:hover:bg-white md:hover:text-black transition-all duration-200 text-[8px] md:text-[9px]"
                 style={{
                   letterSpacing: '0.08em',
                   fontWeight: '600',
@@ -373,7 +373,7 @@ export default function NavbarPublic() {
               </Link>
               <Link
                 href={compteHref}
-                className="px-1.5 md:px-4 py-1 md:py-2 border border-white text-white bg-black/30 backdrop-blur-sm hover:bg-white hover:text-black transition-all duration-200 text-[8px] md:text-[9px]"
+                className="p-1 md:px-4 md:py-2 md:border md:border-white md:text-white md:bg-black/30 md:backdrop-blur-sm md:hover:bg-white md:hover:text-black transition-all duration-200 text-[8px] md:text-[9px]"
                 style={{
                   letterSpacing: '0.08em',
                   fontWeight: '600',
@@ -420,7 +420,7 @@ export default function NavbarPublic() {
                 </div>
                 <Link
                   href="/panier"
-                  className="relative px-1.5 md:px-4 py-1 md:py-2 border border-black hover:bg-black hover:text-white transition-all duration-200 text-[8px] md:text-[9px]"
+                  className="relative p-1 md:px-4 md:py-2 md:border md:border-black md:hover:bg-black md:hover:text-white transition-all duration-200 text-[8px] md:text-[9px]"
                   style={{
                     letterSpacing: '0.08em',
                     fontWeight: '600',
@@ -431,7 +431,7 @@ export default function NavbarPublic() {
                 </Link>
                 <Link
                   href={compteHref}
-                  className="px-1.5 md:px-4 py-1 md:py-2 border border-black hover:bg-black hover:text-white transition-all duration-200 text-[8px] md:text-[9px]"
+                  className="p-1 md:px-4 md:py-2 md:border md:border-black md:hover:bg-black md:hover:text-white transition-all duration-200 text-[8px] md:text-[9px]"
                   style={{
                     letterSpacing: '0.08em',
                     fontWeight: '600',
