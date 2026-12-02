@@ -12,6 +12,15 @@ import { buildProduitSlug } from '@/lib/produitSlug'
 
 const BASE = 'https://www.nouvellerive.eu'
 const sansSku = (nom: string) => (nom || '').replace(/^[A-Z]+\d+\s*[-–]\s*/i, '')
+// Nom complet comme sur les cartes du site : nom (sans SKU ni marque) + matière + couleur + taille
+function nomComplet(p: { nom?: string; marque?: string | null; material?: string; color?: string; taille?: string }) {
+  let t = sansSku(p.nom || '')
+  if (p.marque) t = t.replace(new RegExp(p.marque.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '').replace(/\s*[-–]\s*$/, '').replace(/^\s*[-–]\s*/, '').trim()
+  const bas = t.toLowerCase()
+  const extras = [p.material, p.color].map(v => (v || '').split(',')[0].trim()).filter(v => v && !bas.includes(v.toLowerCase()))
+  if (p.taille && !bas.includes(p.taille.toLowerCase())) extras.push(p.taille)
+  return [t, ...extras].join(' ').replace(/\s+/g, ' ').trim() || sansSku(p.nom || '')
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -24,7 +33,7 @@ export async function POST(req: NextRequest) {
 
     if (nouvelle) {
       // Pièces du mail (6 max) : son panier, puis les pièces qu'elle a regardées, complétées par nos pièces fav
-      const versPiece = (p: any, url: string): PieceMail => ({ nom: sansSku(String(p.nom)), marque: p.marque || null, prix: p.prix, image: String(p.imageUrl), url })
+      const versPiece = (p: any, url: string): PieceMail => ({ nom: p.nomComplet ? String(p.nomComplet) : nomComplet(p), marque: p.marque || null, prix: p.prix, image: String(p.imageUrl), url })
       const valide = (p: any) => p && p.id && p.imageUrl && typeof p.prix === 'number'
       const vusIds = new Set<string>()
       const pieces: PieceMail[] = []
@@ -43,7 +52,7 @@ export async function POST(req: NextRequest) {
         for (const p of favs) {
           if (pieces.length >= 6 || vusIds.has(p.id) || !p.imageUrls?.[0]) continue
           vusIds.add(p.id)
-          pieces.push({ nom: sansSku(p.nom), marque: p.marque || null, prix: p.prix, image: p.imageUrls[0], url: `${BASE}/${buildProduitSlug(p)}#titre` })
+          pieces.push({ nom: nomComplet(p), marque: p.marque || null, prix: p.prix, image: p.imageUrls[0], url: `${BASE}/${buildProduitSlug(p)}#titre` })
         }
       }
       // Français par défaut ; anglais pour les visiteuses du site en anglais

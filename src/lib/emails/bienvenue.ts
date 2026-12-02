@@ -69,8 +69,8 @@ export function htmlBienvenueClub(params: ParamsBienvenue): string {
         </a>
         <p style="margin:14px 0 0 0;font-size:11px;line-height:1.6;color:#777;">
           ${pick(lang,
-            'Valable sur votre première commande en ligne, avec cette adresse email. Non cumulable avec les pièces déjà remisées.',
-            'Valid on your first online order, with this email address. Not combinable with already discounted pieces.')}
+            'Valable sur votre première commande en ligne, avec cette adresse email.<br>Non cumulable avec les pièces déjà remisées.',
+            'Valid on your first online order, with this email address.<br>Not combinable with already discounted pieces.')}
         </p>
         <div style="text-align:left;padding:0 0 8px 0;">${SIGNATURE}</div>
         <p style="margin:16px 0 0 0;font-size:10px;color:#999;">
