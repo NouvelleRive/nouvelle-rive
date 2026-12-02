@@ -18,6 +18,16 @@ import { publishDueReseaux } from '@/lib/reseauxPublish'
 import { langFromPays } from '@/lib/emails/commandes'
 import { sendRelancePanier } from '@/lib/emails/panier'
 import { buildProduitSlug } from '@/lib/produitSlug'
+import { getChineusesLiteCached, type ChineuseLite } from '@/lib/getChineusesLiteCached'
+
+// Créatrice d'une pièce (trigramme, longest-match pour MAKCHA → MAK) : nom + accroche pour le mail panier
+function createurDe(p: any, liste: ChineuseLite[]) {
+  const tri = String(p.trigramme || '').toUpperCase() || String(p.sku || '').match(/^[A-Za-z]+/)?.[0]?.toUpperCase() || ''
+  if (!tri) return {}
+  if (tri === 'NR' || tri === 'ACH') return { maison: true }
+  const c = [...liste].sort((a, b) => (b.trigramme || '').length - (a.trigramme || '').length).find(x => x.trigramme && tri.startsWith(x.trigramme.toUpperCase()))
+  return c ? { createur: c.nom || '', accroche: c.accroche || '' } : {}
+}
 
 // Nom complet comme sur les cartes du site : nom sans SKU ni marque + matière + couleur + taille
 function nomCompletPiece(p: any, repli?: string) {
@@ -1118,6 +1128,7 @@ export async function GET(req: NextRequest) {
     const H24 = 24 * H1
     const H26 = 26 * H1
     const snap = await adminDb.collection('paniersEnAttente').limit(100).get()
+    const chineusesLite = snap.empty ? [] : await getChineusesLiteCached().catch(() => [])
     for (const doc of snap.docs) {
       const d = doc.data() as any
       if (d.paye === true) { await doc.ref.delete(); continue }
@@ -1134,7 +1145,7 @@ export async function GET(req: NextRequest) {
 
       // Revérif dispo au moment de l'envoi
       const articles = Array.isArray(d.articles) ? d.articles : []
-      const dispo: { id: string; nom: string; marque: string | null; prix: number; image: string | null; url: string }[] = []
+      const dispo: { id: string; nom: string; marque: string | null; prix: number; image: string | null; url: string; createur?: string; accroche?: string; maison?: boolean }[] = []
       for (const a of articles) {
         if (!a?.id) continue
         const ps = await adminDb.collection('produits').doc(a.id).get()
@@ -1151,6 +1162,7 @@ export async function GET(req: NextRequest) {
           prix: p.prix ?? a.prix,
           image: (p.imageUrls && p.imageUrls[0]) || a.image || p.imageUrl || p.photos?.face || null,
           url: `https://www.nouvellerive.eu/${buildProduitSlug({ id: a.id, ...p })}#titre`,
+          ...createurDe(p, chineusesLite),
         })
       }
       // Plus rien de dispo → pas de mail, on nettoie.
@@ -1159,7 +1171,7 @@ export async function GET(req: NextRequest) {
       await sendRelancePanier({
         email: d.email,
         prenom: d.prenom || '',
-        pieces: dispo.filter(x => x.image).map(x => ({ nom: x.nom, marque: x.marque, prix: x.prix, image: x.image as string, url: x.url })),
+        pieces: dispo.filter(x => x.image).map(x => ({ nom: x.nom, marque: x.marque, prix: x.prix, image: x.image as string, url: x.url, createur: x.createur, accroche: x.accroche, maison: x.maison })),
         relance,
         lang: langFromPays(d.paysCode),
       })

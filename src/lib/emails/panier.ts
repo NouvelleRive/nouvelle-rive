@@ -10,28 +10,41 @@ const FROM = 'Nouvelle Rive <noreply@nouvellerive.eu>'
 const BASE_URL = 'https://www.nouvellerive.eu'
 const pick = (lang: 'fr' | 'en', fr: string, en: string) => (lang === 'en' ? en : fr)
 
+export type PiecePanier = PieceMail & { createur?: string; accroche?: string; maison?: boolean }
+
+const ORDRES_FR = ['première', 'deuxième', 'troisième', 'quatrième', 'cinquième', 'sixième']
+const ORDRES_EN = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth']
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+// Une phrase par pièce : qui l'a chinée / créée, et son accroche (le détail « marque »).
+function phrasePiece(p: PiecePanier, i: number, total: number, lang: 'fr' | 'en') {
+  const accroche = p.accroche ? ` (${esc(p.accroche.charAt(0).toUpperCase() + p.accroche.slice(1).toLowerCase())})` : ''
+  if (lang === 'en') {
+    const qui = p.maison || !p.createur ? 'selected by NOUVELLE RIVE' : `found or upcycled by ${esc(p.createur)}, an independent designer${accroche}`
+    return `${total === 1 ? 'It' : `The ${ORDRES_EN[i]} one`} is a stunning piece ${qui}.`
+  }
+  const qui = p.maison || !p.createur ? 'sélectionnée par NOUVELLE RIVE' : `chinée ou upcyclée par ${esc(p.createur)}, créatrice indépendante${accroche}`
+  return `${total === 1 ? 'C’est' : `La ${ORDRES_FR[i]} est`} une pièce canon ${qui}.`
+}
+
 export async function sendRelancePanier(params: {
   email: string
   prenom: string
-  pieces: PieceMail[]
+  pieces: PiecePanier[]
   relance: 1 | 2
   lang?: 'fr' | 'en'
 }) {
   const { email, prenom, pieces, relance, lang = 'fr' } = params
   if (pieces.length === 0) return { success: false, error: 'no pieces' }
   const une = pieces.length === 1
-  const bonjour = prenom ? pick(lang, `Bonjour ${prenom},`, `Hello ${prenom},`) : pick(lang, 'Bonjour,', 'Hello,')
-  const texte = relance === 1
-    ? pick(lang,
-        une ? 'Votre pièce vous attend toujours. Elle est unique : nous l’avons gardée de côté encore un peu, mais pas pour longtemps.'
-            : 'Vos pièces vous attendent toujours. Elles sont uniques : nous les avons gardées de côté encore un peu, mais pas pour longtemps.',
-        une ? 'Your piece is still waiting for you. It is one of a kind: we kept it aside a little longer, but not for long.'
-            : 'Your pieces are still waiting for you. They are one of a kind: we kept them aside a little longer, but not for long.')
-    : pick(lang,
-        une ? 'Dernier petit mot : votre pièce est encore disponible, mais il n’en existe qu’une. Si elle vous plaît, c’est maintenant.'
-            : 'Dernier petit mot : vos pièces sont encore disponibles, mais il n’en existe qu’une de chaque. Si elles vous plaisent, c’est maintenant.',
-        une ? 'One last note: your piece is still available, but there is only one. If you love it, now is the time.'
-            : 'One last note: your pieces are still available, but there is only one of each. If you love them, now is the time.')
+  const bonjour = prenom ? pick(lang, `Bonjour ${prenom}, merci pour ta visite !`, `Hello ${prenom}, thank you for your visit!`) : pick(lang, 'Bonjour, merci pour ta visite !', 'Hello, thank you for your visit!')
+  const presentation = pick(lang,
+    'Nous sommes une boutique indépendante parisienne, women owned.<br>Nous sélectionnons des créatrices / curateurices vintage, upcycling, régénéré. Chaque pièce est unique et cruelty free.',
+    'We are an independent Parisian boutique, women owned.<br>We select vintage, upcycling and regenerated designers / curators. Every piece is one of a kind and cruelty free.')
+  const details = pieces.slice(0, 6).map((p, i) => phrasePiece(p, i, Math.min(pieces.length, 6), lang)).join(' ')
+  const fin = une
+    ? pick(lang, 'Ce trésor n’existe qu’en un exemplaire, alors s’il t’a tapé dans l’œil, c’est le moment.', 'This treasure is one of a kind, so if it caught your eye, now is the time.')
+    : pick(lang, 'Ces trésors n’existent qu’en un exemplaire, alors s’ils t’ont tapé dans l’œil, c’est le moment.', 'These treasures are one of a kind, so if they caught your eye, now is the time.')
 
   const html = `
   <div style="background:#f4f4f4;padding:24px 0;">
@@ -40,13 +53,17 @@ export async function sendRelancePanier(params: {
         <a href="${BASE_URL}" style="text-decoration:none;color:#000;font-size:26px;font-weight:700;letter-spacing:-0.5px;">NOUVELLE RIVE</a>
         <div style="border-top:1px solid #000;margin:24px 0 0 0;"></div>
         <p style="margin:32px 0 0 0;font-size:14px;line-height:1.8;">${bonjour}</p>
-        <p style="margin:12px 0 32px 0;font-size:14px;line-height:1.8;">${texte}</p>
+        <p style="margin:12px 0 32px 0;font-size:14px;line-height:1.8;">${presentation}</p>
       </div>
       <div style="background:#000;padding:28px 24px;">
         <p style="margin:0 0 16px 0;font-size:15px;color:#fff;text-align:center;letter-spacing:1px;">
-          ${une ? pick(lang, 'Votre pièce', 'Your piece') : pick(lang, 'Vos pièces', 'Your pieces')}
+          ${pick(lang, 'Tu as ajouté à ton panier :', 'You added to your cart:')}
         </p>
         ${grille(pieces.slice(0, 6))}
+      </div>
+      <div style="padding:28px 32px 0 32px;text-align:center;">
+        <p style="margin:0;font-size:14px;line-height:1.8;">${details}</p>
+        <p style="margin:12px 0 0 0;font-size:14px;line-height:1.8;font-weight:700;">${fin}</p>
       </div>
       <div style="padding:32px;text-align:center;">
         <a href="${BASE_URL}/panier" style="display:inline-block;background:#000;color:#fff;padding:16px 28px;border-radius:10px;text-decoration:none;font-size:14px;letter-spacing:1px;">
