@@ -86,7 +86,9 @@ export async function sendRelancePanier(params: {
       </div>
       <div style="padding:28px 32px 0 32px;text-align:center;">
         <div style="text-align:left;">${details}</div>
-        <p style="margin:12px 0 0 0;font-size:14px;line-height:1.8;font-weight:700;">${fin}</p>
+        <div style="margin:16px 0 0 0;background:#0000FF;color:#fff;padding:22px 24px;">
+          <p style="margin:0;font-size:14px;line-height:1.8;font-weight:700;color:#fff;">${fin}</p>
+        </div>
       </div>
       <div style="padding:32px;text-align:center;">
         <a href="${BASE_URL}/panier" style="display:inline-block;background:#000;color:#fff;padding:16px 28px;border-radius:10px;text-decoration:none;font-size:14px;letter-spacing:1px;">
