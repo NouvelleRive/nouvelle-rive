@@ -156,6 +156,8 @@
       if (!confirm(`${next ? 'Archiver' : 'Désarchiver'} ${(d.nom || '').toUpperCase()} ?`)) return
       await setDoc(doc(db, 'chineuse', d.id), { archivee: next }, { merge: true })
       setArchOverride(prev => ({ ...prev, [d.id]: next }))
+      // Retire/remet la chineuse sur /nos-creatrices sans attendre le cache (6h).
+      fetch('/api/cache/refresh-chineuses', { method: 'POST' }).catch(() => {})
     }
     const [showDeposanteModal, setShowDeposanteModal] = useState(false)
     const [deposanteFormData, setDeposanteFormData] = useState(EMPTY_DEPOSANTE_FORM)

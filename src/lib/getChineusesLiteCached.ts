@@ -65,7 +65,8 @@ async function fetchFresh(): Promise<ChineuseLite[]> {
       authUid: data.authUid || '',
       imageUrl: data.imageUrl || '',
       imagePosition: data.imagePosition || '50% 50%',
-      displayOnWebsite: data.displayOnWebsite === true,
+      // Chineuse archivée en admin → jamais affichée sur le site.
+      displayOnWebsite: data.displayOnWebsite === true && data.archivee !== true,
       specialite: data.specialite || '',
       wearType: data.wearType || 'womenswear',
       ordre: typeof data.ordre === 'number' ? data.ordre : 0,
