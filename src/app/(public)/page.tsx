@@ -36,7 +36,7 @@ const CATEGORIES: HomeCategorie[] = [
   { slug: 'veste-manteau', fr: 'Manteaux', en: 'Coats', image: 'https://nouvellerive.b-cdn.net/produits/conserved_1788962231951_juos9t.png' },
   { slug: 'robe', fr: 'Robes', en: 'Dresses', image: 'https://nouvellerive.b-cdn.net/produits/conserved_1794326545539_uuhtkb.png' },
   { slug: 'pull-gilet', fr: 'Pulls', en: 'Knitwear', image: 'https://nouvellerive.b-cdn.net/produits/detoured_1794062113414_9izm5u.png' },
-  { slug: 'haut', fr: 'Hauts', en: 'Tops', image: '' },
+  { slug: 'haut', fr: 'Hauts', en: 'Tops', image: 'https://nouvellerive.b-cdn.net/produits/conserved_1792052424676_tyi88z.png' },
   { slug: 'chemise', fr: 'Chemises', en: 'Shirts', image: 'https://nouvellerive.b-cdn.net/produits/conserved_1795008106964_4y5xit.png' },
   { slug: 'pantalon', fr: 'Pantalons', en: 'Trousers', image: 'https://nouvellerive.b-cdn.net/produits/conserved_1791220682111_i81a9f.png' },
   { slug: 'jupe-short', fr: 'Jupes', en: 'Skirts', image: 'https://nouvellerive.b-cdn.net/produits/conserved_1795711567345_b5naaw.png' },
@@ -60,7 +60,7 @@ async function getChineuses(): Promise<HomeChineuse[]> {
   try {
     const all = await getChineusesLiteCached()
     return all
-      .filter(c => c.displayOnWebsite === true && c.imageUrl && c.accroche)
+      .filter(c => c.displayOnWebsite === true && c.imageUrl)
       .map(c => ({
         nom: c.nom || c.uid,
         slug: c.slug || c.uid,
