@@ -340,6 +340,37 @@ function MosaiqueChineuses({ chineuses }: { chineuses: HomeChineuse[] }) {
   )
 }
 
+// Avis version ordi : 3 bulles, puis les 3 suivantes d'un coup (fondu rapide), en boucle.
+function AvisDesktop({ lang }: { lang: 'fr' | 'en' }) {
+  const [debut, setDebut] = useState(0)
+  useEffect(() => {
+    if (AVIS.length <= 3) return
+    const id = setInterval(() => setDebut(x => (x + 3) % AVIS.length), 5000)
+    return () => clearInterval(id)
+  }, [])
+  const trois = [0, 1, 2].map(k => AVIS[(debut + k) % AVIS.length]).slice(0, Math.min(3, AVIS.length))
+  return (
+    <div className="hidden md:block px-12">
+      <style>{`@keyframes avis-in { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }`}</style>
+      <div key={debut} className="grid grid-cols-3 gap-8 items-end" style={{ animation: 'avis-in 350ms ease-out' }}>
+        {trois.map((a, i) => (
+          <div key={i} className="flex items-end gap-2">
+            <div
+              className="shrink-0 w-7 h-7 rounded-full flex items-center justify-center uppercase font-bold text-white"
+              style={{ fontSize: '11px', background: 'linear-gradient(45deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5)' }}
+            >
+              {a.pseudo.replace('@', '').charAt(0)}
+            </div>
+            <div className="px-4 py-[10px]" style={{ background: '#efefef', borderRadius: '22px', fontSize: '15px', lineHeight: 1.35, color: '#000' }}>
+              {lang === 'en' ? a.texteEn || a.texte : a.texte}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 function ToutVoir({ href, lang }: { href: string; lang: 'fr' | 'en' }) {
   return (
     <div className="px-6 md:px-12 py-6">
@@ -623,27 +654,7 @@ export default function HomeAccueil({
           </h2>
           {/* Mobile : une bulle à la fois, le temps de la lire, puis glisse vite à la suivante */}
           <AvisMobile lang={lang} />
-          <div className="home-row overflow-hidden hidden md:block">
-            <div className="home-track items-end gap-5 px-2" style={{ ['--d' as string]: `${Math.max(120, AVIS.length * 30)}s` }}>
-              {[...AVIS, ...AVIS, ...AVIS, ...AVIS].map((a, i) => (
-                <div key={i} className="shrink-0 w-[80vw] sm:w-[360px] flex items-end gap-2" aria-hidden={i >= AVIS.length}>
-                  {/* avatar rond en bas à gauche, comme les DM Instagram */}
-                  <div
-                    className="shrink-0 w-7 h-7 rounded-full flex items-center justify-center uppercase font-bold text-white"
-                    style={{ fontSize: '11px', background: 'linear-gradient(45deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5)' }}
-                  >
-                    {a.pseudo.replace('@', '').charAt(0)}
-                  </div>
-                  <div
-                    className="px-4 py-[10px]"
-                    style={{ background: '#efefef', borderRadius: '22px', fontSize: '15px', lineHeight: 1.35, color: '#000' }}
-                  >
-                    {lang === 'en' ? a.texteEn || a.texte : a.texte}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <AvisDesktop lang={lang} />
         </section>
       )}
 
