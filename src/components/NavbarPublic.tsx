@@ -364,18 +364,19 @@ export default function NavbarPublic() {
 
         {/* Accueil : onglets en carreaux (cases bordées, bordures partagées) */}
         {showVideo && (
-          <div className="px-4 md:px-6 py-4 flex flex-wrap pl-[calc(1rem+1px)] md:pl-[calc(1.5rem+1px)] pt-[calc(1rem+1px)]">
-            {boutiqueLinks.map((link) => (
+          <div className="flex w-full overflow-x-auto bg-white" style={{ scrollbarWidth: 'none' }}>
+            {boutiqueLinks.map((link, i) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="nav-link -ml-px -mt-px px-3 py-2 border border-black bg-white hover:bg-black hover:!text-white transition-colors duration-200 uppercase"
+                className="nav-link flex-auto flex items-center justify-center text-center px-3 py-3 whitespace-nowrap lg:whitespace-normal hover:bg-black hover:!text-white transition-colors duration-200 uppercase"
                 style={{
                   fontSize: '10px',
-                  letterSpacing: '0.12em',
+                  letterSpacing: '0.1em',
+                  lineHeight: 1.3,
                   color: link.operation ? bleuElectrique : '#000',
                   fontWeight: link.operation ? '700' : '500',
-                  whiteSpace: 'nowrap',
+                  borderRight: i < boutiqueLinks.length - 1 ? '1px solid #000' : undefined,
                 }}
               >
                 {link.label}
