@@ -55,10 +55,12 @@ const AVIS: { pseudo: string; texte: string; texteEn?: string }[] = [
 const font = '"Helvetica Neue", Helvetica, Arial, sans-serif'
 // 2 tailles seulement sur l'accueil : TITRE pour les titres, text-xs pour les petits textes
 const TITRE = 'clamp(18px, 2.2vw, 28px)'
+// durée de frappe du titre « Nous ne sommes pas qu'un physique. » avant d'enchaîner les paragraphes
+const TITRE_MS = 36 * 55
 const bleu = '#0000FF'
 
 // Machine à écrire (même effet que les pages créatrice), lancée quand le bloc devient visible.
-function Typewriter({ text }: { text: string }) {
+function Typewriter({ text, speed = 55, delay = 0 }: { text: string; speed?: number; delay?: number }) {
   const ref = useRef<HTMLSpanElement>(null)
   const [started, setStarted] = useState(false)
   const [shown, setShown] = useState('')
@@ -77,18 +79,21 @@ function Typewriter({ text }: { text: string }) {
     if (!started) return
     setShown('')
     let i = 0
-    const id = setInterval(() => {
-      i++
-      setShown(text.slice(0, i))
-      if (i >= text.length) clearInterval(id)
-    }, 55)
-    return () => clearInterval(id)
-  }, [started, text])
+    let id: ReturnType<typeof setInterval> | undefined
+    const start = setTimeout(() => {
+      id = setInterval(() => {
+        i++
+        setShown(text.slice(0, i))
+        if (i >= text.length && id) clearInterval(id)
+      }, speed)
+    }, delay)
+    return () => { clearTimeout(start); if (id) clearInterval(id) }
+  }, [started, text, speed, delay])
 
   return (
     <span ref={ref}>
       {shown}
-      {shown.length < text.length && <span className="animate-pulse">|</span>}
+      {shown.length > 0 && shown.length < text.length && <span className="animate-pulse">|</span>}
       {/* réserve la hauteur finale pour éviter le saut de mise en page */}
       <span aria-hidden style={{ visibility: 'hidden' }}>{text.slice(shown.length)}</span>
     </span>
@@ -157,18 +162,18 @@ export default function HomeAccueil({
           <Typewriter text={t('Nous ne sommes pas qu’un physique.', 'We are more than a pretty face.', lang)} />
         </h1>
         <p className="mt-4 max-w-2xl uppercase text-xs tracking-widest" style={{ lineHeight: 1.9 }}>
-          {t(
+          <Typewriter speed={18} delay={TITRE_MS} text={t(
             'Nous sommes une boutique indépendante parisienne, women owned. Nous sélectionnons des créatrices / curateurices vintage, upcycling, régénéré. Chaque pièce est unique et cruelty free. Nous sommes la solution la plus écologique, et la plus chic, après le nu.',
             'We are an independent Parisian boutique, women owned. We select vintage, upcycling and regenerated designers / curators. Every piece is one of a kind and cruelty free. We are the most sustainable, and the most chic, option after going naked.',
             lang
-          )}
+          )} />
         </p>
         <p className="mt-4 max-w-2xl uppercase text-xs tracking-widest" style={{ lineHeight: 1.9 }}>
-          {t(
+          <Typewriter speed={18} delay={TITRE_MS + 260 * 18} text={t(
             'Pour proposer le meilleur du vintage, nous recherchons les yeux et les cœurs les plus aiguisés de Paris. Nous avons créé au 8 rue des Ecouffes, cœur du Marais, un espace dédié. Chaque portant y est tenu par une chineuse ou créatrice indépendante. Voici leurs histoires.',
             'To offer the very best of vintage, we look for the sharpest eyes and hearts in Paris. At 8 rue des Ecouffes, in the heart of the Marais, we created a dedicated space. Each rail is run by an independent vintage hunter or designer. Here are their stories.',
             lang
-          )}
+          )} />
         </p>
       </section>
 
