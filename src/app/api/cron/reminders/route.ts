@@ -16,6 +16,8 @@ import { FieldValue } from 'firebase-admin/firestore'
 import { sendPushToOwner } from '@/lib/webpush'
 import { publishDueReseaux } from '@/lib/reseauxPublish'
 import { langFromPays } from '@/lib/emails/commandes'
+import { sendMerci } from '@/lib/emails/merci'
+import { creerBonFidelite, bumpBonStat } from '@/lib/promoCodes'
 import { sendRelancePanier } from '@/lib/emails/panier'
 import { prixMail } from '@/lib/emails/promoPiece'
 import { buildProduitSlug } from '@/lib/produitSlug'
@@ -1115,6 +1117,37 @@ export async function GET(req: NextRequest) {
           actions.push(`rappel-contenu-${c.key}`)
         }
       }
+    }
+  }
+
+  // MERCI — ~10 jours après une commande site : mail de remerciement + bon -10 % « PRÉNOM10 » (1 mois, nominatif).
+  // Une fois par heure (premier tick de l'heure) ; lecture bornée aux commandes passées il y a 10 à 11 jours.
+  if (new Date().getMinutes() < 5) {
+    try {
+      const maintenant = Date.now()
+      const de = new Date(maintenant - 11 * 24 * 3600 * 1000)
+      const a = new Date(maintenant - 10 * 24 * 3600 * 1000)
+      const snapC = await adminDb.collection('commandes').where('dateCommande', '>=', de).where('dateCommande', '<=', a).limit(200).get()
+      const parEmail = new Map<string, { prenom: string; paysCode?: string; refs: any[] }>()
+      for (const doc of snapC.docs) {
+        const c = doc.data() as any
+        if (c.merciSentAt) continue
+        const email = String(c.client?.email || '').trim().toLowerCase()
+        if (!email) continue
+        const e = parEmail.get(email) || { prenom: c.client?.prenom || '', paysCode: c.adresse?.paysCode, refs: [] as any[] }
+        e.refs.push(doc.ref)
+        parEmail.set(email, e)
+      }
+      for (const [email, e] of parEmail) {
+        const { code, expiresAt } = await creerBonFidelite(email, e.prenom)
+        const r = await sendMerci({ email, prenom: e.prenom, code, expire: expiresAt, lang: langFromPays(e.paysCode) })
+        if (!(r as any).success) continue
+        await Promise.all(e.refs.map(ref => ref.update({ merciSentAt: FieldValue.serverTimestamp() })))
+        await bumpBonStat('envoyes')
+        actions.push(`merci-${email}`)
+      }
+    } catch (e: any) {
+      console.error('[cron/reminders] merci KO:', e?.message)
     }
   }
 

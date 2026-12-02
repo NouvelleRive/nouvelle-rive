@@ -6,6 +6,7 @@ import { getFirestore } from 'firebase-admin/firestore'
 import { getFraisLivraison } from '@/lib/shipping'
 import { lireCodePromo } from '@/lib/codesPromo'
 import { CLUB_CODE, CLUB_REMISE_PCT, verifierClubNR } from '@/lib/clubNR'
+import { validerBon, BON_REMISE_PCT } from '@/lib/promoCodes'
 import { OPERATION_EN_COURS, remiseEffective, prixClient } from '@/lib/remiseOperation'
 
 if (!getApps().length) {
@@ -110,6 +111,7 @@ export async function POST(request: Request) {
     // CLUBNR (lib/clubNR) : -10 % sur tout le panier, 1er achat d'une inscrite newsletter.
     const estClub = String(promoCode || '').trim().toUpperCase() === CLUB_CODE
     let promo = null as Awaited<ReturnType<typeof lireCodePromo>>
+    let estBon = false
     if (estClub) {
       const v = await verifierClubNR(clientInfo.email)
       if (!v.ok) {
@@ -118,6 +120,14 @@ export async function POST(request: Request) {
       promo = { code: CLUB_CODE, remisePct: CLUB_REMISE_PCT, skus: prixServeur.map(p => p.sku) }
     } else {
       promo = promoCode ? await lireCodePromo(String(promoCode)) : null
+      // Bon fidélité MERCI (« PRÉNOM10 », nominatif) : -10 % sur tout le panier, valable avec l'email de la cliente
+      if (!promo && promoCode) {
+        const bon = await validerBon(String(promoCode), clientInfo.email)
+        if (bon.valid) {
+          promo = { code: String(bon.code), remisePct: bon.remisePct || BON_REMISE_PCT, skus: prixServeur.map(p => p.sku) }
+          estBon = true
+        }
+      }
     }
     if (promoCode && String(promoCode).trim() && !promo) {
       return NextResponse.json({ success: false, error: 'Code promo invalide', promoInvalid: true }, { status: 400 })
@@ -154,6 +164,7 @@ export async function POST(request: Request) {
     if (promo && remise > 0) {
       metadata.promoCode = promo.code
       metadata.remise = remise.toFixed(2)
+      if (estBon) metadata.promoType = 'bon'
     }
     if (remiseBW > 0) metadata.remiseBlackWeek = remiseBW.toFixed(2)
 

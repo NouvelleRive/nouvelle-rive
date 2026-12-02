@@ -272,7 +272,7 @@ export default function BackstagePerformancePage() {
                     ['Panier oublié — 1 h après', stats.relances?.r1 || 0],
                     ['Panier oublié — le lendemain', stats.relances?.r2 || 0],
                     ['Panier oublié — J+7 avec -10 %', stats.relances?.r3 || 0],
-                    ['MERCI 10 j après un achat (pas en place)', stats.bons?.envoyes || 0],
+                    ['MERCI 10 j après un achat (bon PRÉNOM10)', stats.bons?.envoyes || 0],
                   ].map(([l, n]) => (
                     <tr key={l as string} className="border-t">
                       <td className="py-2">{l}</td>

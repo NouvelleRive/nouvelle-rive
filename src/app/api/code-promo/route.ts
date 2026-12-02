@@ -17,6 +17,11 @@ export async function POST(req: NextRequest) {
     }
     const promo = await lireCodePromo(String(code || ''))
     if (!promo) {
+      // Bon fidélité « PRÉNOM10 » : vérifié au paiement avec l'email (aperçu sur tout le panier)
+      const c = String(code || '').trim().toUpperCase()
+      if (/^[A-Z]{2,}10$/.test(c)) {
+        return NextResponse.json({ valid: true, code: c, remisePct: 10, skus: [], tout: true }, { headers: { 'Cache-Control': 'no-store' } })
+      }
       return NextResponse.json({ valid: false }, { headers: { 'Cache-Control': 'no-store' } })
     }
     return NextResponse.json({ valid: true, ...promo }, { headers: { 'Cache-Control': 'no-store' } })

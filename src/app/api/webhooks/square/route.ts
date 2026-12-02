@@ -1,4 +1,5 @@
 // src/app/api/webhooks/square/route.ts
+import { marquerBonUtilise, bumpBonStat } from '@/lib/promoCodes'
 import { NextResponse } from 'next/server'
 import { headers } from 'next/headers'
 import crypto from 'crypto'
@@ -651,7 +652,12 @@ export async function POST(request: Request) {
         const ca = Math.round(traitements.reduce((s, t) => s + (Number(t.prixPaye) || 0), 0))
         // Code promo utilisé → compteur par code (les codes uniques de relance J+7 regroupés)
         const codeBrut = String(metadata.promoCode || '').trim().toUpperCase()
-        const codeCle = !codeBrut ? null : /^MERCI10[A-Z0-9]{4}$/.test(codeBrut) ? 'RELANCE_J7' : codeBrut.replace(/[^A-Z0-9_]/g, '')
+        const estBon = metadata.promoType === 'bon'
+        const codeCle = !codeBrut || estBon ? null : /^MERCI10[A-Z0-9]{4}$/.test(codeBrut) ? 'RELANCE_J7' : codeBrut.replace(/[^A-Z0-9_]/g, '')
+        if (estBon && clientInfo.email) {
+          const bascule = await marquerBonUtilise(clientInfo.email, codeBrut, orderId).catch(() => false)
+          if (bascule) await bumpBonStat('utilises')
+        }
         await adminDb.collection('backstage_jours').doc(jour).set(
           { conversions: FieldValue.increment(1), revenue: FieldValue.increment(ca), ...(codeCle ? { codes: { [codeCle]: FieldValue.increment(1) } } : {}) },
           { merge: true }
