@@ -312,7 +312,11 @@ export default function HomeAccueil({
       )}
 
       {/* Collections */}
-      <section className="grid" style={{ borderBottom: '1px solid #000', gridTemplateColumns: `repeat(${collections.length}, minmax(0, 1fr))` }}>
+      {/* Mobile : 3 par ligne (au moins 2 lignes) ; desktop : toutes sur une ligne */}
+      <section
+        className="grid grid-cols-3 md:[grid-template-columns:repeat(var(--nb-tuiles),minmax(0,1fr))]"
+        style={{ borderBottom: '1px solid #000', ['--nb-tuiles' as string]: collections.length }}
+      >
         {collections.map((c, i) => {
           const label = c.operation ? libelleMaj(OPERATION_EN_COURS) : t(c.fr, c.en, lang)
           return (
@@ -321,7 +325,8 @@ export default function HomeAccueil({
               href={c.href}
               className="group relative aspect-square overflow-hidden bg-black"
               style={{
-                borderRight: i < collections.length - 1 ? '1px solid #fff' : undefined,
+                borderRight: '1px solid #fff',
+                borderBottom: '1px solid #fff',
                 background: c.images.length ? '#fff' : c.operation && !c.video ? bleu : undefined,
               }}
             >
