@@ -27,8 +27,8 @@ export type HomeCategorie = { slug: string; fr: string; en: string; image: strin
 const COLLECTIONS: { href: string; fr: string; en: string; images: string[]; video?: string; operation?: boolean }[] = [
   { href: '/hiver#titre', fr: 'Hiver', en: 'Winter', images: [], video: '/home/hiver.mp4' },
   { href: '/luxe#titre', fr: 'Luxe', en: 'Luxury', images: ['/home/luxe-1.jpg', '/home/luxe-2.jpg', '/home/luxe-3.jpg'] },
-  { href: '/les-iconiques#titre', fr: 'Vintage iconiques', en: 'Vintage icons', images: [] },
-  { href: '/iconiques-upcy#titre', fr: 'Upcycling fav', en: 'Upcycling fav', images: [] },
+  { href: '/les-iconiques#titre', fr: 'Vintage iconiques', en: 'Vintage icons', images: [], video: '/home/iconiques.mp4' },
+  { href: '/iconiques-upcy#titre', fr: 'Upcycling fav', en: 'Upcycling fav', images: [], video: '/home/upcycling.mp4' },
   { href: '/black-week#titre', fr: '', en: '', images: [], video: '/home/cyberweek.mp4', operation: true },
 ]
 
