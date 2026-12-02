@@ -26,7 +26,7 @@ export type HomeCategorie = { slug: string; fr: string; en: string; image: strin
 // `images` : plusieurs photos = diaporama en fondu ; `video` : vidéo en boucle (prioritaire).
 const COLLECTIONS: { href: string; fr: string; en: string; images: string[]; video?: string; operation?: boolean }[] = [
   { href: '/hiver#titre', fr: 'Hiver', en: 'Winter', images: [] },
-  { href: '/luxe#titre', fr: 'Luxe', en: 'Luxury', images: [] },
+  { href: '/luxe#titre', fr: 'Luxe', en: 'Luxury', images: ['/home/luxe-1.jpg', '/home/luxe-2.jpg', '/home/luxe-3.jpg'] },
   { href: '/black-week#titre', fr: '', en: '', images: [], video: '/home/cyberweek.mp4', operation: true },
 ]
 
