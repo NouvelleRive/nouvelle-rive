@@ -233,15 +233,20 @@ function ChineuseVedette({ chineuses, lang }: { chineuses: HomeChineuse[]; lang:
               <img key={c.slug} src={c.imageUrl} alt={c.nom} className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: c.imagePosition }} />
             )}
           </div>
-          <div className="p-4 md:p-12 flex flex-col justify-center overflow-hidden">
-            <p className="relative" style={{ fontSize: 'clamp(12px, 1.1vw, 15px)', lineHeight: 1.8, color: '#222' }}>
-              {visible}
-              {n > 0 && n < mots.length && <span className="animate-pulse">|</span>}
-              <span aria-hidden style={{ visibility: 'hidden' }}>{description.slice(visible.length)}</span>
-            </p>
-            <span className="mt-6 uppercase underline-offset-4 group-hover:underline group-hover:text-[#0000FF]" style={{ fontSize: '10px', letterSpacing: '0.15em', fontWeight: 600 }}>
-              {t('Voir sa sélection', 'See her selection', lang)}
-            </span>
+          {/* Le texte ne dépasse jamais la hauteur de la vidéo : coupé en fondu, la suite sur sa page */}
+          <div className="relative overflow-hidden">
+            <div className="absolute inset-0 p-4 md:p-12 flex flex-col">
+              <div className="relative flex-1 min-h-0 overflow-hidden">
+                <p style={{ fontSize: 'clamp(12px, 1.1vw, 15px)', lineHeight: 1.7, color: '#222' }}>
+                  {visible}
+                  {n > 0 && n < mots.length && <span className="animate-pulse">|</span>}
+                </p>
+                <div className="absolute inset-x-0 bottom-0 h-12 pointer-events-none" style={{ background: 'linear-gradient(to bottom, rgba(255,255,255,0), #fff)' }} />
+              </div>
+              <span className="pt-3 md:pt-6 uppercase underline-offset-4 group-hover:underline group-hover:text-[#0000FF]" style={{ fontSize: '10px', letterSpacing: '0.15em', fontWeight: 600 }}>
+                {t('Voir sa sélection', 'See her selection', lang)} →
+              </span>
+            </div>
           </div>
         </div>
       </Link>
@@ -459,10 +464,43 @@ export default function HomeAccueil({
               {t('Pièces fav', 'Favourites', lang)} →
             </h2>
           </Link>
+          {/* Mobile : 4 pièces en 2×2, puis les 2 vidéos côte à côte, puis le reste des pièces */}
+          {(() => {
+            const tous = favBlocs.flatMap(b => b.produits)
+            const videos = favBlocs.map(b => b.video).filter(Boolean)
+            const carte = (p: HomeProduit, i: number) => (
+              <Link key={p.id} href={p.href} className="group flex flex-col" style={{ borderRight: i % 2 === 0 ? '1px solid #000' : undefined, borderBottom: '1px solid #000' }}>
+                <div className="aspect-square bg-white overflow-hidden relative">
+                  <BadgeBlackWeek remiseBlackWeek={p.remiseBlackWeek} />
+                  <img src={getCloudinaryUrl(p.image, 600)} alt={`${p.marque || ''} ${p.nom}`.trim()} loading="lazy" className="w-full h-full object-cover" />
+                </div>
+                <div className="py-3 px-2 text-center">
+                  <h3 className="uppercase font-semibold" style={{ fontSize: '11px' }}>{p.nom}</h3>
+                  <p className="mt-1 uppercase" style={{ fontSize: '10px', color: '#666', minHeight: '1.2em' }}>{p.marque || ''}</p>
+                  <p className="mt-1" style={{ fontSize: '11px' }}><PrixBlackWeek prix={p.prix} remiseBlackWeek={p.remiseBlackWeek} /></p>
+                </div>
+              </Link>
+            )
+            return (
+              <div className="md:hidden">
+                <div className="grid grid-cols-2">{tous.slice(0, 4).map(carte)}</div>
+                {videos.length > 0 && (
+                  <div className="grid grid-cols-2" style={{ borderBottom: '1px solid #000' }}>
+                    {videos.slice(0, 2).map((v, i) => (
+                      <div key={v + i} className="relative aspect-[3/4] bg-black overflow-hidden" style={{ borderRight: i === 0 ? '1px solid #000' : undefined }}>
+                        <div className="absolute inset-0"><LazyAutoplayVideo src={v} className="w-full h-full" /></div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <div className="grid grid-cols-2">{tous.slice(4).map(carte)}</div>
+              </div>
+            )
+          })()}
           {favBlocs.map((bloc, bi) => {
             const videoDroite = bi % 2 === 1
             return (
-              <div key={bi} className={`grid grid-cols-2 grid-flow-row-dense md:grid-cols-5 ${videoDroite ? 'fav-d' : 'fav-g'}`} style={{ borderBottom: '1px solid #000' }}>
+              <div key={bi} className={`hidden md:grid grid-cols-2 grid-flow-row-dense md:grid-cols-5 ${videoDroite ? 'fav-d' : 'fav-g'}`} style={{ borderBottom: '1px solid #000' }}>
                 {bloc.video && (
                   <div
                     className={`relative bg-black overflow-hidden row-span-2 md:row-span-1 md:col-span-2 ${videoDroite ? 'col-start-2 row-start-1 md:col-start-auto md:row-start-auto md:order-2' : ''}`}
