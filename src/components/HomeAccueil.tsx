@@ -27,8 +27,9 @@ export type HomeCategorie = { slug: string; fr: string; en: string; image: strin
 const COLLECTIONS: { href: string; fr: string; en: string; images: string[]; video?: string; operation?: boolean }[] = [
   { href: '/hiver#titre', fr: 'Hiver', en: 'Winter', images: [], video: '/home/hiver.mp4' },
   { href: '/luxe#titre', fr: 'Luxe', en: 'Luxury', images: ['/home/luxe-1.jpg', '/home/luxe-2.jpg', '/home/luxe-3.jpg'] },
-  { href: '/les-iconiques#titre', fr: 'Vintage iconiques', en: 'Vintage icons', images: [], video: '/home/iconiques.mp4' },
+  { href: '/les-iconiques#titre', fr: 'Vintage iconiques', en: 'Vintage icons', images: [], video: "/home/iconiques.mp4?v=2" },
   { href: '/iconiques-upcy#titre', fr: 'Upcycling fav', en: 'Upcycling fav', images: [], video: '/home/upcycling.mp4' },
+  { href: '/ateliers#titre', fr: 'Ateliers', en: 'Workshops', images: [] },
   { href: '/black-week#titre', fr: '', en: '', images: [], video: '/home/cyberweek.mp4', operation: true },
 ]
 
@@ -246,7 +247,7 @@ export default function HomeAccueil({
 
       {/* Présentation : fond transparent (mots PARIS / VINTAGE / LE MARAIS visibles derrière).
           Une seule machine à écrire : titre puis paragraphes, dans l'ordre. */}
-      <section className="home-transparent px-6 md:px-12 py-24 md:pt-14 md:pb-28">
+      <section className="home-transparent px-6 md:px-12 py-32 md:py-40">
         <TypewriterSuite
           blocs={[
             {
@@ -482,7 +483,7 @@ export default function HomeAccueil({
         const description = lang === 'en' ? c.descriptionEn || c.description : c.description
         return (
           <section className="home-transparent">
-            <div className="px-6 md:px-12 pt-10">
+            <div className="px-6 md:px-12 py-32 md:py-40">
               <TypewriterSuite
                 blocs={[
             {
