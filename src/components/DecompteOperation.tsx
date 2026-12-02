@@ -45,7 +45,7 @@ export default function DecompteOperation() {
       className="bg-black text-white flex flex-wrap items-center justify-center gap-x-6 md:gap-x-10 gap-y-2 px-4 py-4 md:py-6"
       style={{ fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif' }}
     >
-      <span style={{ fontSize: 'clamp(13px, 1.8vw, 22px)' }}>{t('Plus que :', 'Only:', lang)}</span>
+      <span className="uppercase font-bold" style={{ fontSize: 'clamp(13px, 1.8vw, 22px)', letterSpacing: '0.04em' }}>{nom}</span>
       <div className="flex items-start gap-2 md:gap-4">
         {blocs.map(([v, fr, en], i) => (
           <div key={fr} className="flex items-start gap-2 md:gap-4">
@@ -57,9 +57,6 @@ export default function DecompteOperation() {
           </div>
         ))}
       </div>
-      <span style={{ fontSize: 'clamp(13px, 1.8vw, 22px)' }}>
-        {t(`Avant la fin de la ${nom} !`, `Until the end of ${nom}!`, lang)}
-      </span>
     </div>
   )
 }
