@@ -25,7 +25,7 @@ export type HomeCategorie = { slug: string; fr: string; en: string; image: strin
 // Tuiles collections : `image` à renseigner avec les photos (vide = tuile noire typo blanche).
 // `images` : plusieurs photos = diaporama en fondu ; `video` : vidéo en boucle (prioritaire).
 const COLLECTIONS: { href: string; fr: string; en: string; images: string[]; video?: string; operation?: boolean }[] = [
-  { href: '/hiver#titre', fr: 'Hiver', en: 'Winter', images: [], video: '/home/hiver.mp4' },
+  { href: '/hiver#titre', fr: 'Hiver', en: 'Winter', images: [], video: '/home/hiver.mp4?v=2' },
   { href: '/luxe#titre', fr: 'Luxe', en: 'Luxury', images: ['/home/luxe-1.jpg', '/home/luxe-2.jpg', '/home/luxe-3.jpg'] },
   { href: '/les-iconiques#titre', fr: 'Vintage iconiques', en: 'Vintage icons', images: [], video: "/home/iconiques.mp4?v=2" },
   { href: '/iconiques-upcy#titre', fr: 'Upcycling fav', en: 'Upcycling fav', images: [], video: '/home/upcycling.mp4' },
