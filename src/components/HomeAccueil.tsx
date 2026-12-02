@@ -411,7 +411,7 @@ export default function HomeAccueil({
 
       {/* Avis clientes : bulles façon commentaires Instagram */}
       {AVIS.length > 0 && (
-        <section className="pb-24" style={{ borderBottom: '1px solid #000' }}>
+        <section className="pb-40" style={{ borderBottom: '1px solid #000' }}>
           <h2 className="px-6 md:px-12 pt-24 pb-14 text-center uppercase font-bold" style={{ fontSize: TITRE, letterSpacing: '-0.01em', lineHeight: 1.1 }}>
             {t('Vous parlez de nous', 'You talk about us', lang)}
           </h2>
