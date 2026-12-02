@@ -23,11 +23,36 @@ export type HomeChineuse = {
 export type HomeCategorie = { slug: string; fr: string; en: string; image: string }
 
 // Tuiles collections : `image` à renseigner avec les photos (vide = tuile noire typo blanche).
-const COLLECTIONS: { href: string; fr: string; en: string; image: string; operation?: boolean }[] = [
-  { href: '/hiver#titre', fr: 'Hiver', en: 'Winter', image: '' },
-  { href: '/luxe#titre', fr: 'Luxe', en: 'Luxury', image: '' },
-  { href: '/black-week#titre', fr: '', en: '', image: '', operation: true },
+// `images` : plusieurs photos = diaporama en fondu ; `video` : vidéo en boucle (prioritaire).
+const COLLECTIONS: { href: string; fr: string; en: string; images: string[]; video?: string; operation?: boolean }[] = [
+  { href: '/hiver#titre', fr: 'Hiver', en: 'Winter', images: [] },
+  { href: '/luxe#titre', fr: 'Luxe', en: 'Luxury', images: [] },
+  { href: '/black-week#titre', fr: '', en: '', images: [], video: '/home/cyberweek.mp4', operation: true },
 ]
+
+// Diaporama en fondu (tuiles collections)
+function Diaporama({ images, alt }: { images: string[]; alt: string }) {
+  const [k, setK] = useState(0)
+  useEffect(() => {
+    if (images.length < 2) return
+    const id = setInterval(() => setK(x => (x + 1) % images.length), 2500)
+    return () => clearInterval(id)
+  }, [images.length])
+  return (
+    <>
+      {images.map((src, j) => (
+        <img
+          key={src}
+          src={src}
+          alt={j === 0 ? alt : ''}
+          loading="lazy"
+          className="absolute inset-0 w-full h-full object-cover transition-opacity duration-700"
+          style={{ opacity: j === k ? 1 : 0 }}
+        />
+      ))}
+    </>
+  )
+}
 
 // Commentaires clientes (bulles façon Instagram). À remplir avec les vrais commentaires.
 // Section masquée tant que la liste est vide.
@@ -308,15 +333,19 @@ export default function HomeAccueil({
               className="group relative aspect-square overflow-hidden bg-black"
               style={{
                 borderRight: i < collections.length - 1 ? '1px solid #fff' : undefined,
-                background: c.operation && !c.image ? bleu : undefined,
+                background: c.operation && !c.images.length && !c.video ? bleu : undefined,
               }}
             >
-              {c.image && (
-                <img src={c.image} alt={label} loading="lazy" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-700" />
+              {c.video ? (
+                <div className="absolute inset-0">
+                  <LazyAutoplayVideo src={c.video} className="w-full h-full" poster="" />
+                </div>
+              ) : c.images.length > 0 && (
+                <Diaporama images={c.images} alt={label} />
               )}
               <span
                 className="absolute left-2 bottom-2 md:left-5 md:bottom-5 pr-2 uppercase font-bold text-white"
-                style={{ fontSize: 'clamp(11px, 2.2vw, 32px)', letterSpacing: '-0.02em', lineHeight: 0.95, textShadow: c.image ? '0 1px 12px rgba(0,0,0,.35)' : undefined }}
+                style={{ fontSize: 'clamp(11px, 2.2vw, 32px)', letterSpacing: '-0.02em', lineHeight: 0.95, textShadow: c.images.length || c.video ? '0 1px 12px rgba(0,0,0,.45)' : undefined }}
               >
                 {label}
               </span>
