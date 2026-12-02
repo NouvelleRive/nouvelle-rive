@@ -28,6 +28,7 @@ const COLLECTIONS: { href: string; fr: string; en: string; images: string[]; vid
   { href: '/hiver#titre', fr: 'Hiver', en: 'Winter', images: [], video: '/home/hiver.mp4' },
   { href: '/luxe#titre', fr: 'Luxe', en: 'Luxury', images: ['/home/luxe-1.jpg', '/home/luxe-2.jpg', '/home/luxe-3.jpg'] },
   { href: '/les-iconiques#titre', fr: 'Vintage iconiques', en: 'Vintage icons', images: [] },
+  { href: '/iconiques-upcy#titre', fr: 'Upcycling fav', en: 'Upcycling fav', images: [] },
   { href: '/black-week#titre', fr: '', en: '', images: [], video: '/home/cyberweek.mp4', operation: true },
 ]
 
@@ -410,8 +411,8 @@ export default function HomeAccueil({
 
       {/* Avis clientes : bulles façon commentaires Instagram */}
       {AVIS.length > 0 && (
-        <section className="pb-14" style={{ borderBottom: '1px solid #000' }}>
-          <h2 className="px-6 md:px-12 pt-14 pb-8 uppercase font-bold" style={{ fontSize: TITRE, letterSpacing: '-0.01em', lineHeight: 1.1 }}>
+        <section className="pb-24" style={{ borderBottom: '1px solid #000' }}>
+          <h2 className="px-6 md:px-12 pt-24 pb-14 text-center uppercase font-bold" style={{ fontSize: TITRE, letterSpacing: '-0.01em', lineHeight: 1.1 }}>
             {t('Vous parlez de nous', 'You talk about us', lang)}
           </h2>
           {/* Mobile : une bulle à la fois, le temps de la lire, puis glisse vite à la suivante */}
