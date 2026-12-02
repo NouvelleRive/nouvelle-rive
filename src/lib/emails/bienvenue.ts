@@ -15,19 +15,22 @@ const pick = (lang: 'fr' | 'en', fr: string, en: string) => (lang === 'en' ? en 
 const prixFr = (n: number) => `${n.toLocaleString('fr-FR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })} €`
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
-export function grille(pieces: PieceMail[]) {
+export function grille(pieces: PieceMail[], fond: 'noir' | 'blanc' = 'noir') {
+  const txt = fond === 'noir' ? '#fff' : '#000'
+  const sous = fond === 'noir' ? '#aaa' : '#777'
+  const carte = (p: PieceMail, largeur: string) => `
+      <td width="${largeur}" valign="top" style="padding:8px;" ${largeur === '100%' ? 'colspan="2" align="center"' : ''}>
+        <a href="${p.url}" style="text-decoration:none;color:${txt};display:block;${largeur === '100%' ? 'max-width:260px;margin:0 auto;' : ''}">
+          <img src="${p.image}" alt="" width="240" style="display:block;width:100%;max-width:240px;height:auto;border:0;background:#fff;${largeur === '100%' ? 'margin:0 auto;' : ''}" />
+          <p style="margin:10px 0 0 0;font-size:12px;line-height:1.5;color:${txt};text-align:center;">${esc(p.nom)}</p>
+          ${p.marque ? `<p style="margin:2px 0 0 0;font-size:11px;color:${sous};text-align:center;text-transform:uppercase;letter-spacing:1px;">${esc(String(p.marque))}</p>` : ''}
+          <p style="margin:6px 0 0 0;font-size:12px;color:${txt};text-align:center;">${prixFr(p.prix)}</p>
+        </a>
+      </td>`
   const lignes: string[] = []
   for (let i = 0; i < pieces.length; i += 2) {
-    const cell = (p?: PieceMail) => p ? `
-      <td width="50%" valign="top" style="padding:8px;">
-        <a href="${p.url}" style="text-decoration:none;color:#fff;">
-          <img src="${p.image}" alt="" width="240" style="display:block;width:100%;max-width:240px;height:auto;border:0;background:#fff;" />
-          <p style="margin:10px 0 0 0;font-size:12px;line-height:1.5;color:#fff;text-align:center;">${esc(p.nom)}</p>
-          ${p.marque ? `<p style="margin:2px 0 0 0;font-size:11px;color:#aaa;text-align:center;text-transform:uppercase;letter-spacing:1px;">${esc(String(p.marque))}</p>` : ''}
-          <p style="margin:6px 0 0 0;font-size:12px;color:#fff;text-align:center;">${prixFr(p.prix)}</p>
-        </a>
-      </td>` : '<td width="50%"></td>'
-    lignes.push(`<tr>${cell(pieces[i])}${cell(pieces[i + 1])}</tr>`)
+    // Pièce seule sur sa ligne (1 pièce, ou nombre impair) → centrée
+    lignes.push(pieces[i + 1] ? `<tr>${carte(pieces[i], '50%')}${carte(pieces[i + 1], '50%')}</tr>` : `<tr>${carte(pieces[i], '100%')}</tr>`)
   }
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${lignes.join('')}</table>`
 }

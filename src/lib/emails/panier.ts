@@ -78,11 +78,11 @@ export async function sendRelancePanier(params: {
         <p style="margin:32px 0 0 0;font-size:14px;line-height:1.8;">${bonjour}</p>
         <p style="margin:12px 0 32px 0;font-size:14px;line-height:1.8;">${presentation}</p>
       </div>
-      <div style="background:#000;padding:28px 24px;">
-        <p style="margin:0 0 16px 0;font-size:15px;color:#fff;text-align:center;letter-spacing:1px;">
+      <div style="background:#fff;padding:8px 24px 8px 24px;border-top:1px solid #000;">
+        <p style="margin:20px 0 16px 0;font-size:15px;color:#000;text-align:center;letter-spacing:1px;">
           ${pick(lang, 'Tu as ajouté à ton panier :', 'You added to your cart:')}
         </p>
-        ${grille(pieces.slice(0, 6))}
+        ${grille(pieces.slice(0, 6), 'blanc')}
       </div>
       <div style="padding:28px 32px 0 32px;text-align:center;">
         <div style="text-align:left;">${details}</div>
