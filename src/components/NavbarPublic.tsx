@@ -195,7 +195,7 @@ export default function NavbarPublic() {
   // Mobile : icônes (sac / bonhomme) à la place du texte pour gagner de la place
   const cartContent = (
     <>
-      <span className="md:hidden flex items-center gap-1" aria-label={cartLabel} style={{ color: bleuElectrique, fontSize: '11px', fontWeight: 700 }}>
+      <span className="md:hidden flex items-center gap-1" aria-label={cartLabel} style={{ color: '#000', fontSize: '11px', fontWeight: 700 }}>
         <ShoppingBag size={13} strokeWidth={1.8} />
         {hydrated && count > 0 ? count : null}
       </span>
@@ -204,7 +204,7 @@ export default function NavbarPublic() {
   )
   const accountContent = (
     <>
-      <span className="md:hidden flex items-center" aria-label={accountLabel} style={{ color: bleuElectrique }}><User size={13} strokeWidth={1.8} /></span>
+      <span className="md:hidden flex items-center" aria-label={accountLabel} style={{ color: '#000' }}><User size={13} strokeWidth={1.8} /></span>
       <span className="hidden md:inline">{accountLabel}</span>
     </>
   )
@@ -261,7 +261,7 @@ export default function NavbarPublic() {
             aria-expanded={stickyMenuOpen}
             aria-controls="sticky-menu-panel"
           >
-            <span className="md:hidden flex items-center" aria-label={menuLabel} style={{ color: bleuElectrique }}><Menu size={13} strokeWidth={1.8} /></span>
+            <span className="md:hidden flex items-center" aria-label={menuLabel} style={{ color: '#000' }}><Menu size={13} strokeWidth={1.8} /></span>
             <span className="hidden md:inline">{menuLabel}</span>
           </button>
           <Link
