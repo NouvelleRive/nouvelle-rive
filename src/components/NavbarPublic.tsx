@@ -222,8 +222,8 @@ export default function NavbarPublic() {
         aria-hidden={!stickyVisible}
       >
         <div className="bg-white border-b border-black px-3 md:px-6 py-2 flex items-center justify-end gap-1.5 md:gap-3">
-          {/* Accueil : logo fixe à gauche, comme Zara */}
-          {showVideo && (
+          {/* Logo fixe à gauche, comme Zara */}
+          {(
             <Link
               href="/"
               className="mr-auto uppercase whitespace-nowrap"
@@ -432,10 +432,11 @@ export default function NavbarPublic() {
 
         <div style={{ borderBottom: '1px solid #000' }} />
 
-        {/* Accueil : onglets en carreaux (cases bordées, bordures partagées) */}
-        {showVideo && (
-          <div className="flex w-full overflow-x-auto" style={{ scrollbarWidth: 'none', background: bleuElectrique }}>
-            {homeLinks.map((link, i) => (
+        {/* Onglets en carreaux bleu flash (toutes les pages). Page active = case blanche. */}
+        <div className="flex w-full overflow-x-auto" style={{ scrollbarWidth: 'none', background: bleuElectrique }}>
+          {homeLinks.map((link, i) => {
+            const active = pathname === link.path
+            return (
               <Link
                 key={link.href}
                 href={link.href}
@@ -444,41 +445,16 @@ export default function NavbarPublic() {
                   fontSize: '10px',
                   letterSpacing: '0.1em',
                   lineHeight: 1.3,
-                  color: '#fff',
-                  fontWeight: link.operation ? '700' : '500',
+                  color: active ? bleuElectrique : '#fff',
+                  background: active ? '#fff' : undefined,
+                  fontWeight: link.operation || active ? '700' : '500',
                   borderRight: i < homeLinks.length - 1 ? '1px solid #fff' : undefined,
                 }}
               >
                 {link.label}
               </Link>
-            ))}
-          </div>
-        )}
-
-        {/* Onglets toujours visibles (liste verticale, comme avant) */}
-        <div className={`px-4 md:px-6 py-4 ${showVideo ? 'hidden' : 'flex'}`}>
-          <div className="flex flex-col gap-0.5">
-            {boutiqueLinks.map((link) => {
-              const linkPath = link.href.split('#')[0]
-              const active = pathname === linkPath
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="nav-link transition-colors duration-200"
-                  style={{
-                    fontSize: '11px',
-                    letterSpacing: '0.2em',
-                    color: active || link.operation ? bleuElectrique : '#000',
-                    fontWeight: link.operation ? '700' : active ? '600' : '400',
-                    lineHeight: '1.8'
-                  }}
-                >
-                  {link.label}
-                </Link>
-              )
-            })}
-          </div>
+            )
+          })}
         </div>
 
         {!showVideo && <div style={{ borderBottom: '1px solid #000' }} />}

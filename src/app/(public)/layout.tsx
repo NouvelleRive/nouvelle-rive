@@ -4,6 +4,7 @@ import BackstageTracker from '@/components/BackstageTracker'
 import MetaPixel from '@/components/MetaPixel'
 import ConsentBanner from '@/components/ConsentBanner'
 import PopupClubNR from '@/components/PopupClubNR'
+import SiteFooter from '@/components/SiteFooter'
 
 const localBusinessJsonLd = {
   '@context': 'https://schema.org',
@@ -126,6 +127,7 @@ export default async function PublicLayout({ children }: { children: React.React
       <MetaPixel />
       <NavbarPublic />
       {children}
+      <SiteFooter />
       <ConsentBanner />
       <PopupClubNR />
     </>
