@@ -5,6 +5,7 @@ import { Resend } from 'resend'
 import { SIGNATURE } from '@/lib/emails/commandes'
 import { grille, type PieceMail } from '@/lib/emails/bienvenue'
 import { phrasePromo } from '@/lib/emails/promoPiece'
+import { LUXURY_BRANDS } from '@/lib/marquesLuxe'
 
 const resend = new Resend(process.env.RESEND_API_KEY)
 const FROM = 'Nouvelle Rive <noreply@nouvellerive.eu>'
@@ -32,18 +33,21 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 function phrasePiece(p: PiecePanier, i: number, total: number, lang: 'fr' | 'en') {
   const accroche = ''
   const type = typeCreatrice(p.trigramme)
+  // Pièce de luxe (marque de la liste luxe du site) → « sublime » au lieu de « canon »
+  const marque = String(p.marque || '').toLowerCase()
+  const luxe = !!marque && LUXURY_BRANDS.some((b: string) => marque.includes(String(b).toLowerCase()))
   if (lang === 'en') {
     const qui = p.maison || !p.createur ? 'selected by NOUVELLE RIVE'
       : type === 'upcy' ? `upcycled by ${esc(p.createur)}, an independent designer${accroche}`
       : type === 'creation' ? `created by ${esc(p.createur)}, an independent designer${accroche}`
       : `hand-picked by ${esc(p.createur)}, an independent vintage hunter${accroche}`
-    return `${total === 1 ? 'It' : `The ${ORDRES_EN[i]} one`} is a stunning piece ${qui}.`
+    return `${total === 1 ? 'It' : `The ${ORDRES_EN[i]} one`} is a ${luxe ? 'sublime' : 'stunning'} piece ${qui}.`
   }
   const qui = p.maison || !p.createur ? 'sélectionnée par NOUVELLE RIVE'
     : type === 'upcy' ? `upcyclée par ${esc(p.createur)}, créatrice indépendante${accroche}`
     : type === 'creation' ? `créée par ${esc(p.createur)}, créatrice indépendante${accroche}`
     : `chinée par ${esc(p.createur)}, chineuse indépendante${accroche}`
-  return `${total === 1 ? 'C’est' : `La ${ORDRES_FR[i]} est`} une pièce canon ${qui}.`
+  return `${total === 1 ? 'C’est' : `La ${ORDRES_FR[i]} est`} une pièce ${luxe ? 'sublime' : 'canon'} ${qui}.`
 }
 
 export async function sendRelancePanier(params: {
