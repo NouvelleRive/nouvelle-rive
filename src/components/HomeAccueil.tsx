@@ -25,8 +25,9 @@ export type HomeCategorie = { slug: string; fr: string; en: string; image: strin
 // Tuiles collections : `image` à renseigner avec les photos (vide = tuile noire typo blanche).
 // `images` : plusieurs photos = diaporama en fondu ; `video` : vidéo en boucle (prioritaire).
 const COLLECTIONS: { href: string; fr: string; en: string; images: string[]; video?: string; operation?: boolean }[] = [
-  { href: '/hiver#titre', fr: 'Hiver', en: 'Winter', images: [] },
+  { href: '/hiver#titre', fr: 'Hiver', en: 'Winter', images: [], video: '/home/hiver.mp4' },
   { href: '/luxe#titre', fr: 'Luxe', en: 'Luxury', images: ['/home/luxe-1.jpg', '/home/luxe-2.jpg', '/home/luxe-3.jpg'] },
+  { href: '/les-iconiques#titre', fr: 'Vintage iconiques', en: 'Vintage icons', images: [] },
   { href: '/black-week#titre', fr: '', en: '', images: [], video: '/home/cyberweek.mp4', operation: true },
 ]
 
@@ -253,15 +254,6 @@ export default function HomeAccueil({
               className: 'max-w-2xl uppercase text-xs tracking-widest',
               style: { lineHeight: 1.9 },
             },
-            {
-              text: t(
-                'Pour proposer le meilleur du vintage, nous recherchons les yeux et les cœurs les plus aiguisés de Paris. Nous avons créé au 8 rue des Ecouffes, cœur du Marais, un espace dédié. Chaque portant y est tenu par une chineuse ou créatrice indépendante. Voici leurs histoires.',
-                'To offer the very best of vintage, we look for the sharpest eyes and hearts in Paris. At 8 rue des Ecouffes, in the heart of the Marais, we created a dedicated space. Each rail is run by an independent vintage hunter or designer. Here are their stories.',
-                lang
-              ),
-              className: 'mt-4 max-w-2xl uppercase text-xs tracking-widest',
-              style: { lineHeight: 1.9 },
-            },
           ]}
         />
       </section>
@@ -315,7 +307,6 @@ export default function HomeAccueil({
               </Link>
             ))}
           </div>
-          <ToutVoir href="/boutique#titre" lang={lang} />
         </section>
       )}
 
@@ -350,6 +341,8 @@ export default function HomeAccueil({
           )
         })}
       </section>
+
+      <ToutVoir href="/boutique#titre" lang={lang} />
 
       {/* Pièces fav : 2 blocs « vidéo + 6 favoris » (vidéo à gauche puis à droite), comme Clenquet.
           La vidéo remplit la hauteur des produits (pas de blanc) ; les produits fixent la hauteur. */}
@@ -476,6 +469,21 @@ export default function HomeAccueil({
         const description = lang === 'en' ? c.descriptionEn || c.description : c.description
         return (
           <section className="home-transparent">
+            <div className="px-6 md:px-12 pt-10">
+              <TypewriterSuite
+                blocs={[
+            {
+              text: t(
+                'Pour proposer le meilleur du vintage, nous recherchons les yeux et les cœurs les plus aiguisés de Paris. Nous avons créé au 8 rue des Ecouffes, cœur du Marais, un espace dédié. Chaque portant y est tenu par une chineuse ou créatrice indépendante. Voici leurs histoires.',
+                'To offer the very best of vintage, we look for the sharpest eyes and hearts in Paris. At 8 rue des Ecouffes, in the heart of the Marais, we created a dedicated space. Each rail is run by an independent vintage hunter or designer. Here are their stories.',
+                lang
+              ),
+              className: 'max-w-2xl uppercase text-xs tracking-widest',
+              style: { lineHeight: 1.9 },
+            },
+                ]}
+              />
+            </div>
             <Link href="/nos-creatrices#titre" className="block px-6 md:px-12 pt-10 pb-8 group">
               <h2
                 className="uppercase font-bold group-hover:text-[#0000FF] transition-colors"
