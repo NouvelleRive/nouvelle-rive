@@ -341,8 +341,8 @@ export default function HomeAccueil({
                 <Diaporama images={c.images} alt={label} />
               )}
               <span
-                className="absolute left-2 bottom-2 md:left-5 md:bottom-5 pr-2 uppercase font-bold text-white"
-                style={{ fontSize: 'clamp(11px, 2.2vw, 32px)', letterSpacing: '-0.02em', lineHeight: 0.95, textShadow: c.images.length || c.video ? '0 1px 12px rgba(0,0,0,.45)' : undefined }}
+                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap border border-white px-3 py-1.5 md:px-5 md:py-2 uppercase font-bold text-white group-hover:bg-white group-hover:text-black transition-colors"
+                style={{ fontSize: 'clamp(11px, 1.6vw, 22px)', letterSpacing: '0.04em', lineHeight: 1, background: c.images.length || c.video ? 'rgba(0,0,0,0.28)' : undefined }}
               >
                 {label}
               </span>
