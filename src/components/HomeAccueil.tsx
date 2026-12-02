@@ -318,7 +318,7 @@ export default function HomeAccueil({
       )}
 
       {/* Collections */}
-      {/* Mobile : 2 par ligne (la dernière en pleine largeur si impair) ; ordi : 2 lignes (3 puis 2 sur une grille de 6) */}
+      {/* Mobile : 2 par ligne (la dernière en pleine largeur si impair) ; ordi : 3 par ligne */}
       <section
         className="grid grid-cols-2 md:grid-cols-6"
         style={{ ['--nb-tuiles' as string]: collections.length }}
@@ -329,7 +329,7 @@ export default function HomeAccueil({
             <Link
               key={c.href}
               href={c.href}
-              className={`group relative overflow-hidden bg-black ${collections.length % 2 === 1 && i === collections.length - 1 ? 'col-span-2 aspect-[2/1]' : 'aspect-square'} ${i < Math.ceil(collections.length / 2) ? (Math.ceil(collections.length / 2) === 3 ? 'md:col-span-2 md:aspect-square' : 'md:col-span-3 md:aspect-[3/2]') : 'md:col-span-3 md:aspect-[3/2]'}`}
+              className={`group relative overflow-hidden bg-black ${collections.length % 2 === 1 && i === collections.length - 1 ? 'col-span-2 aspect-[2/1]' : 'aspect-square'} md:col-span-2 md:aspect-square`}
               style={{
                 borderRight: '1px solid #fff',
                 borderBottom: '1px solid #fff',
