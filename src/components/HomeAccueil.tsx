@@ -230,12 +230,15 @@ export default function HomeAccueil({
         /* Sections opaques au-dessus des mots de fond (PARIS, LE MARAIS…), sauf la présentation */
         .home-accueil > section { position: relative; z-index: 2; background: #fff; }
         .home-accueil > section.home-transparent { background: transparent; }
-        .home-fav-cell { border-right: 1px solid #000; border-bottom: 1px solid #000; }
-        .home-fav-cell:nth-child(2n) { border-right: none; }
+        /* Mobile : vidéo sur 1 colonne × 2 lignes, 6 produits autour (grille 2 colonnes) */
+        .home-fav-cell { border-bottom: 1px solid #000; }
         .home-fav-cell:nth-last-child(-n+2) { border-bottom: none; }
+        .fav-g .home-fav-cell:nth-child(3), .fav-g .home-fav-cell:nth-child(5) { border-right: 1px solid #000; }
+        .fav-d .home-fav-cell:nth-child(1), .fav-d .home-fav-cell:nth-child(2),
+        .fav-d .home-fav-cell:nth-child(3), .fav-d .home-fav-cell:nth-child(5) { border-right: 1px solid #000; }
         @media (min-width: 768px) {
-          .home-fav-cell:nth-child(2n) { border-right: 1px solid #000; }
-          .home-fav-cell:nth-child(3n) { border-right: none; }
+          .home-accueil .home-fav-cell { border-right: 1px solid #000; }
+          .home-accueil .home-fav-cell:nth-child(3n) { border-right: none; }
           .home-fav-cell:nth-last-child(-n+2) { border-bottom: 1px solid #000; }
           .home-fav-cell:nth-last-child(-n+3) { border-bottom: none; }
         }
@@ -338,7 +341,7 @@ export default function HomeAccueil({
                 <Diaporama images={c.images} alt={label} />
               )}
               <span
-                className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap border border-white px-3 py-1.5 md:px-5 md:py-2 uppercase font-bold text-white transition-colors ${c.images.length || c.video ? '' : 'group-hover:bg-white group-hover:text-black'}`}
+                className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 max-w-[90%] text-center md:max-w-none md:whitespace-nowrap border border-white px-2 py-1 md:px-5 md:py-2 uppercase font-bold text-white transition-colors ${c.images.length || c.video ? '' : 'group-hover:bg-white group-hover:text-black'}`}
                 style={{ fontSize: 'clamp(11px, 1.6vw, 22px)', letterSpacing: '0.04em', lineHeight: 1, background: c.images.length || c.video ? 'rgba(0,0,0,0.28)' : undefined }}
               >
                 {label}
@@ -362,10 +365,10 @@ export default function HomeAccueil({
           {favBlocs.map((bloc, bi) => {
             const videoDroite = bi % 2 === 1
             return (
-              <div key={bi} className="grid grid-cols-3 md:grid-cols-5" style={{ borderBottom: '1px solid #000' }}>
+              <div key={bi} className={`grid grid-cols-2 grid-flow-row-dense md:grid-cols-5 ${videoDroite ? 'fav-d' : 'fav-g'}`} style={{ borderBottom: '1px solid #000' }}>
                 {bloc.video && (
                   <div
-                    className={`relative bg-black overflow-hidden col-span-1 md:col-span-2 ${videoDroite ? 'order-2' : ''}`}
+                    className={`relative bg-black overflow-hidden row-span-2 md:row-span-1 md:col-span-2 ${videoDroite ? 'col-start-2 row-start-1 md:col-start-auto md:row-start-auto md:order-2' : ''}`}
                     style={videoDroite ? { borderLeft: '1px solid #000' } : { borderRight: '1px solid #000' }}
                   >
                     <div className="absolute inset-0">
@@ -373,7 +376,8 @@ export default function HomeAccueil({
                     </div>
                   </div>
                 )}
-                <div className={`grid grid-cols-2 md:grid-cols-3 ${bloc.video ? 'col-span-2 md:col-span-3' : 'col-span-3 md:col-span-5 md:grid-cols-6'}`}>
+                {/* Mobile : « contents » → les produits se placent autour de la vidéo (1 colonne × 2 lignes) */}
+                <div className={`contents md:grid md:grid-cols-3 ${bloc.video ? 'md:col-span-3' : 'md:col-span-5 md:grid-cols-6'}`}>
                   {bloc.produits.map((p, i) => (
                     <Link
                       key={p.id}
@@ -390,8 +394,8 @@ export default function HomeAccueil({
                         />
                       </div>
                       <div className="py-3 px-3 text-center">
-                        <h3 className="uppercase font-semibold line-clamp-1" style={{ fontSize: '11px' }}>{p.nom}</h3>
-                        <p className="mt-1 uppercase line-clamp-1" style={{ fontSize: '10px', color: '#666', minHeight: '1.2em' }}>{p.marque || ''}</p>
+                        <h3 className="uppercase font-semibold" style={{ fontSize: '11px' }}>{p.nom}</h3>
+                        <p className="mt-1 uppercase" style={{ fontSize: '10px', color: '#666', minHeight: '1.2em' }}>{p.marque || ''}</p>
                         <p className="mt-1" style={{ fontSize: '11px' }}>
                           <PrixBlackWeek prix={p.prix} remiseBlackWeek={p.remiseBlackWeek} />
                         </p>
