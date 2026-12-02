@@ -4,6 +4,7 @@
 // Bilingue : la langue est déduite du pays de l'adresse (FR/MC → français, sinon anglais),
 // français par défaut si pas d'adresse (retrait boutique).
 import { Resend } from 'resend'
+import { compterMail } from '@/lib/emails/compteurMails'
 
 const resend = new Resend(process.env.RESEND_API_KEY)
 
@@ -143,6 +144,7 @@ export async function sendConfirmationCommande(params: {
       subject: pick(lang, 'Votre commande Nouvelle Rive est confirmée', 'Your Nouvelle Rive order is confirmed'),
       html: layout(pick(lang, 'VOTRE COMMANDE EST CONFIRMÉE', 'YOUR ORDER IS CONFIRMED'), contenu, lang),
     })
+    await compterMail('confirmation')
     return { success: true }
   } catch (error) {
     console.error('[EMAIL] confirmation commande KO:', error)
@@ -180,6 +182,7 @@ export async function sendConfirmationEnvoi(params: {
       subject: pick(lang, 'Votre commande Nouvelle Rive a été expédiée', 'Your Nouvelle Rive order has shipped'),
       html: layout(pick(lang, 'VOTRE COMMANDE EST EN ROUTE', 'YOUR ORDER IS ON ITS WAY'), contenu, lang),
     })
+    await compterMail('envoi')
     return { success: true }
   } catch (error) {
     console.error('[EMAIL] confirmation envoi KO:', error)
@@ -212,6 +215,7 @@ export async function sendRetraitPret(params: {
       subject: pick(lang, 'Votre commande Nouvelle Rive est prête', 'Your Nouvelle Rive order is ready'),
       html: layout(pick(lang, 'VOTRE COMMANDE VOUS ATTEND', 'YOUR ORDER IS WAITING'), contenu, lang),
     })
+    await compterMail('retraitPret')
     return { success: true }
   } catch (error) {
     console.error('[EMAIL] retrait prêt KO:', error)
@@ -244,6 +248,7 @@ export async function sendRetraitConfirme(params: {
       subject: pick(lang, 'Votre retrait en boutique est confirmé', 'Your in-store pickup is confirmed'),
       html: layout(pick(lang, 'RETRAIT CONFIRMÉ', 'PICKUP CONFIRMED'), contenu, lang),
     })
+    await compterMail('retraitConfirme')
     return { success: true }
   } catch (error) {
     console.error('[EMAIL] retrait confirmé KO:', error)

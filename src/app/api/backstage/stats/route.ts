@@ -94,6 +94,7 @@ export async function GET(req: NextRequest) {
     const bons = { envoyes: 0, utilises: 0 }
     const relances = { r1: 0, r2: 0, r3: 0 }
     const club = { inscriptions: 0 }
+    const mails = { confirmation: 0, envoi: 0, retraitPret: 0, retraitConfirme: 0 }
     const codes: Record<string, number> = {}
 
     snaps.forEach((snap, i) => {
@@ -133,6 +134,11 @@ export async function GET(req: NextRequest) {
       relances.r1 += Number(rl.r1) || 0
       relances.r2 += Number(rl.r2) || 0
       relances.r3 += Number(rl.r3) || 0
+      const ml = (d.mails as Record<string, number>) || {}
+      mails.confirmation += Number(ml.confirmation) || 0
+      mails.envoi += Number(ml.envoi) || 0
+      mails.retraitPret += Number(ml.retraitPret) || 0
+      mails.retraitConfirme += Number(ml.retraitConfirme) || 0
       const cl = (d.club as Record<string, number>) || {}
       club.inscriptions += Number(cl.inscriptions) || 0
       for (const [k, v] of Object.entries((d.codes as Record<string, number>) || {})) codes[k] = (codes[k] || 0) + (Number(v) || 0)
@@ -193,6 +199,7 @@ export async function GET(req: NextRequest) {
         relances,
         club,
         codes,
+        mails,
         pages: pagesList.slice(0, 60),
         // Toutes les pages du Journal (pas seulement le top 60) — vues souvent faibles au début.
         journalPages: pagesList.filter((p) => p.page.startsWith('/journal')).slice(0, 40),

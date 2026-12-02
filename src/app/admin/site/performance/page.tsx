@@ -35,6 +35,7 @@ type Stats = {
   relances?: { r1: number; r2: number; r3: number }
   club?: { inscriptions: number }
   codes?: Record<string, number>
+  mails?: { confirmation: number; envoi: number; retraitPret: number; retraitConfirme: number }
   pages: Array<{ page: string; vues: number; tempsMoyenMs: number }>
   journalPages?: Array<{ page: string; vues: number; tempsMoyenMs: number }>
   pagesLongues: Array<{ page: string; vues: number; tempsMoyenMs: number }>
@@ -263,11 +264,15 @@ export default function BackstagePerformancePage() {
               <table className="w-full text-sm">
                 <tbody>
                   {[
+                    ['Confirmation de commande', stats.mails?.confirmation || 0],
+                    ['Commande expédiée', stats.mails?.envoi || 0],
+                    ['Retrait prêt en boutique', stats.mails?.retraitPret || 0],
+                    ['Retrait confirmé', stats.mails?.retraitConfirme || 0],
                     ['Bienvenue club (inscription newsletter)', stats.club?.inscriptions || 0],
                     ['Panier oublié — 1 h après', stats.relances?.r1 || 0],
                     ['Panier oublié — le lendemain', stats.relances?.r2 || 0],
                     ['Panier oublié — J+7 avec -10 %', stats.relances?.r3 || 0],
-                    ['MERCI (10 j après un achat)', stats.bons?.envoyes || 0],
+                    ['MERCI 10 j après un achat (pas en place)', stats.bons?.envoyes || 0],
                   ].map(([l, n]) => (
                     <tr key={l as string} className="border-t">
                       <td className="py-2">{l}</td>
