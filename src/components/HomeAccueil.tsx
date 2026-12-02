@@ -250,13 +250,13 @@ function ChineuseVedette({ chineuses, lang }: { chineuses: HomeChineuse[]; lang:
           </div>
           {/* Le texte ne dépasse jamais la hauteur de la vidéo : coupé en fondu, la suite sur sa page */}
           <div className="relative overflow-hidden">
-            <div className="absolute inset-0 p-4 md:p-12 flex flex-col">
-              <div className="relative flex-1 min-h-0 overflow-hidden">
+            <div className="absolute inset-0 p-4 md:p-12 flex flex-col justify-center">
+              <div className="relative min-h-0 shrink overflow-hidden">
                 <p style={{ fontSize: 'clamp(12px, 1.1vw, 15px)', lineHeight: 1.7, color: '#222' }}>
                   {visible}
                   {n > 0 && n < mots.length && <span className="animate-pulse">|</span>}
                 </p>
-                <div className="absolute inset-x-0 bottom-0 h-12 pointer-events-none" style={{ background: 'linear-gradient(to bottom, rgba(255,255,255,0), #fff)' }} />
+                <div className="absolute inset-x-0 bottom-0 h-6 pointer-events-none" style={{ background: 'linear-gradient(to bottom, rgba(255,255,255,0), #fff)' }} />
               </div>
               <span className="pt-3 md:pt-6 uppercase underline-offset-4 group-hover:underline group-hover:text-[#0000FF]" style={{ fontSize: '10px', letterSpacing: '0.15em', fontWeight: 600 }}>
                 {t('Voir sa sélection', 'See her selection', lang)} →
