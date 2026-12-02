@@ -253,7 +253,7 @@ function ChineuseVedette({ chineuses, lang }: { chineuses: HomeChineuse[]; lang:
           <div className="relative overflow-hidden">
             <div className="absolute inset-0 p-4 md:p-12 flex flex-col justify-center">
               <div className="relative min-h-0 shrink overflow-hidden">
-                <p style={{ fontSize: 'clamp(12px, 1.1vw, 15px)', lineHeight: 1.7, color: '#222' }}>
+                <p className="line-clamp-[11] md:line-clamp-[16]" style={{ fontSize: 'clamp(12px, 1.1vw, 15px)', lineHeight: 1.7, color: '#222' }}>
                   {visible}
                   {n > 0 && n < mots.length && <span className="animate-pulse">|</span>}
                   {/* réserve la hauteur finale : le bloc centré ne bouge pas pendant la frappe */}
@@ -313,7 +313,7 @@ function MosaiqueChineuses({ chineuses }: { chineuses: HomeChineuse[] }) {
     </div>
     {/* Ordi : mosaïque fixe sur 3 lignes */}
     <div
-      className="hidden md:grid relative z-[2] bg-white grid-rows-3 grid-flow-col auto-cols-[minmax(0,1fr)] overflow-hidden"
+      className="mosaique-ordi hidden md:grid relative z-[2] bg-white grid-rows-3 grid-flow-col auto-cols-[minmax(0,1fr)] overflow-hidden"
     >
       {complet.map((c, i) => (
         <Link key={`${c.slug}-${i}`} href={`/nos-creatrices/${c.slug}`} className="group relative aspect-square overflow-hidden">
@@ -403,6 +403,10 @@ export default function HomeAccueil({
         .home-cats::-webkit-scrollbar { display: none; }
         .home-row:hover .home-track { animation-play-state: paused; }
         @media (prefers-reduced-motion: reduce) { .home-track { animation: none; } }
+        /* Mosaïque ordi : au survol, les autres s'estompent, celle survolée zoome */
+        .mosaique-ordi img { transition: opacity .35s ease, transform .5s ease, filter .35s ease; }
+        .mosaique-ordi:hover img { opacity: .45; filter: grayscale(.6); }
+        .mosaique-ordi a:hover img { opacity: 1; filter: none; transform: scale(1.12); }
         /* Sections opaques au-dessus des mots de fond (PARIS, LE MARAIS…), sauf la présentation */
         .home-accueil > section { position: relative; z-index: 2; background: #fff; }
         .home-accueil > section.home-transparent { background: transparent; }
@@ -656,7 +660,7 @@ export default function HomeAccueil({
             src="/facade%20paysage.jpg"
             alt={t('La boutique NOUVELLE RIVE, 8 rue des Ecouffes, Le Marais', 'The NOUVELLE RIVE shop, 8 rue des Ecouffes, Le Marais', lang)}
             loading="lazy"
-            className="w-full h-[55vh] md:h-[80vh] object-cover group-hover:scale-[1.02] transition duration-700"
+            className="w-full h-[55vh] md:h-[80vh] object-cover object-top group-hover:scale-[1.02] transition duration-700"
           />
           {/* Même étiquette que les tuiles HIVER / LUXE / CYBER WEEK : centrée, texte blanc encadré */}
           <span
@@ -704,7 +708,7 @@ export default function HomeAccueil({
                 className="uppercase underline-offset-4 hover:underline hover:text-[#0000FF] transition-colors"
                 style={{ fontSize: '10px', letterSpacing: '0.15em', fontWeight: 600 }}
               >
-                {t('Toutes les découvrir', 'Discover them all', lang)}
+                {t('Toutes nos créatrices / curateurices', 'All our designers / curators', lang)}
               </Link>
             </div>
           </div>
