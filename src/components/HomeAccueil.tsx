@@ -252,8 +252,8 @@ export default function HomeAccueil({
                 'We are an independent Parisian boutique, women owned. We select vintage, upcycling and regenerated designers / curators. Every piece is one of a kind and cruelty free. We are the most sustainable, and the most chic, option after going naked.',
                 lang
               ),
-              className: 'max-w-2xl uppercase text-xs tracking-widest',
-              style: { lineHeight: 1.9 },
+              className: 'max-w-3xl uppercase font-bold tracking-wider',
+              style: { lineHeight: 1.7, fontSize: 'clamp(14px, 1.3vw, 17px)' },
             },
           ]}
         />
