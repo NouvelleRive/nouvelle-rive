@@ -10,7 +10,18 @@ const FROM = 'Nouvelle Rive <noreply@nouvellerive.eu>'
 const BASE_URL = 'https://www.nouvellerive.eu'
 const pick = (lang: 'fr' | 'en', fr: string, en: string) => (lang === 'en' ? en : fr)
 
-export type PiecePanier = PieceMail & { createur?: string; accroche?: string; maison?: boolean }
+export type PiecePanier = PieceMail & { createur?: string; accroche?: string; maison?: boolean; trigramme?: string }
+
+// Type de chaque créatrice (aucun champ en base ne le dit) : vintage chiné, upcycling, ou création.
+// À tenir à jour quand une créatrice arrive. Par défaut : chinée.
+const UPCYCLING = new Set(['AGE', 'DISI', 'IP', 'MNU', 'MACH', 'MAS', 'STRC', 'SAL', 'TDO', 'TNAR', 'UPZ', 'MUS', 'OKA'])
+const CREATION = new Set(['AE', 'PRX', 'BRI'])
+function typeCreatrice(tri?: string): 'chinee' | 'upcy' | 'creation' {
+  const t = (tri || '').toUpperCase()
+  if (UPCYCLING.has(t)) return 'upcy'
+  if (CREATION.has(t)) return 'creation'
+  return 'chinee'
+}
 
 const ORDRES_FR = ['première', 'deuxième', 'troisième', 'quatrième', 'cinquième', 'sixième']
 const ORDRES_EN = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth']
@@ -19,11 +30,18 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 // Une phrase par pièce : qui l'a chinée / créée, et son accroche (le détail « marque »).
 function phrasePiece(p: PiecePanier, i: number, total: number, lang: 'fr' | 'en') {
   const accroche = p.accroche ? ` (${esc(p.accroche.charAt(0).toUpperCase() + p.accroche.slice(1).toLowerCase())})` : ''
+  const type = typeCreatrice(p.trigramme)
   if (lang === 'en') {
-    const qui = p.maison || !p.createur ? 'selected by NOUVELLE RIVE' : `found or upcycled by ${esc(p.createur)}, an independent designer${accroche}`
+    const qui = p.maison || !p.createur ? 'selected by NOUVELLE RIVE'
+      : type === 'upcy' ? `upcycled by ${esc(p.createur)}, an independent designer${accroche}`
+      : type === 'creation' ? `created by ${esc(p.createur)}, an independent designer${accroche}`
+      : `hand-picked by ${esc(p.createur)}, an independent vintage hunter${accroche}`
     return `${total === 1 ? 'It' : `The ${ORDRES_EN[i]} one`} is a stunning piece ${qui}.`
   }
-  const qui = p.maison || !p.createur ? 'sélectionnée par NOUVELLE RIVE' : `chinée ou upcyclée par ${esc(p.createur)}, créatrice indépendante${accroche}`
+  const qui = p.maison || !p.createur ? 'sélectionnée par NOUVELLE RIVE'
+    : type === 'upcy' ? `upcyclée par ${esc(p.createur)}, créatrice indépendante${accroche}`
+    : type === 'creation' ? `créée par ${esc(p.createur)}, créatrice indépendante${accroche}`
+    : `chinée par ${esc(p.createur)}, chineuse indépendante${accroche}`
   return `${total === 1 ? 'C’est' : `La ${ORDRES_FR[i]} est`} une pièce canon ${qui}.`
 }
 

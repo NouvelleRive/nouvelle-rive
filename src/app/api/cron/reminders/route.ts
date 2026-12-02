@@ -26,7 +26,7 @@ function createurDe(p: any, liste: ChineuseLite[]) {
   if (!tri) return {}
   if (tri === 'NR' || tri === 'ACH') return { maison: true }
   const c = [...liste].sort((a, b) => (b.trigramme || '').length - (a.trigramme || '').length).find(x => x.trigramme && tri.startsWith(x.trigramme.toUpperCase()))
-  return c ? { createur: c.nom || '', accroche: c.accroche || '' } : {}
+  return c ? { createur: c.nom || '', accroche: c.accroche || '', trigramme: c.trigramme || '' } : {}
 }
 
 // Nom complet comme sur les cartes du site : nom sans SKU ni marque + matière + couleur + taille
@@ -1145,7 +1145,7 @@ export async function GET(req: NextRequest) {
 
       // Revérif dispo au moment de l'envoi
       const articles = Array.isArray(d.articles) ? d.articles : []
-      const dispo: { id: string; nom: string; marque: string | null; prix: number; image: string | null; url: string; createur?: string; accroche?: string; maison?: boolean }[] = []
+      const dispo: { id: string; nom: string; marque: string | null; prix: number; image: string | null; url: string; createur?: string; accroche?: string; maison?: boolean; trigramme?: string }[] = []
       for (const a of articles) {
         if (!a?.id) continue
         const ps = await adminDb.collection('produits').doc(a.id).get()
@@ -1171,7 +1171,7 @@ export async function GET(req: NextRequest) {
       await sendRelancePanier({
         email: d.email,
         prenom: d.prenom || '',
-        pieces: dispo.filter(x => x.image).map(x => ({ nom: x.nom, marque: x.marque, prix: x.prix, image: x.image as string, url: x.url, createur: x.createur, accroche: x.accroche, maison: x.maison })),
+        pieces: dispo.filter(x => x.image).map(x => ({ nom: x.nom, marque: x.marque, prix: x.prix, image: x.image as string, url: x.url, createur: x.createur, accroche: x.accroche, maison: x.maison, trigramme: x.trigramme })),
         relance,
         lang: langFromPays(d.paysCode),
       })
