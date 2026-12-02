@@ -8,7 +8,7 @@ import Link from 'next/link'
 import { useCart } from '@/lib/cart'
 import { useLang, t } from '@/lib/i18n'
 import { formatPrix } from '@/lib/formatPrix'
-import { trackConversion } from '@/lib/backstage'
+
 import { marketingAllowed } from '@/lib/consent'
 import { pixelPurchase } from '@/lib/metaPixel'
 import { purchaseEventId } from '@/lib/attribution'
@@ -80,10 +80,8 @@ function ConfirmationContent() {
 
         if (!isTest && fetched.length > 0) {
           const totalConversion = fetched.reduce((s, p) => s + montantPiece(p), 0)
-          trackConversion(
-            orderId || `sans-id-${fetched.map(p => p.id).join('-')}`,
-            totalConversion
-          )
+          // La commande payée est désormais comptée côté serveur (webhook Square) :
+          // on ne la recompte plus ici, sinon doublon dans les stats.
           // Meta Pixel : Purchase navigateur, dédupliquée avec le CAPI serveur
           // via un event_id partagé (basé sur l'orderId Square).
           if (orderId && marketingAllowed()) {

@@ -631,6 +631,22 @@ export async function POST(request: Request) {
       })
     }
 
+    // Stats du site (page Performance) : la commande est comptée ICI, côté serveur, une seule fois
+    // (commandeCreated = dédup anti-retry). Avant, elle n'était comptée que si la cliente revenait
+    // sur /confirmation sans avoir refusé le suivi → beaucoup de ventes à 0.
+    if (traitements.some(t => t.commandeCreated)) {
+      try {
+        const jour = saleDate.toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' })
+        const ca = Math.round(traitements.reduce((s, t) => s + (Number(t.prixPaye) || 0), 0))
+        await adminDb.collection('backstage_jours').doc(jour).set(
+          { conversions: FieldValue.increment(1), revenue: FieldValue.increment(ca) },
+          { merge: true }
+        )
+      } catch (e: any) {
+        console.warn('[stats] conversion non comptée (non bloquant):', e?.message)
+      }
+    }
+
     // Lier toutes les commandes du même panier entre elles
     if (traitements.length > 1) {
       const ids = traitements.map(t => t.commandeId)
