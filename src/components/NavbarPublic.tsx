@@ -222,6 +222,16 @@ export default function NavbarPublic() {
         aria-hidden={!stickyVisible}
       >
         <div className="bg-white border-b border-black px-3 md:px-6 py-2 flex items-center justify-end gap-1.5 md:gap-3">
+          {/* Accueil : logo fixe à gauche, comme Zara */}
+          {showVideo && (
+            <Link
+              href="/"
+              className="mr-auto uppercase whitespace-nowrap"
+              style={{ fontSize: 'clamp(16px, 2.4vw, 26px)', fontWeight: 700, letterSpacing: '-0.01em', lineHeight: 1, color: '#000' }}
+            >
+              NOUVELLE RIVE
+            </Link>
+          )}
           <button
             type="button"
             onClick={() => setStickyMenuOpen((o) => !o)}

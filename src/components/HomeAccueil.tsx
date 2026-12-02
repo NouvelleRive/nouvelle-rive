@@ -173,17 +173,12 @@ export default function HomeAccueil({
         <TypewriterSuite
           blocs={[
             {
-              text: t('Nous ne sommes pas qu’un physique.', 'We are more than a pretty face.', lang),
-              className: 'uppercase font-bold',
-              style: { fontSize: TITRE, letterSpacing: '-0.01em', lineHeight: 1.1, color: bleu },
-            },
-            {
               text: t(
                 'Nous sommes une boutique indépendante parisienne, women owned. Nous sélectionnons des créatrices / curateurices vintage, upcycling, régénéré. Chaque pièce est unique et cruelty free. Nous sommes la solution la plus écologique, et la plus chic, après le nu.',
                 'We are an independent Parisian boutique, women owned. We select vintage, upcycling and regenerated designers / curators. Every piece is one of a kind and cruelty free. We are the most sustainable, and the most chic, option after going naked.',
                 lang
               ),
-              className: 'mt-4 max-w-2xl uppercase text-xs tracking-widest',
+              className: 'max-w-2xl uppercase text-xs tracking-widest',
               style: { lineHeight: 1.9 },
             },
             {
@@ -417,26 +412,6 @@ export default function HomeAccueil({
         </section>
       )}
 
-      {/* La boutique (IRL) */}
-      <section style={{ borderBottom: '1px solid #000' }}>
-        <Link href="/nous-rencontrer#titre" className="group block relative overflow-hidden">
-          <img
-            src="/facade%20paysage.jpg"
-            alt={t('La boutique NOUVELLE RIVE, 8 rue des Ecouffes, Le Marais', 'The NOUVELLE RIVE shop, 8 rue des Ecouffes, Le Marais', lang)}
-            loading="lazy"
-            className="w-full h-[55vh] md:h-[80vh] object-cover group-hover:scale-[1.02] transition duration-700"
-          />
-          <div className="absolute left-4 bottom-4 md:left-8 md:bottom-8 bg-white border border-black px-4 py-3">
-            <p className="uppercase font-bold" style={{ fontSize: 'clamp(14px, 2vw, 24px)', letterSpacing: '-0.01em' }}>
-              {t('Venez nous voir', 'Come and see us', lang)} →
-            </p>
-            <p className="mt-1 uppercase" style={{ fontSize: '10px', letterSpacing: '0.12em', color: bleu }}>
-              8 rue des Ecouffes, 75004 Paris
-            </p>
-          </div>
-        </Link>
-      </section>
-
       {/* Avis clientes : bulles façon commentaires Instagram */}
       {AVIS.length > 0 && (
         <section className="pb-14" style={{ borderBottom: '1px solid #000' }}>
@@ -466,6 +441,27 @@ export default function HomeAccueil({
           </div>
         </section>
       )}
+
+      {/* La boutique (IRL) */}
+      <section style={{ borderBottom: '1px solid #000' }}>
+        <Link href="/nous-rencontrer#titre" className="group block relative overflow-hidden">
+          <img
+            src="/facade%20paysage.jpg"
+            alt={t('La boutique NOUVELLE RIVE, 8 rue des Ecouffes, Le Marais', 'The NOUVELLE RIVE shop, 8 rue des Ecouffes, Le Marais', lang)}
+            loading="lazy"
+            className="w-full h-[55vh] md:h-[80vh] object-cover group-hover:scale-[1.02] transition duration-700"
+          />
+          <div className="absolute left-4 bottom-4 md:left-8 md:bottom-8 bg-white border border-black px-4 py-3">
+            <p className="uppercase font-bold" style={{ fontSize: 'clamp(14px, 2vw, 24px)', letterSpacing: '-0.01em' }}>
+              {t('Venez nous voir', 'Come and see us', lang)} →
+            </p>
+            <p className="mt-1 uppercase" style={{ fontSize: '10px', letterSpacing: '0.12em', color: bleu }}>
+              8 rue des Ecouffes, 75004 Paris
+            </p>
+          </div>
+        </Link>
+      </section>
+
       {/* Pied de page */}
       <footer className="relative z-[2] bg-white px-6 md:px-12 py-10 flex flex-wrap gap-x-8 gap-y-3 uppercase" style={{ fontSize: '10px', letterSpacing: '0.15em' }}>
         <Link href="/journal" className="hover:text-[#0000FF]">Journal</Link>
