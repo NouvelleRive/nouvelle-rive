@@ -255,6 +255,8 @@ function ChineuseVedette({ chineuses, lang }: { chineuses: HomeChineuse[]; lang:
                 <p style={{ fontSize: 'clamp(12px, 1.1vw, 15px)', lineHeight: 1.7, color: '#222' }}>
                   {visible}
                   {n > 0 && n < mots.length && <span className="animate-pulse">|</span>}
+                  {/* réserve la hauteur finale : le bloc centré ne bouge pas pendant la frappe */}
+                  <span aria-hidden style={{ visibility: 'hidden' }}>{description.slice(visible.length)}</span>
                 </p>
                 <div className="absolute inset-x-0 bottom-0 h-6 pointer-events-none" style={{ background: 'linear-gradient(to bottom, rgba(255,255,255,0), #fff)' }} />
               </div>
