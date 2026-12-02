@@ -631,6 +631,17 @@ export async function POST(request: Request) {
       })
     }
 
+    // Panier payé → on retire le panier en attente (plus de relance « panier oublié »)
+    try {
+      await adminDb.collection('paniersEnAttente').doc(orderId).delete()
+      if (clientInfo.email) {
+        const enAttente = await adminDb.collection('paniersEnAttente').where('email', '==', String(clientInfo.email).trim().toLowerCase()).limit(10).get()
+        await Promise.all(enAttente.docs.map(d => d.ref.delete()))
+      }
+    } catch (e: any) {
+      console.warn('[panier oublié] nettoyage KO (non bloquant):', e?.message)
+    }
+
     // Stats du site (page Performance) : la commande est comptée ICI, côté serveur, une seule fois
     // (commandeCreated = dédup anti-retry). Avant, elle n'était comptée que si la cliente revenait
     // sur /confirmation sans avoir refusé le suivi → beaucoup de ventes à 0.

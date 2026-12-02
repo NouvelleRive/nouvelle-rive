@@ -313,6 +313,21 @@ export async function POST(request: Request) {
         .catch(e => console.error('⚠️ checkoutMeta KO:', e?.message))
     }
 
+    // Panier oublié : on enregistre le panier ; le cron /api/cron/reminders relance ~1 h puis ~24 h
+    // si la commande n'est pas payée (le webhook Square supprime le doc au paiement). Jamais bloquant.
+    if (clientInfo?.email) {
+      const idPanier = orderIdLien || orderId
+      await adminDb.collection('paniersEnAttente').doc(idPanier).set({
+        email: String(clientInfo.email).trim().toLowerCase(),
+        prenom: clientInfo.prenom || '',
+        paysCode: codePays,
+        orderIds: [orderId, orderIdLien].filter(Boolean),
+        articles: prixServeur.map(p => ({ id: p.id, nom: p.nom, prix: p.prix, image: items.find(i => i.id === p.id)?.imageUrl || null })),
+        paye: false,
+        createdAt: new Date(),
+      }).catch(e => console.error('⚠️ paniersEnAttente KO:', e?.message))
+    }
+
     return NextResponse.json({
       success: true,
       orderId,
