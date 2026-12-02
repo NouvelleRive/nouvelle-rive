@@ -7,6 +7,7 @@ import { getCloudinaryUrl } from '@/lib/cloudinary'
 import { OPERATION_EN_COURS, libelleMaj } from '@/lib/remiseOperation'
 import PrixBlackWeek, { BadgeBlackWeek } from '@/components/PrixBlackWeek'
 import LazyAutoplayVideo from '@/components/LazyAutoplayVideo'
+import { buildProduitSlug } from '@/lib/produitSlug'
 
 export type HomeChineuse = {
   nom: string
@@ -213,6 +214,20 @@ function ChineuseVedette({ chineuses, lang }: { chineuses: HomeChineuse[]; lang:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [k, lang])
 
+  // Pièces de la créatrice affichée : même API (cache CDN 6 h) que sa page → 0 lecture Firestore par visite
+  const [pieces, setPieces] = useState<Record<string, PieceChineuse[]>>({})
+  useEffect(() => {
+    if (pieces[c.slug]) return
+    let annule = false
+    fetch(`/api/creatrice-page?slug=${encodeURIComponent(c.slug)}`)
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => { if (!annule && d && Array.isArray(d.produits)) setPieces(prev => ({ ...prev, [c.slug]: d.produits.slice(0, 4) })) })
+      .catch(() => {})
+    return () => { annule = true }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [c.slug])
+  const sesPieces = pieces[c.slug] || []
+
   const visible = mots.slice(0, n).join('')
   return (
     <div className="relative z-[2] bg-white" style={{ borderTop: '1px solid #000' }}>
@@ -250,20 +265,55 @@ function ChineuseVedette({ chineuses, lang }: { chineuses: HomeChineuse[]; lang:
           </div>
         </div>
       </Link>
+      {/* 2 pièces de la créatrice sur mobile, 4 sur ordi */}
+      {sesPieces.length > 0 && (
+        <div className="grid grid-cols-2 md:grid-cols-4" style={{ borderBottom: '1px solid #000' }}>
+          {sesPieces.map((p, i) => (
+            <Link
+              key={p.id}
+              href={'/' + buildProduitSlug(p) + '#titre'}
+              className={`group flex-col ${i >= 2 ? 'hidden md:flex' : 'flex'}`}
+              style={{ borderRight: '1px solid #000' }}
+            >
+              <div className="aspect-square bg-white overflow-hidden relative">
+                <BadgeBlackWeek remiseBlackWeek={p.remiseBlackWeek} />
+                <img src={getCloudinaryUrl(p.imageUrl, 600)} alt={`${p.marque || ''} ${p.nom}`.trim()} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+              </div>
+              <div className="py-3 px-2 text-center">
+                <h3 className="uppercase font-semibold" style={{ fontSize: '11px' }}>{p.nom.replace(/^[A-Z]+\d+\s*[-–]\s*/i, '')}</h3>
+                <p className="mt-1" style={{ fontSize: '11px' }}><PrixBlackWeek prix={p.prix} remiseBlackWeek={p.remiseBlackWeek} /></p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
 
+type PieceChineuse = { id: string; nom: string; marque?: string; prix: number; remiseBlackWeek?: number; imageUrl: string }
+
 // Mosaïque de toutes les chineuses, sur 3 lignes (défile au doigt sur mobile).
 function MosaiqueChineuses({ chineuses }: { chineuses: HomeChineuse[] }) {
   if (chineuses.length === 0) return null
+  const complet = [...chineuses, ...chineuses.slice(0, (3 - (chineuses.length % 3)) % 3)]
   return (
+    <>
+    {/* Mobile : défilement infini (piste dupliquée, translateX -50 %) */}
+    <div className="md:hidden relative z-[2] bg-white overflow-hidden">
+      <div className="home-track grid grid-rows-3 grid-flow-col auto-cols-[22vw]" style={{ ['--d' as string]: `${Math.max(40, complet.length * 1.5)}s` }}>
+        {[...complet, ...complet].map((c, i) => (
+          <Link key={`m-${c.slug}-${i}`} href={`/nos-creatrices/${c.slug}`} className="relative aspect-square overflow-hidden" aria-hidden={i >= complet.length} tabIndex={i >= complet.length ? -1 : undefined}>
+            <img src={c.imageUrl} alt={c.nom} loading="lazy" className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: c.imagePosition }} />
+          </Link>
+        ))}
+      </div>
+    </div>
+    {/* Ordi : mosaïque fixe sur 3 lignes */}
     <div
-      className="relative z-[2] bg-white grid grid-rows-3 grid-flow-col auto-cols-[22vw] md:auto-cols-[minmax(0,1fr)] overflow-x-auto md:overflow-hidden"
-      style={{ scrollbarWidth: 'none' }}
+      className="hidden md:grid relative z-[2] bg-white grid-rows-3 grid-flow-col auto-cols-[minmax(0,1fr)] overflow-hidden"
     >
-      {/* Complète la dernière colonne (3 lignes) en répétant les premières chineuses */}
-      {[...chineuses, ...chineuses.slice(0, (3 - (chineuses.length % 3)) % 3)].map((c, i) => (
+      {complet.map((c, i) => (
         <Link key={`${c.slug}-${i}`} href={`/nos-creatrices/${c.slug}`} className="group relative aspect-square overflow-hidden">
           <img
             src={c.imageUrl}
@@ -275,6 +325,7 @@ function MosaiqueChineuses({ chineuses }: { chineuses: HomeChineuse[] }) {
         </Link>
       ))}
     </div>
+    </>
   )
 }
 
@@ -599,7 +650,8 @@ export default function HomeAccueil({
             className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap border border-white px-3 py-1.5 md:px-5 md:py-2 uppercase font-bold text-white"
             style={{ fontSize: 'clamp(11px, 1.6vw, 22px)', letterSpacing: '0.04em', lineHeight: 1, background: 'rgba(0,0,0,0.28)' }}
           >
-            {t('Venez nous voir', 'Come and see us', lang)}
+            <span className="block text-center">{t('Venez nous voir', 'Come and see us', lang)}</span>
+            <span className="block text-center mt-1 font-semibold" style={{ fontSize: '0.6em', letterSpacing: '0.12em' }}>8 rue des Ecouffes</span>
           </span>
         </Link>
       </section>
