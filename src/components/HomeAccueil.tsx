@@ -363,7 +363,7 @@ export default function HomeAccueil({
             {t('Vous parlez de nous', 'You talk about us', lang)}
           </h2>
           <div className="home-row overflow-hidden">
-            <div className="home-track items-end gap-5 px-2" style={{ ['--d' as string]: `${Math.max(40, AVIS.length * 8)}s` }}>
+            <div className="home-track items-end gap-5 px-2" style={{ ['--d' as string]: `${Math.max(120, AVIS.length * 30)}s` }}>
               {[...AVIS, ...AVIS, ...AVIS, ...AVIS].map((a, i) => (
                 <div key={i} className="shrink-0 w-[80vw] sm:w-[360px] flex items-end gap-2" aria-hidden={i >= AVIS.length}>
                   {/* avatar rond en bas à gauche, comme les DM Instagram */}
