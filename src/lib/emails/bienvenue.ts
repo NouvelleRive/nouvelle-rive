@@ -4,12 +4,13 @@
 // puis le code CLUBNR. Même module que les mails de commande (Resend, noreply, signature).
 import { Resend } from 'resend'
 import { SIGNATURE } from '@/lib/emails/commandes'
+import { phrasePromo } from '@/lib/emails/promoPiece'
 
 const resend = new Resend(process.env.RESEND_API_KEY)
 const FROM = 'Nouvelle Rive <noreply@nouvellerive.eu>'
 const BASE_URL = 'https://www.nouvellerive.eu'
 
-export type PieceMail = { nom: string; marque?: string | null; prix: number; image: string; url: string }
+export type PieceMail = { nom: string; marque?: string | null; prix: number; image: string; url: string; prixAvant?: number; remisePct?: number }
 
 const pick = (lang: 'fr' | 'en', fr: string, en: string) => (lang === 'en' ? en : fr)
 const prixFr = (n: number) => `${n.toLocaleString('fr-FR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })} €`
@@ -24,7 +25,7 @@ export function grille(pieces: PieceMail[], fond: 'noir' | 'blanc' = 'noir') {
           <img src="${p.image}" alt="" width="240" style="display:block;width:100%;max-width:240px;height:auto;border:0;background:#fff;${largeur === '100%' ? 'margin:0 auto;' : ''}" />
           <p style="margin:10px 0 0 0;font-size:12px;line-height:1.5;color:${txt};text-align:center;">${esc(p.nom)}</p>
           ${p.marque ? `<p style="margin:2px 0 0 0;font-size:11px;color:${sous};text-align:center;text-transform:uppercase;letter-spacing:1px;">${esc(String(p.marque))}</p>` : ''}
-          <p style="margin:6px 0 0 0;font-size:12px;color:${txt};text-align:center;">${prixFr(p.prix)}</p>
+          <p style="margin:6px 0 0 0;font-size:12px;color:${txt};text-align:center;">${p.prixAvant && p.prixAvant > p.prix ? `<span style="text-decoration:line-through;color:${sous};margin-right:6px;">${prixFr(p.prixAvant)}</span><strong>${prixFr(p.prix)}</strong> <span style="color:#0000FF;font-weight:700;">-${p.remisePct} %</span>` : prixFr(p.prix)}</p>
         </a>
       </td>`
   const lignes: string[] = []
@@ -64,6 +65,7 @@ export function htmlBienvenueClub(params: ParamsBienvenue): string {
       <div style="background:#000;padding:28px 24px;">
         <p style="margin:0 0 16px 0;font-size:15px;color:#fff;text-align:center;letter-spacing:1px;">${titrePieces}</p>
         ${grille(pieces.slice(0, 6))}
+        ${phrasePromo(pieces.slice(0, 6), lang) ? `<p style="margin:16px 0 0 0;font-size:14px;line-height:1.7;font-weight:700;color:#fff;text-align:center;">${phrasePromo(pieces.slice(0, 6), lang)}</p>` : ''}
       </div>` : ''}
       <div style="padding:32px;text-align:center;">
         <p style="margin:0 0 14px 0;font-size:20px;letter-spacing:2px;">${pick(lang, 'VOTRE CADEAU', 'YOUR GIFT')}</p>

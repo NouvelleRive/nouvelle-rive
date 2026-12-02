@@ -4,6 +4,7 @@
 import { Resend } from 'resend'
 import { SIGNATURE } from '@/lib/emails/commandes'
 import { grille, type PieceMail } from '@/lib/emails/bienvenue'
+import { phrasePromo } from '@/lib/emails/promoPiece'
 
 const resend = new Resend(process.env.RESEND_API_KEY)
 const FROM = 'Nouvelle Rive <noreply@nouvellerive.eu>'
@@ -96,6 +97,7 @@ export async function sendRelancePanier(params: {
         ${grille(pieces.slice(0, 6), 'blanc')}
       </div>
       <div style="padding:28px 32px 0 32px;text-align:center;">
+        ${phrasePromo(pieces, lang) ? `<p style="margin:0 0 20px 0;font-size:15px;line-height:1.7;font-weight:700;color:#0000FF;">${phrasePromo(pieces, lang)}</p>` : ''}
         <div style="text-align:left;">${details}</div>
         <div style="margin:16px 0 0 0;background:#0000FF;color:#fff;padding:22px 24px;">
           <p style="margin:0;font-size:14px;line-height:1.8;font-weight:700;color:#fff;">${fin}</p>

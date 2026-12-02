@@ -169,7 +169,7 @@ export default function ProduitClient({
     try {
       const cle = 'nr-vus'
       const vus = JSON.parse(localStorage.getItem(cle) || '[]').filter((p: any) => p?.id !== produit.id)
-      vus.unshift({ id: produit.id, nom: produit.nom, material: (produit as any).material || '', color: (produit as any).color || '', taille: (produit as any).taille || '', prix: produit.prix, imageUrl: image, marque: produit.marque || null, url: window.location.pathname })
+      vus.unshift({ id: produit.id, nom: produit.nom, material: (produit as any).material || '', color: (produit as any).color || '', taille: (produit as any).taille || '', prix: produit.prix, remiseBlackWeek: (produit as any).remiseBlackWeek || 0, imageUrl: image, marque: produit.marque || null, url: window.location.pathname })
       localStorage.setItem(cle, JSON.stringify(vus.slice(0, 12)))
     } catch { /* stockage bloqué : rien de grave */ }
   }, [produit.id, produit.vendu, produit.nom, produit.prix, produit.marque, produit.imageUrls, produit.photos])

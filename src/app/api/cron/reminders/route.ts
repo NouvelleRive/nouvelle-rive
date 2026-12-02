@@ -17,6 +17,7 @@ import { sendPushToOwner } from '@/lib/webpush'
 import { publishDueReseaux } from '@/lib/reseauxPublish'
 import { langFromPays } from '@/lib/emails/commandes'
 import { sendRelancePanier } from '@/lib/emails/panier'
+import { prixMail } from '@/lib/emails/promoPiece'
 import { buildProduitSlug } from '@/lib/produitSlug'
 import { getChineusesLiteCached, type ChineuseLite } from '@/lib/getChineusesLiteCached'
 
@@ -1145,7 +1146,7 @@ export async function GET(req: NextRequest) {
 
       // Revérif dispo au moment de l'envoi
       const articles = Array.isArray(d.articles) ? d.articles : []
-      const dispo: { id: string; nom: string; marque: string | null; prix: number; image: string | null; url: string; createur?: string; accroche?: string; description?: string; maison?: boolean; trigramme?: string }[] = []
+      const dispo: { id: string; nom: string; marque: string | null; prix: number; prixAvant?: number; remisePct?: number; image: string | null; url: string; createur?: string; accroche?: string; description?: string; maison?: boolean; trigramme?: string }[] = []
       for (const a of articles) {
         if (!a?.id) continue
         const ps = await adminDb.collection('produits').doc(a.id).get()
@@ -1159,7 +1160,7 @@ export async function GET(req: NextRequest) {
           id: a.id,
           nom: nomCompletPiece(p, a.nom),
           marque: p.marque || null,
-          prix: p.prix ?? a.prix,
+          ...prixMail({ prix: p.prix ?? a.prix, remiseBlackWeek: p.remiseBlackWeek }),
           image: (p.imageUrls && p.imageUrls[0]) || a.image || p.imageUrl || p.photos?.face || null,
           url: `https://www.nouvellerive.eu/${buildProduitSlug({ id: a.id, ...p })}#titre`,
           ...createurDe(p, chineusesLite),
@@ -1171,7 +1172,7 @@ export async function GET(req: NextRequest) {
       await sendRelancePanier({
         email: d.email,
         prenom: d.prenom || '',
-        pieces: dispo.filter(x => x.image).map(x => ({ nom: x.nom, marque: x.marque, prix: x.prix, image: x.image as string, url: x.url, createur: x.createur, accroche: x.accroche, description: x.description, maison: x.maison, trigramme: x.trigramme })),
+        pieces: dispo.filter(x => x.image).map(x => ({ nom: x.nom, marque: x.marque, prix: x.prix, prixAvant: x.prixAvant, remisePct: x.remisePct, image: x.image as string, url: x.url, createur: x.createur, accroche: x.accroche, description: x.description, maison: x.maison, trigramme: x.trigramme })),
         relance,
         lang: langFromPays(d.paysCode),
       })

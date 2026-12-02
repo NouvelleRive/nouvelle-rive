@@ -10,6 +10,7 @@ import { sendBienvenueClub, type PieceMail } from '@/lib/emails/bienvenue'
 import { getCoupsDeCoeurServer } from '@/lib/produitsServer'
 import { buildProduitSlug } from '@/lib/produitSlug'
 import { diversifierPieces } from '@/lib/diversifierPieces'
+import { prixMail } from '@/lib/emails/promoPiece'
 
 const BASE = 'https://www.nouvellerive.eu'
 const sansSku = (nom: string) => (nom || '').replace(/^[A-Z]+\d+\s*[-–]\s*/i, '')
@@ -34,7 +35,7 @@ export async function POST(req: NextRequest) {
 
     if (nouvelle) {
       // Pièces du mail (6 max) : son panier, puis les pièces qu'elle a regardées, complétées par nos pièces fav
-      const versPiece = (p: any, url: string): PieceMail => ({ nom: p.nomComplet ? String(p.nomComplet) : nomComplet(p), marque: p.marque || null, prix: p.prix, image: String(p.imageUrl), url })
+      const versPiece = (p: any, url: string): PieceMail => ({ nom: p.nomComplet ? String(p.nomComplet) : nomComplet(p), marque: p.marque || null, ...prixMail(p), image: String(p.imageUrl), url })
       const valide = (p: any) => p && p.id && p.imageUrl && typeof p.prix === 'number'
       const vusIds = new Set<string>()
       const pieces: PieceMail[] = []
@@ -55,7 +56,7 @@ export async function POST(req: NextRequest) {
         for (const p of diversifierPieces(favs)) {
           if (pieces.length >= 6 || vusIds.has(p.id) || !p.imageUrls?.[0]) continue
           vusIds.add(p.id)
-          pieces.push({ nom: nomComplet(p), marque: p.marque || null, prix: p.prix, image: p.imageUrls[0], url: `${BASE}/${buildProduitSlug(p)}#titre` })
+          pieces.push({ nom: nomComplet(p), marque: p.marque || null, ...prixMail(p), image: p.imageUrls[0], url: `${BASE}/${buildProduitSlug(p)}#titre` })
         }
       }
       // Français par défaut ; anglais pour les visiteuses du site en anglais
