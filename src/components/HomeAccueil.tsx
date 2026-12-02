@@ -450,14 +450,13 @@ export default function HomeAccueil({
             loading="lazy"
             className="w-full h-[55vh] md:h-[80vh] object-cover group-hover:scale-[1.02] transition duration-700"
           />
-          <div className="absolute left-4 bottom-4 md:left-8 md:bottom-8 bg-white border border-black px-4 py-3">
-            <p className="uppercase font-bold" style={{ fontSize: 'clamp(14px, 2vw, 24px)', letterSpacing: '-0.01em' }}>
-              {t('Venez nous voir', 'Come and see us', lang)} →
-            </p>
-            <p className="mt-1 uppercase" style={{ fontSize: '10px', letterSpacing: '0.12em', color: bleu }}>
-              8 rue des Ecouffes, 75004 Paris
-            </p>
-          </div>
+          {/* Même étiquette que les tuiles HIVER / LUXE / CYBER WEEK : centrée, texte blanc encadré */}
+          <span
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap border border-white px-3 py-1.5 md:px-5 md:py-2 uppercase font-bold text-white group-hover:bg-white group-hover:text-black transition-colors"
+            style={{ fontSize: 'clamp(11px, 1.6vw, 22px)', letterSpacing: '0.04em', lineHeight: 1, background: 'rgba(0,0,0,0.28)' }}
+          >
+            {t('Venez nous voir', 'Come and see us', lang)}
+          </span>
         </Link>
       </section>
 
