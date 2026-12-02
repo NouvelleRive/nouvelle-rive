@@ -354,10 +354,10 @@ export default function HomeAccueil({
           {favBlocs.map((bloc, bi) => {
             const videoDroite = bi % 2 === 1
             return (
-              <div key={bi} className="grid grid-cols-1 md:grid-cols-5" style={{ borderBottom: '1px solid #000' }}>
+              <div key={bi} className="grid grid-cols-3 md:grid-cols-5" style={{ borderBottom: '1px solid #000' }}>
                 {bloc.video && (
                   <div
-                    className={`relative bg-black overflow-hidden aspect-[4/5] md:aspect-auto md:col-span-2 ${videoDroite ? 'md:order-2' : ''}`}
+                    className={`relative bg-black overflow-hidden col-span-1 md:col-span-2 ${videoDroite ? 'order-2' : ''}`}
                     style={videoDroite ? { borderLeft: '1px solid #000' } : { borderRight: '1px solid #000' }}
                   >
                     <div className="absolute inset-0">
@@ -365,7 +365,7 @@ export default function HomeAccueil({
                     </div>
                   </div>
                 )}
-                <div className={`grid grid-cols-2 md:grid-cols-3 ${bloc.video ? 'md:col-span-3' : 'md:col-span-5 md:grid-cols-6'}`}>
+                <div className={`grid grid-cols-2 md:grid-cols-3 ${bloc.video ? 'col-span-2 md:col-span-3' : 'col-span-3 md:col-span-5 md:grid-cols-6'}`}>
                   {bloc.produits.map((p, i) => (
                     <Link
                       key={p.id}
