@@ -265,21 +265,7 @@ export default function HomeAccueil({
       {/* Catégories produit : 2 lignes, défilement manuel (flèches / swipe), pas d'auto */}
       {categories.length > 0 && (
         <section>
-          <div className="hidden md:flex px-6 md:px-12 pt-10 pb-6 items-end justify-end gap-4">
-            <div className="flex shrink-0">
-              {[-1, 1].map(dir => (
-                <button
-                  key={dir}
-                  type="button"
-                  onClick={() => catRef.current?.scrollBy({ left: dir * catRef.current.clientWidth * 0.8, behavior: 'smooth' })}
-                  aria-label={dir < 0 ? t('Précédent', 'Previous', lang) : t('Suivant', 'Next', lang)}
-                  className="-ml-px w-10 h-10 md:w-12 md:h-12 border border-black flex items-center justify-center hover:bg-black hover:text-white transition-colors"
-                  style={{ fontSize: '18px' }}
-                >
-                  {dir < 0 ? '←' : '→'}
-                </button>
-              ))}
-            </div>
+          <div className="pt-10" />
           </div>
           <div
             ref={catRef}
@@ -311,8 +297,8 @@ export default function HomeAccueil({
               </Link>
             ))}
           </div>
-          {/* Mobile : flèches sous le module, centrées */}
-          <div className="md:hidden flex justify-center pb-8">
+          {/* Flèches sous le module, centrées (mobile et ordi) */}
+          <div className="flex justify-center pb-8">
               <div className="flex shrink-0">
               {[-1, 1].map(dir => (
                 <button
