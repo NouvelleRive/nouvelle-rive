@@ -35,7 +35,7 @@ export const metadata: Metadata = {
 const CATEGORIES: HomeCategorie[] = [
   { slug: 'veste-manteau', fr: 'Manteaux', en: 'Coats', image: 'https://nouvellerive.b-cdn.net/produits/conserved_1788962231951_juos9t.png' },
   { slug: 'robe', fr: 'Robes', en: 'Dresses', image: 'https://nouvellerive.b-cdn.net/produits/conserved_1794326545539_uuhtkb.png' },
-  { slug: 'pull-gilet', fr: 'Pulls', en: 'Knitwear', image: '' },
+  { slug: 'pull-gilet', fr: 'Pulls', en: 'Knitwear', image: 'https://nouvellerive.b-cdn.net/produits/detoured_1794062113414_9izm5u.png' },
   { slug: 'haut', fr: 'Hauts', en: 'Tops', image: '' },
   { slug: 'chemise', fr: 'Chemises', en: 'Shirts', image: 'https://nouvellerive.b-cdn.net/produits/conserved_1795008106964_4y5xit.png' },
   { slug: 'pantalon', fr: 'Pantalons', en: 'Trousers', image: 'https://nouvellerive.b-cdn.net/produits/conserved_1791220682111_i81a9f.png' },
