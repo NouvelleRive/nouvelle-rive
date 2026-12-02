@@ -46,7 +46,8 @@ export async function POST(req: NextRequest) {
           pieces.push({ nom: sansSku(p.nom), marque: p.marque || null, prix: p.prix, image: p.imageUrls[0], url: `${BASE}/${buildProduitSlug(p)}#titre` })
         }
       }
-      await sendBienvenueClub({ email: String(email).trim(), lang: langue, pieces, depuisPanier, lienDesinscription: lienDesinscription(String(email)) })
+      await sendBienvenueClub({ email: String(email).trim(), lang: 'fr', // mail toujours en français (texte de la boutique, tel quel)
+        pieces, depuisPanier, lienDesinscription: lienDesinscription(String(email)) })
     }
     return NextResponse.json({ ok: true, code: CLUB_CODE }, { headers: { 'Cache-Control': 'no-store' } })
   } catch {
