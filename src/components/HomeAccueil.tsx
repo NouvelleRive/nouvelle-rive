@@ -114,14 +114,12 @@ export type HomeProduit = { id: string; nom: string; marque?: string; prix: numb
 export default function HomeAccueil({
   chineuses,
   categories,
-  favoris,
-  favVideo,
+  favBlocs,
   operationActive,
 }: {
   chineuses: HomeChineuse[]
   categories: HomeCategorie[]
-  favoris: HomeProduit[]
-  favVideo: string
+  favBlocs: { produits: HomeProduit[]; video: string }[]
   operationActive: boolean
 }) {
   const lang = useLang()
@@ -139,6 +137,15 @@ export default function HomeAccueil({
         /* Sections opaques au-dessus des mots de fond (PARIS, LE MARAIS…), sauf la présentation */
         .home-accueil > section { position: relative; z-index: 2; background: #fff; }
         .home-accueil > section.home-transparent { background: transparent; }
+        .home-fav-cell { border-right: 1px solid #000; border-bottom: 1px solid #000; }
+        .home-fav-cell:nth-child(2n) { border-right: none; }
+        .home-fav-cell:nth-last-child(-n+2) { border-bottom: none; }
+        @media (min-width: 768px) {
+          .home-fav-cell:nth-child(2n) { border-right: 1px solid #000; }
+          .home-fav-cell:nth-child(3n) { border-right: none; }
+          .home-fav-cell:nth-last-child(-n+2) { border-bottom: 1px solid #000; }
+          .home-fav-cell:nth-last-child(-n+3) { border-bottom: none; }
+        }
       `}</style>
 
       {/* Présentation : une ligne, fond transparent (mots PARIS / VINTAGE / LE MARAIS visibles derrière) */}
@@ -234,52 +241,58 @@ export default function HomeAccueil({
         })}
       </section>
 
-      {/* Pièces fav : vidéo + 4 favoris */}
-      {favoris.length > 0 && (
+      {/* Pièces fav : 2 blocs « vidéo + 6 favoris » (vidéo à gauche puis à droite), comme Clenquet.
+          La vidéo remplit la hauteur des produits (pas de blanc) ; les produits fixent la hauteur. */}
+      {favBlocs.length > 0 && (
         <section>
           <Link href="/coups-de-coeur#titre" className="block px-6 md:px-12 pt-14 pb-8 group" style={{ borderBottom: '1px solid #000' }}>
             <h2 className="uppercase font-bold group-hover:text-[#0000FF] transition-colors" style={{ fontSize: TITRE, letterSpacing: '-0.01em', lineHeight: 1.1 }}>
               {t('Pièces fav', 'Favourites', lang)} →
             </h2>
           </Link>
-          {/* Comme Clenquet : vidéo d'un côté, 4 favoris en 2×2 de l'autre */}
-          <div className="grid grid-cols-1 md:grid-cols-2" style={{ borderBottom: '1px solid #000' }}>
-            {favVideo && (
-              <div className="relative bg-black aspect-square md:aspect-auto md:h-full" style={{ borderRight: '1px solid #000' }}>
-                <LazyAutoplayVideo src={favVideo} className="absolute inset-0 w-full h-full object-cover" />
+          {favBlocs.map((bloc, bi) => {
+            const videoDroite = bi % 2 === 1
+            return (
+              <div key={bi} className="grid grid-cols-1 md:grid-cols-5" style={{ borderBottom: '1px solid #000' }}>
+                {bloc.video && (
+                  <div
+                    className={`relative bg-black overflow-hidden aspect-[4/5] md:aspect-auto md:col-span-2 ${videoDroite ? 'md:order-2' : ''}`}
+                    style={videoDroite ? { borderLeft: '1px solid #000' } : { borderRight: '1px solid #000' }}
+                  >
+                    <div className="absolute inset-0">
+                      <LazyAutoplayVideo src={bloc.video} className="w-full h-full" />
+                    </div>
+                  </div>
+                )}
+                <div className={`grid grid-cols-2 md:grid-cols-3 ${bloc.video ? 'md:col-span-3' : 'md:col-span-5 md:grid-cols-6'}`}>
+                  {bloc.produits.map((p, i) => (
+                    <Link
+                      key={p.id}
+                      href={p.href}
+                      className="group flex flex-col home-fav-cell"
+                    >
+                      <div className="aspect-square bg-white overflow-hidden relative">
+                        <BadgeBlackWeek remiseBlackWeek={p.remiseBlackWeek} />
+                        <img
+                          src={getCloudinaryUrl(p.image, 600)}
+                          alt={`${p.marque || ''} ${p.nom}`.trim()}
+                          loading="lazy"
+                          className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                        />
+                      </div>
+                      <div className="py-3 px-3 text-center">
+                        <h3 className="uppercase font-semibold line-clamp-1" style={{ fontSize: '11px' }}>{p.nom}</h3>
+                        <p className="mt-1 uppercase line-clamp-1" style={{ fontSize: '10px', color: '#666', minHeight: '1.2em' }}>{p.marque || ''}</p>
+                        <p className="mt-1" style={{ fontSize: '11px' }}>
+                          <PrixBlackWeek prix={p.prix} remiseBlackWeek={p.remiseBlackWeek} />
+                        </p>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
               </div>
-            )}
-            <div className={`grid grid-cols-2 ${favVideo ? '' : 'md:col-span-2 md:grid-cols-4'}`}>
-              {favoris.map((p, i) => (
-                <Link
-                  key={p.id}
-                  href={p.href}
-                  className="group flex flex-col"
-                  style={{
-                    borderRight: i % 2 === 0 ? '1px solid #000' : undefined,
-                    borderBottom: i < 2 ? '1px solid #000' : undefined,
-                  }}
-                >
-                  <div className="aspect-square bg-white overflow-hidden relative">
-                    <BadgeBlackWeek remiseBlackWeek={p.remiseBlackWeek} />
-                    <img
-                      src={getCloudinaryUrl(p.image, 600)}
-                      alt={`${p.marque || ''} ${p.nom}`.trim()}
-                      loading="lazy"
-                      className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                    />
-                  </div>
-                  <div className="py-4 px-3 text-center">
-                    <h3 className="uppercase font-semibold" style={{ fontSize: '11px' }}>{p.nom}</h3>
-                    {p.marque && <p className="mt-1 uppercase" style={{ fontSize: '10px', color: '#666' }}>{p.marque}</p>}
-                    <p className="mt-1" style={{ fontSize: '11px' }}>
-                      <PrixBlackWeek prix={p.prix} remiseBlackWeek={p.remiseBlackWeek} />
-                    </p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
+            )
+          })}
           <div className="flex justify-center py-6" style={{ borderBottom: '1px solid #000' }}>
             <Link
               href="/coups-de-coeur#titre"

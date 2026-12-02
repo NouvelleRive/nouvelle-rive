@@ -74,41 +74,47 @@ async function getChineuses(): Promise<HomeChineuse[]> {
 export default async function HomePage() {
   const [chineuses, favs] = await Promise.all([getChineuses(), getCoupsDeCoeurServer(50).catch(() => [])])
   // Pièces fav : photo = imageUrls[0] (règle site), lien = fiche produit
-  const favs4 = favs.filter(p => p.imageUrls?.[0]).slice(0, 4)
+  const favs12 = favs.filter(p => p.imageUrls?.[0]).slice(0, 12)
+  const toHome = (p: (typeof favs12)[number]): HomeProduit => ({
+    id: p.id,
+    nom: (p.nom || '').replace(/^[A-Z]+\d+\s*[-–]\s*/i, ''),
+    marque: p.marque,
+    prix: p.prix,
+    remiseBlackWeek: p.remiseBlackWeek,
+    image: p.imageUrls[0],
+    href: '/' + buildProduitSlug(p) + '#titre',
+  })
 
-  // Vidéo à côté des favoris : celle de la chineuse d'une des pièces affichées
-  // (trigramme = préfixe du SKU, longest-match pour MAKCHA → MAK), via le cache chineuses.
-  let favVideo = ''
+  // 2 blocs « vidéo + 6 favoris ». Vidéo = celle de la chineuse d'une pièce du bloc
+  // (trigramme = préfixe SKU, longest-match pour MAKCHA → MAK), via le cache chineuses.
+  // Le 2e bloc prend une autre chineuse que le 1er.
+  const favBlocs: { produits: HomeProduit[]; video: string }[] = []
   try {
     const lite = await getChineusesLiteCached()
     const tris = lite
       .filter(c => c.trigramme && c.videos?.length)
       .sort((a, b) => b.trigramme.length - a.trigramme.length)
-    for (const p of favs4) {
-      const prefix = (p.sku || '').match(/^[A-Za-z]+/)?.[0]?.toUpperCase()
-      const ch = prefix ? tris.find(c => prefix.startsWith(c.trigramme.toUpperCase())) : undefined
-      if (ch) { favVideo = ch.videos[0]; break }
+    const dejaPris = new Set<string>()
+    for (const bloc of [favs12.slice(0, 6), favs12.slice(6, 12)]) {
+      if (bloc.length === 0) continue
+      let video = ''
+      for (const p of bloc) {
+        const prefix = (p.sku || '').match(/^[A-Za-z]+/)?.[0]?.toUpperCase()
+        const ch = prefix ? tris.find(c => prefix.startsWith(c.trigramme.toUpperCase())) : undefined
+        if (ch && !dejaPris.has(ch.trigramme)) { video = ch.videos[0]; dejaPris.add(ch.trigramme); break }
+      }
+      favBlocs.push({ produits: bloc.map(toHome), video })
     }
   } catch (err) {
-    console.error('[home] favVideo error:', err)
+    console.error('[home] favBlocs error:', err)
+    if (favs12.length) favBlocs.push({ produits: favs12.slice(0, 6).map(toHome), video: '' })
   }
 
-  const favoris: HomeProduit[] = favs4
-    .map(p => ({
-      id: p.id,
-      nom: (p.nom || '').replace(/^[A-Z]+\d+\s*[-–]\s*/i, ''),
-      marque: p.marque,
-      prix: p.prix,
-      remiseBlackWeek: p.remiseBlackWeek,
-      image: p.imageUrls[0],
-      href: '/' + buildProduitSlug(p) + '#titre',
-    }))
   return (
     <HomeAccueil
       chineuses={chineuses}
       categories={CATEGORIES}
-      favoris={favoris}
-      favVideo={favVideo}
+      favBlocs={favBlocs}
       operationActive={operationActive(OPERATION_EN_COURS)}
     />
   )
