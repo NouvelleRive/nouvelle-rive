@@ -163,6 +163,13 @@ export default function HomeAccueil({
             lang
           )}
         </p>
+        <p className="mt-4 max-w-2xl uppercase text-xs tracking-widest" style={{ lineHeight: 1.9 }}>
+          {t(
+            'Pour proposer le meilleur du vintage, nous recherchons les yeux et les cœurs les plus aiguisés de Paris. Nous avons créé au 8 rue des Ecouffes, cœur du Marais, un espace dédié. Chaque portant y est tenu par une chineuse ou créatrice indépendante. Voici leurs histoires.',
+            'To offer the very best of vintage, we look for the sharpest eyes and hearts in Paris. At 8 rue des Ecouffes, in the heart of the Marais, we created a dedicated space. Each rail is run by an independent vintage hunter or designer. Here are their stories.',
+            lang
+          )}
+        </p>
       </section>
 
       {/* Chineuses */}
