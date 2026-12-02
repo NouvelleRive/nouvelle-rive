@@ -15,7 +15,7 @@ const pick = (lang: 'fr' | 'en', fr: string, en: string) => (lang === 'en' ? en 
 const prixFr = (n: number) => `${n.toLocaleString('fr-FR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })} €`
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
-function grille(pieces: PieceMail[]) {
+export function grille(pieces: PieceMail[]) {
   const lignes: string[] = []
   for (let i = 0; i < pieces.length; i += 2) {
     const cell = (p?: PieceMail) => p ? `

@@ -15,7 +15,19 @@ import { adminDb } from '@/lib/firebaseAdmin'
 import { FieldValue } from 'firebase-admin/firestore'
 import { sendPushToOwner } from '@/lib/webpush'
 import { publishDueReseaux } from '@/lib/reseauxPublish'
-import { sendPanierOublie, langFromPays } from '@/lib/emails/commandes'
+import { langFromPays } from '@/lib/emails/commandes'
+import { sendRelancePanier } from '@/lib/emails/panier'
+import { buildProduitSlug } from '@/lib/produitSlug'
+
+// Nom complet comme sur les cartes du site : nom sans SKU ni marque + matière + couleur + taille
+function nomCompletPiece(p: any, repli?: string) {
+  let t = String(p.nom || repli || '').replace(/^[A-Z]+\d+\s*[-–]\s*/i, '')
+  if (p.marque) t = t.replace(new RegExp(String(p.marque).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '').replace(/\s*[-–]\s*$/, '').replace(/^\s*[-–]\s*/, '').trim()
+  const bas = t.toLowerCase()
+  const extras = [p.material, p.color].map((v: any) => String(v || '').split(',')[0].trim()).filter((v: string) => v && !bas.includes(v.toLowerCase()))
+  if (p.taille && !bas.includes(String(p.taille).toLowerCase())) extras.push(String(p.taille))
+  return [t, ...extras].join(' ').replace(/\s+/g, ' ').trim()
+}
 import { Resend } from 'resend'
 import { etatCycle, pivotOrange, pivotRouge } from '@/lib/cycleBaisse'
 
@@ -1122,7 +1134,7 @@ export async function GET(req: NextRequest) {
 
       // Revérif dispo au moment de l'envoi
       const articles = Array.isArray(d.articles) ? d.articles : []
-      const dispo: { id: string; nom: string; marque: string | null; prix: number; image: string | null }[] = []
+      const dispo: { id: string; nom: string; marque: string | null; prix: number; image: string | null; url: string }[] = []
       for (const a of articles) {
         if (!a?.id) continue
         const ps = await adminDb.collection('produits').doc(a.id).get()
@@ -1134,19 +1146,20 @@ export async function GET(req: NextRequest) {
         if ((p.quantite == null ? 1 : p.quantite) <= 0) continue
         dispo.push({
           id: a.id,
-          nom: (p.nom || a.nom || '').replace(`${p.sku || ''} - `, ''),
+          nom: nomCompletPiece(p, a.nom),
           marque: p.marque || null,
           prix: p.prix ?? a.prix,
-          image: a.image || p.imageUrl || p.photos?.face || (p.imageUrls && p.imageUrls[0]) || null,
+          image: (p.imageUrls && p.imageUrls[0]) || a.image || p.imageUrl || p.photos?.face || null,
+          url: `https://www.nouvellerive.eu/${buildProduitSlug({ id: a.id, ...p })}#titre`,
         })
       }
       // Plus rien de dispo → pas de mail, on nettoie.
       if (dispo.length === 0) { await doc.ref.delete(); continue }
 
-      await sendPanierOublie({
+      await sendRelancePanier({
         email: d.email,
         prenom: d.prenom || '',
-        articles: dispo,
+        pieces: dispo.filter(x => x.image).map(x => ({ nom: x.nom, marque: x.marque, prix: x.prix, image: x.image as string, url: x.url })),
         relance,
         lang: langFromPays(d.paysCode),
       })
