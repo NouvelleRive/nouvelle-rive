@@ -231,64 +231,56 @@ function ChineuseVedette({ chineuses, lang }: { chineuses: HomeChineuse[]; lang:
   const visible = mots.slice(0, n).join('')
   return (
     <div className="relative z-[2] bg-white" style={{ borderTop: '1px solid #000' }}>
-      <Link href={`/nos-creatrices/${c.slug}`} className="group block px-6 md:px-12 py-8 md:py-10 text-center">
-        <p className="uppercase font-bold group-hover:text-[#0000FF] transition-colors" style={{ fontSize: TITRE, letterSpacing: '-0.01em', lineHeight: 1.1 }}>{c.nom}</p>
-        {accroche && (
-          <p className="mt-3 uppercase text-xs tracking-widest" style={{ lineHeight: 1.9, color: bleu }}>{accroche}</p>
-        )}
-      </Link>
-      {/* Ordi : vidéo (9:16, en entier) | texte | 2 pièces l'une sur l'autre. Mobile : vidéo | texte, pièces dessous */}
-      <div className="grid grid-cols-2 md:grid-cols-[auto_minmax(0,1fr)_auto] md:h-[80vh]" style={{ borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
-        <Link href={`/nos-creatrices/${c.slug}`} className="relative aspect-[9/16] md:h-full overflow-hidden bg-black" style={{ borderRight: '1px solid #000' }}>
-          {c.video ? (
-            <div className="absolute inset-0">
-              <LazyAutoplayVideo key={c.slug} src={c.video} className="w-full h-full" />
-            </div>
-          ) : (
-            <img key={c.slug} src={c.imageUrl} alt={c.nom} className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: c.imagePosition }} />
+      <Link href={`/nos-creatrices/${c.slug}`} className="group block">
+        <div className="px-6 md:px-12 py-8 md:py-10 text-center">
+          <p className="uppercase font-bold group-hover:text-[#0000FF] transition-colors" style={{ fontSize: TITRE, letterSpacing: '-0.01em', lineHeight: 1.1 }}>{c.nom}</p>
+          {accroche && (
+            <p className="mt-3 uppercase text-xs tracking-widest" style={{ lineHeight: 1.9, color: bleu }}>{accroche}</p>
           )}
-        </Link>
-        {/* Le texte ne dépasse jamais la hauteur de la vidéo : coupé en fondu, la suite sur sa page */}
-        <Link href={`/nos-creatrices/${c.slug}`} className="group relative overflow-hidden">
-          <div className="absolute inset-0 p-4 md:p-12 flex flex-col justify-center">
-            <div className="relative min-h-0 shrink overflow-hidden">
-              <p style={{ fontSize: 'clamp(12px, 1.1vw, 15px)', lineHeight: 1.7, color: '#222' }}>
-                {visible}
-                {n > 0 && n < mots.length && <span className="animate-pulse">|</span>}
-                {/* réserve la hauteur finale : le bloc centré ne bouge pas pendant la frappe */}
-                <span aria-hidden style={{ visibility: 'hidden' }}>{description.slice(visible.length)}</span>
-              </p>
-              <div className="absolute inset-x-0 bottom-0 h-6 pointer-events-none" style={{ background: 'linear-gradient(to bottom, rgba(255,255,255,0), #fff)' }} />
-            </div>
-            <span className="pt-3 md:pt-6 uppercase underline-offset-4 group-hover:underline group-hover:text-[#0000FF]" style={{ fontSize: '10px', letterSpacing: '0.15em', fontWeight: 600 }}>
-              {t('Voir sa sélection', 'See her selection', lang)} →
-            </span>
-          </div>
-        </Link>
-        {/* Ordi : 2 pièces empilées */}
-        <div className="hidden md:flex flex-col md:w-[34vh]" style={{ borderLeft: '1px solid #000' }}>
-          {sesPieces.slice(0, 2).map((p, i) => (
-            <Link key={p.id} href={'/' + buildProduitSlug(p) + '#titre'} className="group flex-1 min-h-0 flex flex-col" style={{ borderBottom: i === 0 ? '1px solid #000' : undefined }}>
-              <div className="relative flex-1 min-h-0 bg-white overflow-hidden">
-                <BadgeBlackWeek remiseBlackWeek={p.remiseBlackWeek} />
-                <img src={getCloudinaryUrl(p.imageUrl, 600)} alt={`${p.marque || ''} ${p.nom}`.trim()} loading="lazy" className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-              </div>
-              <div className="py-2 px-2 text-center">
-                <h3 className="uppercase font-semibold" style={{ fontSize: '11px' }}>{p.nom.replace(/^[A-Z]+\d+\s*[-–]\s*/i, '')}</h3>
-                <p className="mt-1" style={{ fontSize: '11px' }}><PrixBlackWeek prix={p.prix} remiseBlackWeek={p.remiseBlackWeek} /></p>
-              </div>
-            </Link>
-          ))}
         </div>
-      </div>
-      {/* Mobile : 2 pièces sous la vidéo */}
+        {/* Vidéo au format du reel (9:16) affichée en entier ; le texte prend le reste */}
+        <div className="grid grid-cols-2 md:grid-cols-[auto_minmax(0,1fr)] md:h-[80vh]" style={{ borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
+          <div className="relative aspect-[9/16] md:h-full overflow-hidden bg-black" style={{ borderRight: '1px solid #000' }}>
+            {c.video ? (
+              <div className="absolute inset-0">
+                <LazyAutoplayVideo key={c.slug} src={c.video} className="w-full h-full" />
+              </div>
+            ) : (
+              <img key={c.slug} src={c.imageUrl} alt={c.nom} className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: c.imagePosition }} />
+            )}
+          </div>
+          {/* Le texte ne dépasse jamais la hauteur de la vidéo : coupé en fondu, la suite sur sa page */}
+          <div className="relative overflow-hidden">
+            <div className="absolute inset-0 p-4 md:p-12 flex flex-col justify-center">
+              <div className="relative min-h-0 shrink overflow-hidden">
+                <p style={{ fontSize: 'clamp(12px, 1.1vw, 15px)', lineHeight: 1.7, color: '#222' }}>
+                  {visible}
+                  {n > 0 && n < mots.length && <span className="animate-pulse">|</span>}
+                  {/* réserve la hauteur finale : le bloc centré ne bouge pas pendant la frappe */}
+                  <span aria-hidden style={{ visibility: 'hidden' }}>{description.slice(visible.length)}</span>
+                </p>
+                <div className="absolute inset-x-0 bottom-0 h-6 pointer-events-none" style={{ background: 'linear-gradient(to bottom, rgba(255,255,255,0), #fff)' }} />
+              </div>
+              <span className="pt-3 md:pt-6 uppercase underline-offset-4 group-hover:underline group-hover:text-[#0000FF]" style={{ fontSize: '10px', letterSpacing: '0.15em', fontWeight: 600 }}>
+                {t('Voir sa sélection', 'See her selection', lang)} →
+              </span>
+            </div>
+          </div>
+        </div>
+      </Link>
+      {/* 2 pièces de la créatrice sur mobile, 4 sur ordi */}
       {sesPieces.length > 0 && (
-        <div className="md:hidden grid grid-cols-2" style={{ borderBottom: '1px solid #000' }}>
-          {sesPieces.slice(0, 2).map((p, i) => (
-            <Link key={p.id} href={'/' + buildProduitSlug(p) + '#titre'} className="group flex flex-col" style={{ borderRight: i === 0 ? '1px solid #000' : undefined }}>
+        <div className="grid grid-cols-2 md:grid-cols-4" style={{ borderBottom: '1px solid #000' }}>
+          {sesPieces.map((p, i) => (
+            <Link
+              key={p.id}
+              href={'/' + buildProduitSlug(p) + '#titre'}
+              className={`group flex-col ${i >= 2 ? 'hidden md:flex' : 'flex'}`}
+              style={{ borderRight: '1px solid #000' }}
+            >
               <div className="aspect-square bg-white overflow-hidden relative">
                 <BadgeBlackWeek remiseBlackWeek={p.remiseBlackWeek} />
-                <img src={getCloudinaryUrl(p.imageUrl, 600)} alt={`${p.marque || ''} ${p.nom}`.trim()} loading="lazy" className="w-full h-full object-cover" />
+                <img src={getCloudinaryUrl(p.imageUrl, 600)} alt={`${p.marque || ''} ${p.nom}`.trim()} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
               </div>
               <div className="py-3 px-2 text-center">
                 <h3 className="uppercase font-semibold" style={{ fontSize: '11px' }}>{p.nom.replace(/^[A-Z]+\d+\s*[-–]\s*/i, '')}</h3>
