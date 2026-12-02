@@ -15,6 +15,8 @@ export type HomeChineuse = {
   imagePosition: string
   accroche: string
   accrocheEn: string
+  description: string
+  descriptionEn: string
 }
 
 export type HomeCategorie = { slug: string; fr: string; en: string; image: string }
@@ -55,48 +57,59 @@ const AVIS: { pseudo: string; texte: string; texteEn?: string }[] = [
 const font = '"Helvetica Neue", Helvetica, Arial, sans-serif'
 // 2 tailles seulement sur l'accueil : TITRE pour les titres, text-xs pour les petits textes
 const TITRE = 'clamp(18px, 2.2vw, 28px)'
-// durée de frappe du titre « Nous ne sommes pas qu'un physique. » avant d'enchaîner les paragraphes
-const TITRE_MS = 36 * 55
 const bleu = '#0000FF'
 
-// Machine à écrire (même effet que les pages créatrice), lancée quand le bloc devient visible.
-function Typewriter({ text, speed = 55, delay = 0 }: { text: string; speed?: number; delay?: number }) {
-  const ref = useRef<HTMLSpanElement>(null)
+// Machine à écrire (même effet que les pages créatrice) sur plusieurs blocs À LA SUITE :
+// un seul compteur de caractères, le bloc suivant ne commence qu'à la fin du précédent.
+// Démarre quand le texte devient visible. Le reste du texte est réservé (invisible)
+// pour que la mise en page ne saute pas.
+type BlocTexte = { text: string; className?: string; style?: React.CSSProperties }
+function TypewriterSuite({ blocs, speed = 22 }: { blocs: BlocTexte[]; speed?: number }) {
+  const ref = useRef<HTMLDivElement>(null)
   const [started, setStarted] = useState(false)
-  const [shown, setShown] = useState('')
+  const [n, setN] = useState(0)
+  const total = blocs.reduce((s, b) => s + b.text.length, 0)
+  const cle = blocs.map(b => b.text).join('|')
 
   useEffect(() => {
     const el = ref.current
     if (!el) return
     const io = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) { setStarted(true); io.disconnect() }
-    }, { threshold: 0.4 })
+    }, { threshold: 0.2 })
     io.observe(el)
     return () => io.disconnect()
   }, [])
 
   useEffect(() => {
     if (!started) return
-    setShown('')
+    setN(0)
     let i = 0
-    let id: ReturnType<typeof setInterval> | undefined
-    const start = setTimeout(() => {
-      id = setInterval(() => {
-        i++
-        setShown(text.slice(0, i))
-        if (i >= text.length && id) clearInterval(id)
-      }, speed)
-    }, delay)
-    return () => { clearTimeout(start); if (id) clearInterval(id) }
-  }, [started, text, speed, delay])
+    const id = setInterval(() => {
+      i++
+      setN(i)
+      if (i >= total) clearInterval(id)
+    }, speed)
+    return () => clearInterval(id)
+  }, [started, cle, total, speed])
 
+  let avant = 0
   return (
-    <span ref={ref}>
-      {shown}
-      {shown.length > 0 && shown.length < text.length && <span className="animate-pulse">|</span>}
-      {/* réserve la hauteur finale pour éviter le saut de mise en page */}
-      <span aria-hidden style={{ visibility: 'hidden' }}>{text.slice(shown.length)}</span>
-    </span>
+    <div ref={ref}>
+      {blocs.map((b, k) => {
+        const visible = Math.max(0, Math.min(b.text.length, n - avant))
+        const enCours = visible > 0 && visible < b.text.length
+        avant += b.text.length
+        const Balise = k === 0 ? 'h1' : 'p' // 1er bloc = titre de la page (SEO)
+        return (
+          <Balise key={k} className={b.className} style={b.style}>
+            {b.text.slice(0, visible)}
+            {enCours && <span className="animate-pulse">|</span>}
+            <span aria-hidden style={{ visibility: 'hidden' }}>{b.text.slice(visible)}</span>
+          </Balise>
+        )
+      })}
+    </div>
   )
 }
 
@@ -130,6 +143,7 @@ export default function HomeAccueil({
   const lang = useLang()
   const collections = COLLECTIONS.filter(c => !c.operation || operationActive)
   const catRef = useRef<HTMLDivElement>(null)
+  const [vedette, setVedette] = useState(0)
 
   return (
     <main className="home-accueil" style={{ fontFamily: font }}>
@@ -153,74 +167,107 @@ export default function HomeAccueil({
         }
       `}</style>
 
-      {/* Présentation : une ligne, fond transparent (mots PARIS / VINTAGE / LE MARAIS visibles derrière) */}
+      {/* Présentation : fond transparent (mots PARIS / VINTAGE / LE MARAIS visibles derrière).
+          Une seule machine à écrire : titre puis paragraphes, dans l'ordre. */}
       <section className="home-transparent px-6 md:px-12 pt-10 md:pt-14">
-        <h1
-          className="uppercase font-bold"
-          style={{ fontSize: TITRE, letterSpacing: '-0.01em', lineHeight: 1.1, color: bleu }}
-        >
-          <Typewriter text={t('Nous ne sommes pas qu’un physique.', 'We are more than a pretty face.', lang)} />
-        </h1>
-        <p className="mt-4 max-w-2xl uppercase text-xs tracking-widest" style={{ lineHeight: 1.9 }}>
-          <Typewriter speed={18} delay={TITRE_MS} text={t(
-            'Nous sommes une boutique indépendante parisienne, women owned. Nous sélectionnons des créatrices / curateurices vintage, upcycling, régénéré. Chaque pièce est unique et cruelty free. Nous sommes la solution la plus écologique, et la plus chic, après le nu.',
-            'We are an independent Parisian boutique, women owned. We select vintage, upcycling and regenerated designers / curators. Every piece is one of a kind and cruelty free. We are the most sustainable, and the most chic, option after going naked.',
-            lang
-          )} />
-        </p>
-        <p className="mt-4 max-w-2xl uppercase text-xs tracking-widest" style={{ lineHeight: 1.9 }}>
-          <Typewriter speed={18} delay={TITRE_MS + 260 * 18} text={t(
-            'Pour proposer le meilleur du vintage, nous recherchons les yeux et les cœurs les plus aiguisés de Paris. Nous avons créé au 8 rue des Ecouffes, cœur du Marais, un espace dédié. Chaque portant y est tenu par une chineuse ou créatrice indépendante. Voici leurs histoires.',
-            'To offer the very best of vintage, we look for the sharpest eyes and hearts in Paris. At 8 rue des Ecouffes, in the heart of the Marais, we created a dedicated space. Each rail is run by an independent vintage hunter or designer. Here are their stories.',
-            lang
-          )} />
-        </p>
+        <TypewriterSuite
+          blocs={[
+            {
+              text: t('Nous ne sommes pas qu’un physique.', 'We are more than a pretty face.', lang),
+              className: 'uppercase font-bold',
+              style: { fontSize: TITRE, letterSpacing: '-0.01em', lineHeight: 1.1, color: bleu },
+            },
+            {
+              text: t(
+                'Nous sommes une boutique indépendante parisienne, women owned. Nous sélectionnons des créatrices / curateurices vintage, upcycling, régénéré. Chaque pièce est unique et cruelty free. Nous sommes la solution la plus écologique, et la plus chic, après le nu.',
+                'We are an independent Parisian boutique, women owned. We select vintage, upcycling and regenerated designers / curators. Every piece is one of a kind and cruelty free. We are the most sustainable, and the most chic, option after going naked.',
+                lang
+              ),
+              className: 'mt-4 max-w-2xl uppercase text-xs tracking-widest',
+              style: { lineHeight: 1.9 },
+            },
+            {
+              text: t(
+                'Pour proposer le meilleur du vintage, nous recherchons les yeux et les cœurs les plus aiguisés de Paris. Nous avons créé au 8 rue des Ecouffes, cœur du Marais, un espace dédié. Chaque portant y est tenu par une chineuse ou créatrice indépendante. Voici leurs histoires.',
+                'To offer the very best of vintage, we look for the sharpest eyes and hearts in Paris. At 8 rue des Ecouffes, in the heart of the Marais, we created a dedicated space. Each rail is run by an independent vintage hunter or designer. Here are their stories.',
+                lang
+              ),
+              className: 'mt-4 max-w-2xl uppercase text-xs tracking-widest',
+              style: { lineHeight: 1.9 },
+            },
+          ]}
+        />
       </section>
 
-      {/* Chineuses */}
-      {chineuses.length > 0 && (
-        <section className="home-transparent">
-          <Link href="/nos-creatrices#titre" className="block px-6 md:px-12 pt-10 pb-8 group">
-            <h2
-              className="uppercase font-bold group-hover:text-[#0000FF] transition-colors"
-              style={{ fontSize: TITRE, letterSpacing: '-0.01em', lineHeight: 1.1 }}
-            >
-              {t('Créatrices / Curateurices', 'Designers / Curators', lang)}
-            </h2>
-          </Link>
-          <div className="home-row overflow-hidden" style={{ borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
-            <div className="home-track" style={{ ['--d' as string]: `${Math.max(40, chineuses.length * 6)}s` }}>
-              {[...chineuses, ...chineuses].map((c, i) => (
-                <Link
-                  key={`${c.slug}-${i}`}
-                  href={`/nos-creatrices/${c.slug}`}
-                  className="group shrink-0 w-[62vw] sm:w-[34vw] md:w-[24vw] lg:w-[19vw] bg-white"
-                  style={{ borderRight: '1px solid #000' }}
-                  aria-hidden={i >= chineuses.length}
-                  tabIndex={i >= chineuses.length ? -1 : undefined}
-                >
-                  <div className="aspect-[3/4] overflow-hidden bg-gray-100">
-                    <img
-                      src={c.imageUrl}
-                      alt={c.nom}
-                      loading="lazy"
-                      className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                      style={{ objectPosition: c.imagePosition }}
-                    />
-                  </div>
-                  <div className="px-3 py-4" style={{ borderTop: '1px solid #000' }}>
-                    <p className="uppercase font-semibold" style={{ fontSize: '11px' }}>{c.nom}</p>
-                    <p className="mt-2 uppercase line-clamp-3" style={{ fontSize: '10px', letterSpacing: '0.06em', lineHeight: 1.6, color: bleu }}>
-                      {lang === 'en' ? c.accrocheEn || c.accroche : c.accroche}
-                    </p>
-                  </div>
-                </Link>
-              ))}
+      {/* Chineuses : une en grand à gauche (photo + texte), petites vignettes à droite.
+          Clic sur une vignette = elle passe en grand. */}
+      {chineuses.length > 0 && (() => {
+        const c = chineuses[vedette] || chineuses[0]
+        const accroche = lang === 'en' ? c.accrocheEn || c.accroche : c.accroche
+        const description = lang === 'en' ? c.descriptionEn || c.description : c.description
+        return (
+          <section className="home-transparent">
+            <Link href="/nos-creatrices#titre" className="block px-6 md:px-12 pt-10 pb-8 group">
+              <h2
+                className="uppercase font-bold group-hover:text-[#0000FF] transition-colors"
+                style={{ fontSize: TITRE, letterSpacing: '-0.01em', lineHeight: 1.1 }}
+              >
+                {t('Créatrices / Curateurices', 'Designers / Curators', lang)}
+              </h2>
+            </Link>
+            <div className="grid grid-cols-1 md:grid-cols-2 bg-white" style={{ borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
+              {/* Vedette */}
+              <Link href={`/nos-creatrices/${c.slug}`} className="group grid grid-cols-1 lg:grid-cols-2 md:border-r border-black">
+                <div className="aspect-[3/4] overflow-hidden bg-gray-100">
+                  <img
+                    key={c.slug}
+                    src={c.imageUrl}
+                    alt={c.nom}
+                    className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                    style={{ objectPosition: c.imagePosition }}
+                  />
+                </div>
+                <div className="p-6 md:p-8 flex flex-col justify-center">
+                  <p className="uppercase font-bold" style={{ fontSize: TITRE, letterSpacing: '-0.01em', lineHeight: 1.1 }}>{c.nom}</p>
+                  {accroche && (
+                    <p className="mt-4 uppercase text-xs tracking-widest" style={{ lineHeight: 1.9, color: bleu }}>{accroche}</p>
+                  )}
+                  {description && (
+                    <p className="mt-4 line-clamp-[8]" style={{ fontSize: '13px', lineHeight: 1.8, color: '#333' }}>{description}</p>
+                  )}
+                  <span className="mt-6 uppercase underline-offset-4 group-hover:underline group-hover:text-[#0000FF]" style={{ fontSize: '10px', letterSpacing: '0.15em', fontWeight: 600 }}>
+                    {t('Voir sa sélection', 'See her selection', lang)}
+                  </span>
+                </div>
+              </Link>
+              {/* Vignettes */}
+              <div className="flex md:grid md:grid-cols-4 overflow-x-auto md:overflow-visible md:content-start" style={{ scrollbarWidth: 'none' }}>
+                {chineuses.map((v, i) => i === vedette ? null : (
+                  <button
+                    key={v.slug}
+                    type="button"
+                    onClick={() => setVedette(i)}
+                    className="group shrink-0 w-[28vw] md:w-auto text-left"
+                    title={v.nom}
+                  >
+                    <div className="aspect-[3/4] overflow-hidden bg-gray-100">
+                      <img
+                        src={v.imageUrl}
+                        alt={v.nom}
+                        loading="lazy"
+                        className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition duration-500"
+                        style={{ objectPosition: v.imagePosition }}
+                      />
+                    </div>
+                    <p className="px-2 py-2 uppercase font-semibold truncate group-hover:text-[#0000FF]" style={{ fontSize: '10px' }}>{v.nom}</p>
+                  </button>
+                )).filter(Boolean).slice(0, 8)}
+              </div>
             </div>
-          </div>
-          <ToutVoir href="/nos-creatrices#titre" lang={lang} />
-        </section>
-      )}
+            <ToutVoir href="/nos-creatrices#titre" lang={lang} />
+          </section>
+        )
+      })()}
 
       {/* Collections */}
       <section className="grid" style={{ borderBottom: '1px solid #000', gridTemplateColumns: `repeat(${collections.length}, minmax(0, 1fr))` }}>

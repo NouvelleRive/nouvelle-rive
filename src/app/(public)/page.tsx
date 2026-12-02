@@ -63,6 +63,8 @@ async function getChineuses(): Promise<HomeChineuse[]> {
         imagePosition: c.imagePosition || '50% 50%',
         accroche: c.accroche || '',
         accrocheEn: c.accrocheEn || '',
+        description: c.description || '',
+        descriptionEn: c.descriptionEn || '',
       }))
       .sort((a, b) => a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base' }))
   } catch (err) {
