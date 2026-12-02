@@ -50,6 +50,12 @@ const CATEGORIES: HomeCategorie[] = [
   { slug: 'boucles-d-oreilles', fr: "Boucles d'oreilles", en: 'Earrings', image: 'https://nouvellerive.b-cdn.net/produits/conserved_1784623194085_srb7yz.png' },
 ]
 
+// Chineuses mises en avant sur l'accueil (ordre d'affichage) : 1 en grand + 9 vignettes.
+const SELECTION_CHINEUSES = [
+  'boussah', 'brillante', 'ines-pineau', 'that-s-not-a-ring', 'strass-chronique',
+  'age-paris', 'nan-goldies', 'personal-seller', 'vintage-therapy', 'pardon-pardon',
+]
+
 async function getChineuses(): Promise<HomeChineuse[]> {
   try {
     const all = await getChineusesLiteCached()
@@ -65,7 +71,8 @@ async function getChineuses(): Promise<HomeChineuse[]> {
         description: c.description || '',
         descriptionEn: c.descriptionEn || '',
       }))
-      .sort((a, b) => a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base' }))
+      .filter(c => SELECTION_CHINEUSES.includes(c.slug))
+      .sort((a, b) => SELECTION_CHINEUSES.indexOf(a.slug) - SELECTION_CHINEUSES.indexOf(b.slug))
   } catch (err) {
     console.error('[home] getChineuses error:', err)
     return []

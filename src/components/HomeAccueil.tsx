@@ -236,7 +236,7 @@ export default function HomeAccueil({
                 </div>
               </Link>
               {/* Vignettes */}
-              <div className="flex md:grid md:grid-cols-4 overflow-x-auto md:overflow-visible md:content-start" style={{ scrollbarWidth: 'none' }}>
+              <div className="flex md:grid md:grid-cols-3 overflow-x-auto md:overflow-visible md:content-start" style={{ scrollbarWidth: 'none' }}>
                 {chineuses.map((v, i) => i === vedette ? null : (
                   <button
                     key={v.slug}
@@ -256,7 +256,7 @@ export default function HomeAccueil({
                     </div>
                     <p className="px-2 py-2 uppercase font-semibold truncate group-hover:text-[#0000FF]" style={{ fontSize: '10px' }}>{v.nom}</p>
                   </button>
-                )).filter(Boolean).slice(0, 8)}
+                )).filter(Boolean).slice(0, 9)}
               </div>
             </div>
             <ToutVoir href="/nos-creatrices#titre" lang={lang} />
