@@ -303,7 +303,7 @@ function MosaiqueChineuses({ chineuses }: { chineuses: HomeChineuse[] }) {
     <>
     {/* Mobile : défilement infini (piste dupliquée, translateX -50 %) */}
     <div className="md:hidden relative z-[2] bg-white overflow-hidden">
-      <div className="home-track grid grid-rows-3 grid-flow-col auto-cols-[22vw]" style={{ ['--d' as string]: `${Math.max(40, complet.length * 1.5)}s` }}>
+      <div className="mosaique-piste" style={{ ['--d' as string]: `${Math.max(40, complet.length * 1.5)}s` }}>
         {[...complet, ...complet].map((c, i) => (
           <Link key={`m-${c.slug}-${i}`} href={`/nos-creatrices/${c.slug}`} className="relative aspect-square overflow-hidden" aria-hidden={i >= complet.length} tabIndex={i >= complet.length ? -1 : undefined}>
             <img src={c.imageUrl} alt={c.nom} loading="lazy" className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: c.imagePosition }} />
@@ -414,6 +414,9 @@ export default function HomeAccueil({
         .home-cats::-webkit-scrollbar { display: none; }
         .home-row:hover .home-track { animation-play-state: paused; }
         @media (prefers-reduced-motion: reduce) { .home-track { animation: none; } }
+        /* Mosaïque mobile : 3 lignes qui défilent en boucle (grille en colonnes, largeur réelle) */
+        .mosaique-piste { display: grid; grid-template-rows: repeat(3, 22vw); grid-auto-flow: column; grid-auto-columns: 22vw; width: max-content; animation: home-defile var(--d, 60s) linear infinite; }
+        @media (prefers-reduced-motion: reduce) { .mosaique-piste { animation: none; } }
         /* Mosaïque ordi : au survol, les autres s'estompent, celle survolée zoome */
         .mosaique-ordi img { transition: opacity .35s ease, transform .5s ease, filter .35s ease; }
         .mosaique-ordi:hover img { opacity: .45; filter: grayscale(.6); }
