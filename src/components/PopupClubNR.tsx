@@ -90,8 +90,8 @@ export default function PopupClubNR() {
             </p>
             <p className="mt-4" style={{ fontSize: '13px', lineHeight: 1.6, color: '#333' }}>
               {t(
-                'Les nouvelles pièces, les portants qui arrivent et les rendez-vous de la boutique, en avant-première.',
-                'New pieces, fresh rails and shop events, before everyone else.',
+                'Nos nouveautés en avant-première.',
+                'Our new arrivals, before everyone else.',
                 lang
               )}
             </p>
@@ -117,13 +117,6 @@ export default function PopupClubNR() {
                 {t('Email invalide, réessayez.', 'Invalid email, please try again.', lang)}
               </p>
             )}
-            <p className="mt-4" style={{ fontSize: '10px', lineHeight: 1.5, color: '#888' }}>
-              {t(
-                'Offre non cumulable, valable sur une première commande en ligne. Désinscription possible à tout moment.',
-                'Not combinable with other offers, valid on a first online order. Unsubscribe anytime.',
-                lang
-              )}
-            </p>
           </form>
         )}
       </div>
