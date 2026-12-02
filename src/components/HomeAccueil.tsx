@@ -246,7 +246,7 @@ export default function HomeAccueil({
 
       {/* Présentation : fond transparent (mots PARIS / VINTAGE / LE MARAIS visibles derrière).
           Une seule machine à écrire : titre puis paragraphes, dans l'ordre. */}
-      <section className="home-transparent px-6 md:px-12 pt-10 md:pt-14 pb-40 md:pb-0">
+      <section className="home-transparent px-6 md:px-12 py-24 md:pt-14 md:pb-0">
         <TypewriterSuite
           blocs={[
             {
@@ -265,7 +265,7 @@ export default function HomeAccueil({
       {/* Catégories produit : 2 lignes, défilement manuel (flèches / swipe), pas d'auto */}
       {categories.length > 0 && (
         <section>
-          <div className="px-6 md:px-12 pt-10 pb-6 flex items-end justify-end gap-4">
+          <div className="hidden md:flex px-6 md:px-12 pt-10 pb-6 items-end justify-end gap-4">
             <div className="flex shrink-0">
               {[-1, 1].map(dir => (
                 <button
@@ -311,13 +311,30 @@ export default function HomeAccueil({
               </Link>
             ))}
           </div>
+          {/* Mobile : flèches sous le module, centrées */}
+          <div className="md:hidden flex justify-center pb-8">
+              <div className="flex shrink-0">
+              {[-1, 1].map(dir => (
+                <button
+                  key={dir}
+                  type="button"
+                  onClick={() => catRef.current?.scrollBy({ left: dir * catRef.current.clientWidth * 0.8, behavior: 'smooth' })}
+                  aria-label={dir < 0 ? t('Précédent', 'Previous', lang) : t('Suivant', 'Next', lang)}
+                  className="-ml-px w-10 h-10 md:w-12 md:h-12 border border-black flex items-center justify-center hover:bg-black hover:text-white transition-colors"
+                  style={{ fontSize: '18px' }}
+                >
+                  {dir < 0 ? '←' : '→'}
+                </button>
+              ))}
+            </div>
+          </div>
         </section>
       )}
 
       {/* Collections */}
-      {/* Mobile : 3 par ligne (au moins 2 lignes) ; desktop : toutes sur une ligne */}
+      {/* Mobile : 2 par ligne (la dernière en pleine largeur si nombre impair) ; desktop : toutes sur une ligne */}
       <section
-        className="grid grid-cols-3 md:[grid-template-columns:repeat(var(--nb-tuiles),minmax(0,1fr))]"
+        className="grid grid-cols-2 md:[grid-template-columns:repeat(var(--nb-tuiles),minmax(0,1fr))]"
         style={{ borderBottom: '1px solid #000', ['--nb-tuiles' as string]: collections.length }}
       >
         {collections.map((c, i) => {
@@ -326,7 +343,7 @@ export default function HomeAccueil({
             <Link
               key={c.href}
               href={c.href}
-              className="group relative aspect-square overflow-hidden bg-black"
+              className={`group relative overflow-hidden bg-black md:aspect-square ${collections.length % 2 === 1 && i === collections.length - 1 ? 'col-span-2 md:col-span-1 aspect-[2/1]' : 'aspect-square'}`}
               style={{
                 borderRight: '1px solid #fff',
                 borderBottom: '1px solid #fff',
@@ -342,7 +359,7 @@ export default function HomeAccueil({
               )}
               <span
                 className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 max-w-[90%] text-center md:max-w-none md:whitespace-nowrap border border-white px-2 py-1 md:px-5 md:py-2 uppercase font-bold text-white transition-colors ${c.images.length || c.video ? '' : 'group-hover:bg-white group-hover:text-black'}`}
-                style={{ fontSize: 'clamp(11px, 1.6vw, 22px)', letterSpacing: '0.04em', lineHeight: 1, background: c.images.length || c.video ? 'rgba(0,0,0,0.28)' : undefined }}
+                style={{ fontSize: 'clamp(11px, 1.6vw, 22px)', letterSpacing: '0.04em', lineHeight: 1, background: c.operation ? bleu : c.images.length || c.video ? 'rgba(0,0,0,0.28)' : undefined, borderColor: c.operation ? bleu : undefined }}
               >
                 {label}
               </span>
