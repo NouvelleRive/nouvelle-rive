@@ -338,12 +338,17 @@ export default function HomeAccueil({
           titre
           blocs={[
             {
+              text: t('Nous sommes une boutique indépendante parisienne, women owned.', 'We are an independent Parisian boutique, women owned.', lang),
+              className: 'max-w-3xl uppercase font-bold tracking-wider',
+              style: { lineHeight: 1.7, fontSize: 'clamp(14px, 1.3vw, 17px)', color: bleu },
+            },
+            {
               text: t(
-                'Nous sommes une boutique indépendante parisienne, women owned. Nous sélectionnons des créatrices / curateurices vintage, upcycling, régénéré. Chaque pièce est unique et cruelty free. Nous sommes la solution la plus écologique, et la plus chic, après le nu.',
-                'We are an independent Parisian boutique, women owned. We select vintage, upcycling and regenerated designers / curators. Every piece is one of a kind and cruelty free. We are the most sustainable, and the most chic, option after going naked.',
+                'Nous sélectionnons des créatrices / curateurices vintage, upcycling, régénéré. Chaque pièce est unique et cruelty free. Nous sommes la solution la plus écologique, et la plus chic, après le nu.',
+                'We select vintage, upcycling and regenerated designers / curators. Every piece is one of a kind and cruelty free. We are the most sustainable, and the most chic, option after going naked.',
                 lang
               ),
-              className: 'max-w-3xl uppercase font-bold tracking-wider',
+              className: 'mt-2 max-w-3xl uppercase font-bold tracking-wider',
               style: { lineHeight: 1.7, fontSize: 'clamp(14px, 1.3vw, 17px)' },
             },
           ]}
