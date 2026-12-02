@@ -17,7 +17,12 @@ export function phrasePromo(pieces: { remisePct?: number; prix?: number; prixAva
   const une = remisees.length === 1
   const eco = remisees.reduce((t, p) => t + Math.max(0, (Number(p.prixAvant) || 0) - (Number(p.prix) || 0)), 0)
   const ecoTxt = eco.toLocaleString('fr-FR', { minimumFractionDigits: eco % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €'
+  // Jours restants (calculés à l'envoi, heure de Paris) : en texte plutôt qu'un compte à rebours image
+  const auj = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' })
+  const reste = Math.round((Date.parse(`${OPERATION_EN_COURS.fin}T00:00:00Z`) - Date.parse(`${auj}T00:00:00Z`)) / 864e5)
+  const urgenceFr = reste <= 0 ? `C’est le dernier jour de la ${nom}.` : reste === 1 ? `Plus qu’un jour avant la fin de la ${nom}.` : `Plus que ${reste} jours avant la fin de la ${nom}.`
+  const urgenceEn = reste <= 0 ? `It’s the last day of ${nom}.` : reste === 1 ? `Only one day left before ${nom} ends.` : `Only ${reste} days left before ${nom} ends.`
   return lang === 'en'
-    ? `${une ? 'This piece is' : 'Some of these pieces are'} on sale for ${nom} until ${jour} included. That’s ${ecoTxt} saved!!`
-    : `${une ? 'Cette pièce est' : 'Certaines de ces pièces sont'} en promotion pour la ${nom} jusqu’au ${jour} inclus. Soit ${ecoTxt} d’économies !!`
+    ? `${une ? 'This piece is' : 'Some of these pieces are'} on sale for ${nom} until ${jour} included. That’s ${ecoTxt} saved!!<br>${urgenceEn}`
+    : `${une ? 'Cette pièce est' : 'Certaines de ces pièces sont'} en promotion pour la ${nom} jusqu’au ${jour} inclus. Soit ${ecoTxt} d’économies !!<br>${urgenceFr}`
 }
