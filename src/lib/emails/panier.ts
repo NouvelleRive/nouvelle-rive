@@ -10,7 +10,7 @@ const FROM = 'Nouvelle Rive <noreply@nouvellerive.eu>'
 const BASE_URL = 'https://www.nouvellerive.eu'
 const pick = (lang: 'fr' | 'en', fr: string, en: string) => (lang === 'en' ? en : fr)
 
-export type PiecePanier = PieceMail & { createur?: string; accroche?: string; maison?: boolean; trigramme?: string }
+export type PiecePanier = PieceMail & { createur?: string; accroche?: string; description?: string; maison?: boolean; trigramme?: string }
 
 // Type de chaque créatrice (aucun champ en base ne le dit) : vintage chiné, upcycling, ou création.
 // À tenir à jour quand une créatrice arrive. Par défaut : chinée.
@@ -29,7 +29,7 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 
 // Une phrase par pièce : qui l'a chinée / créée, et son accroche (le détail « marque »).
 function phrasePiece(p: PiecePanier, i: number, total: number, lang: 'fr' | 'en') {
-  const accroche = p.accroche ? ` (${esc(p.accroche.charAt(0).toUpperCase() + p.accroche.slice(1).toLowerCase())})` : ''
+  const accroche = ''
   const type = typeCreatrice(p.trigramme)
   if (lang === 'en') {
     const qui = p.maison || !p.createur ? 'selected by NOUVELLE RIVE'
@@ -59,7 +59,10 @@ export async function sendRelancePanier(params: {
   const presentation = pick(lang,
     'Nous sommes NOUVELLE RIVE une boutique indépendante, parisienne et women owned. Nous sélectionnons des créateurices et curateurices vintage, upcycling, régénéré. Chaque pièce est unique et cruelty free.',
     'We are NOUVELLE RIVE, an independent Parisian boutique, women owned. We select vintage, upcycling and regenerated designers / curators. Every piece is one of a kind and cruelty free.')
-  const details = pieces.slice(0, 6).map((p, i) => phrasePiece(p, i, Math.min(pieces.length, 6), lang)).join(' ')
+  // Une phrase par pièce + la description complète de sa créatrice (texte de sa page)
+  const details = pieces.slice(0, 6).map((p, i) => `
+    <p style="margin:0 0 6px 0;font-size:14px;line-height:1.8;font-weight:700;">${phrasePiece(p, i, Math.min(pieces.length, 6), lang)}</p>
+    ${p.description && !p.maison ? `<p style="margin:0 0 20px 0;font-size:13px;line-height:1.8;color:#333;">${esc(p.description)}</p>` : '<div style="height:14px"></div>'}`).join('')
   const fin = une
     ? pick(lang, 'Ce trésor n’existe qu’en un exemplaire, alors s’il t’a tapé dans l’œil, c’est le moment. En choisissant cette pièce, tu soutiens cette jeune créateurice / curateurice, tu fais un petit geste pour la planète et un grand geste pour ta garde-robe.',
                  'This treasure is one of a kind, so if it caught your eye, now is the time. By choosing this piece, you support a young independent designer / curator, make a small gesture for the planet and a big one for your wardrobe.')
@@ -82,7 +85,7 @@ export async function sendRelancePanier(params: {
         ${grille(pieces.slice(0, 6))}
       </div>
       <div style="padding:28px 32px 0 32px;text-align:center;">
-        <p style="margin:0;font-size:14px;line-height:1.8;">${details}</p>
+        <div style="text-align:left;">${details}</div>
         <p style="margin:12px 0 0 0;font-size:14px;line-height:1.8;font-weight:700;">${fin}</p>
       </div>
       <div style="padding:32px;text-align:center;">
