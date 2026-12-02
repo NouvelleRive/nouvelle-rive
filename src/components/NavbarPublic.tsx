@@ -424,19 +424,19 @@ export default function NavbarPublic() {
 
         {/* Accueil : onglets en carreaux (cases bordées, bordures partagées) */}
         {showVideo && (
-          <div className="flex w-full overflow-x-auto bg-white" style={{ scrollbarWidth: 'none' }}>
+          <div className="flex w-full overflow-x-auto" style={{ scrollbarWidth: 'none', background: bleuElectrique }}>
             {homeLinks.map((link, i) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="nav-link flex-auto flex items-center justify-center text-center px-3 py-2 whitespace-nowrap hover:bg-black hover:!text-white transition-colors duration-200 uppercase"
+                className="nav-home-link flex-auto flex items-center justify-center text-center px-3 py-2 whitespace-nowrap transition-colors duration-200 uppercase"
                 style={{
                   fontSize: '10px',
                   letterSpacing: '0.1em',
                   lineHeight: 1.3,
-                  color: link.operation ? bleuElectrique : '#000',
+                  color: '#fff',
                   fontWeight: link.operation ? '700' : '500',
-                  borderRight: i < homeLinks.length - 1 ? '1px solid #000' : undefined,
+                  borderRight: i < homeLinks.length - 1 ? '1px solid #fff' : undefined,
                 }}
               >
                 {link.label}
@@ -502,6 +502,7 @@ export default function NavbarPublic() {
         }
         .nr-nav-marquee { animation: nr-nav-marquee 10s linear infinite; }
         .nr-nav-marquee:hover { animation-play-state: paused; }
+        .nav-home-link:hover { background: #fff; color: #0000FF !important; }
         .nav-link:hover {
           color: #0000FF !important;
         }
