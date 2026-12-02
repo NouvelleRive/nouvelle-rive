@@ -158,8 +158,8 @@ export default function HomeAccueil({
         </h1>
         <p className="mt-4 max-w-2xl uppercase text-xs tracking-widest" style={{ lineHeight: 1.9 }}>
           {t(
-            'Un portant = une chineuse ou une upcycleuse différente.',
-            'One rail = one different curator or upcycler.',
+            'Nous sommes une boutique indépendante parisienne, women owned. Nous sélectionnons des créatrices / curateurices vintage, upcycling, régénéré. Chaque pièce est unique et cruelty free. Nous sommes la solution la plus écologique, et la plus chic, après le nu.',
+            'We are an independent Parisian boutique, women owned. We select vintage, upcycling and regenerated designers / curators. Every piece is one of a kind and cruelty free. We are the most sustainable, and the most chic, option after going naked.',
             lang
           )}
         </p>
