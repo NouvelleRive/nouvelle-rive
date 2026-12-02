@@ -42,7 +42,7 @@ const CATEGORIES: HomeCategorie[] = [
   { slug: 'jupe-short', fr: 'Jupes', en: 'Skirts', image: 'https://nouvellerive.b-cdn.net/produits/conserved_1795711567345_b5naaw.png' },
   { slug: 'sac', fr: 'Sacs', en: 'Bags', image: 'https://nouvellerive.b-cdn.net/produits/detoured_1790092740957_862txf.png' },
   { slug: 'chaussures', fr: 'Chaussures', en: 'Shoes', image: 'https://nouvellerive.b-cdn.net/produits/conserved_1791818745097_t5pswn.png' },
-  { slug: 'foulard', fr: 'Foulards', en: 'Scarves', image: '' },
+  { slug: 'foulard', fr: 'Foulards', en: 'Scarves', image: 'https://nouvellerive.b-cdn.net/produits/conserved_1784413695130_d40p1b.png' },
   { slug: 'lunettes', fr: 'Lunettes', en: 'Sunglasses', image: '' },
   { slug: 'collier', fr: 'Colliers', en: 'Necklaces', image: 'https://nouvellerive.b-cdn.net/produits/HKR2KsdmW7GcKGxxSTWB_face_1770044140168.png' },
   { slug: 'bague', fr: 'Bagues', en: 'Rings', image: 'https://nouvellerive.b-cdn.net/produits/conserved_1792507449535_qxvqs6.png' },
