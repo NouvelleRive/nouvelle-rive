@@ -53,7 +53,7 @@ export default async function CadeauxNoelPage() {
         likes: Number(p.likesCount) || 0,
         luxe: isMarqueLuxe(p.marque),
         sku: String(p.sku || ''),
-        categorie: String(p.categorie || ''),
+        categorie: getTypeSlug(p.categorie),
       }))
       .sort((a, b) => b.likes - a.likes)
   } catch (err) {
@@ -72,7 +72,7 @@ export default async function CadeauxNoelPage() {
     return true
   })
   const special = [...choisies, ...auto].slice(0, 18)
-  const pepites = pieces.filter(p => p.prix < 20 && getTypeSlug(p.categorie) === 'porte-briquet')
+  const pepites = pieces.filter(p => p.prix < 20 && p.categorie === 'porte-briquet')
   const moins50 = pieces.filter(p => p.prix < 50 && !pepites.includes(p)).slice(0, 12)
   // « Special present » : comme les pièces fav de l'accueil, 2 blocs « vidéo + 6 pièces »,
   // vidéo = celle de la chineuse d'une pièce du bloc (trigramme SKU, longest-match), 2 chineuses différentes.

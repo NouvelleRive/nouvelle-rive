@@ -153,19 +153,19 @@ function Defile({ titre, tuiles, lang }: { titre: string; tuiles: TuileCadeau[];
     <section style={{ borderTop: '1px solid #000' }}>
       <style>{`
         @keyframes cadeaux-defile { from { transform: translateX(0) } to { transform: translateX(-50%) } }
-        .cadeaux-piste { display: flex; width: max-content; animation: cadeaux-defile 60s linear infinite; }
+        .cadeaux-piste { display: flex; width: max-content; animation: cadeaux-defile 80s linear infinite; }
         .cadeaux-rangee:hover .cadeaux-piste { animation-play-state: paused; }
         @media (prefers-reduced-motion: reduce) { .cadeaux-piste { animation: none; } }
       `}</style>
-      <h2 className="px-6 md:px-12 py-10 text-center uppercase font-bold" style={{ fontSize: 'clamp(18px, 2.2vw, 28px)', letterSpacing: '-0.01em' }}>{titre}</h2>
+      <h2 className="px-6 md:px-12 py-14 text-center uppercase font-bold" style={{ fontSize: 'clamp(30px, 5vw, 72px)', letterSpacing: '-0.02em', lineHeight: 1 }}>{titre}</h2>
       <div className="cadeaux-rangee overflow-hidden pb-12">
         <div className="cadeaux-piste">
           {serie.map((c, i) => (
-            <Link key={i} href={c.href} className="group shrink-0 w-[80vw] sm:w-[50vw] md:w-[34vw] px-4 flex flex-col items-center" aria-hidden={i >= tuiles.length} tabIndex={i >= tuiles.length ? -1 : undefined}>
+            <Link key={i} href={c.href} className="group shrink-0 w-[90vw] sm:w-[60vw] md:w-[45vw] px-6 flex flex-col items-center" aria-hidden={i >= tuiles.length} tabIndex={i >= tuiles.length ? -1 : undefined}>
               <div className="w-full aspect-square bg-white flex items-center justify-center overflow-hidden">
                 {c.image && <img src={getCloudinaryUrl(c.image, 500)} alt={t(c.fr, c.en, lang)} loading="lazy" className="w-[92%] h-[92%] object-contain group-hover:scale-105 transition duration-500" />}
               </div>
-              <span className="mt-4 px-6 py-2 rounded-full whitespace-nowrap group-hover:bg-black group-hover:text-white transition-colors" style={{ background: '#d9d9d9', fontSize: '16px' }}>
+              <span className="mt-4 px-6 py-2 rounded-full whitespace-nowrap group-hover:bg-black group-hover:text-white transition-colors" style={{ background: '#d9d9d9', fontSize: '20px' }}>
                 {t(c.fr, c.en, lang)}
               </span>
             </Link>
