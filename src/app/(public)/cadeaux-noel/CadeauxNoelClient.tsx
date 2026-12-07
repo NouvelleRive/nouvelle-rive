@@ -6,9 +6,6 @@ import { useLang, t } from '@/lib/i18n'
 import { getCloudinaryUrl } from '@/lib/cloudinary'
 import PrixBlackWeek, { BadgeBlackWeek } from '@/components/PrixBlackWeek'
 import LazyAutoplayVideo from '@/components/LazyAutoplayVideo'
-import { Great_Vibes } from 'next/font/google'
-
-const script = Great_Vibes({ weight: '400', subsets: ['latin'], display: 'swap' })
 
 export type TuileCadeau = { fr: string; en: string; href: string; image: string }
 export type PieceCadeau = { id: string; nom: string; marque: string; prix: number; remiseBlackWeek: number; image: string; href: string; likes: number }
@@ -59,24 +56,6 @@ function Neige() {
           ['--x' as string]: `${(i % 2 ? 1 : -1) * (10 + (i % 4) * 8)}px`,
         }}>{i % 3 === 0 ? '✦' : '❄'}</span>
       ))}
-    </div>
-  )
-}
-
-// Bande bleue « Joyeuses fêtes » : écriture à la main qui se trace (contour), puis se remplit en blanc
-function BandeFetes() {
-  return (
-    <div className="relative overflow-hidden flex items-center justify-center" style={{ background: bleu, height: 'clamp(110px, 16vw, 200px)' }}>
-      <style>{`
-        @keyframes fetes-trace { from { stroke-dashoffset: 1600 } to { stroke-dashoffset: 0 } }
-        @keyframes fetes-remplit { from { fill-opacity: 0 } to { fill-opacity: 1 } }
-        .fetes-texte { fill: #fff; fill-opacity: 0; stroke: #fff; stroke-width: 0.8; stroke-dasharray: 1600; stroke-dashoffset: 1600;
-          animation: fetes-trace 3.2s ease-in-out .3s forwards, fetes-remplit 1s ease 3.1s forwards; }
-        @media (prefers-reduced-motion: reduce) { .fetes-texte { animation: none; stroke-dashoffset: 0; fill-opacity: 1 } }
-      `}</style>
-      <svg viewBox="0 0 600 120" className="h-[85%] w-auto max-w-[92%]" role="img" aria-label="Joyeuses fêtes">
-        <text x="300" y="88" textAnchor="middle" className={`fetes-texte ${script.className}`} style={{ fontSize: 92 }}>Joyeuses fêtes</text>
-      </svg>
     </div>
   )
 }
@@ -201,7 +180,6 @@ export default function CadeauxNoelClient({ tuiles, specialBlocs, moins50 }: { t
   const lang = useLang()
   return (
     <main className="bg-white" style={{ fontFamily: font }}>
-      <BandeFetes />
       <div className="relative px-6 md:px-12 pt-16 pb-12">
         <Neige />
         <h1 id="titre" className="relative uppercase font-bold" style={{ fontSize: 'clamp(32px, 8vw, 120px)', letterSpacing: '-0.03em', lineHeight: 0.95 }}>
