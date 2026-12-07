@@ -41,7 +41,7 @@ export default async function CadeauxNoelPage() {
         p.hidden !== true && p.recu !== false && Number(p.prix) > 0 && p.imageUrls?.[0] && CADEAUX.has(getTypeSlug(p.categorie)))
       .map(({ id, raw: p }) => ({
         id,
-        nom: String(p.nom || '').replace(/^[A-Z]+\d+\s*[-–]\s*/i, ''),
+        nom: String(p.nom || '').replace(/^[A-Z]+\d+_[A-Z]+\d+\s*[-–]?\s*/i, '').replace(/^[A-Z]+\d+\s*[-–]\s*/i, ''),
         marque: p.marque || '',
         prix: Number(p.prix),
         remiseBlackWeek: Number(p.remiseBlackWeek) || 0,
