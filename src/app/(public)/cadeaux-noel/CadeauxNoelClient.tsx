@@ -6,6 +6,7 @@ import { useLang, t } from '@/lib/i18n'
 import { getCloudinaryUrl } from '@/lib/cloudinary'
 import PrixBlackWeek from '@/components/PrixBlackWeek'
 
+export type TuileCadeau = { fr: string; en: string; href: string; image: string }
 export type PieceCadeau = { id: string; nom: string; marque: string; prix: number; remiseBlackWeek: number; image: string; href: string; likes: number }
 
 const font = '"Helvetica Neue", Helvetica, Arial, sans-serif'
@@ -61,7 +62,38 @@ function Section({ titre, pieces }: { titre: string; pieces: PieceCadeau[] }) {
   )
 }
 
-export default function CadeauxNoelClient({ special, moins50, beaux }: { special: PieceCadeau[]; moins50: PieceCadeau[]; beaux: PieceCadeau[] }) {
+// Tuiles qui défilent en boucle (fond blanc, photo + pastille grise), comme les catégories de l'accueil
+function Defile({ titre, tuiles, lang }: { titre: string; tuiles: TuileCadeau[]; lang: 'fr' | 'en' }) {
+  if (tuiles.length === 0) return null
+  const serie = [...tuiles, ...tuiles, ...tuiles, ...tuiles]
+  return (
+    <section style={{ borderTop: '1px solid #000' }}>
+      <style>{`
+        @keyframes cadeaux-defile { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+        .cadeaux-piste { display: flex; width: max-content; animation: cadeaux-defile 40s linear infinite; }
+        .cadeaux-rangee:hover .cadeaux-piste { animation-play-state: paused; }
+        @media (prefers-reduced-motion: reduce) { .cadeaux-piste { animation: none; } }
+      `}</style>
+      <h2 className="px-6 md:px-12 py-10 text-center uppercase font-bold" style={{ fontSize: 'clamp(18px, 2.2vw, 28px)', letterSpacing: '-0.01em' }}>{titre}</h2>
+      <div className="cadeaux-rangee overflow-hidden pb-12">
+        <div className="cadeaux-piste">
+          {serie.map((c, i) => (
+            <Link key={i} href={c.href} className="group shrink-0 w-[44vw] sm:w-[28vw] md:w-[20vw] lg:w-[17vw] px-3 flex flex-col items-center" aria-hidden={i >= tuiles.length} tabIndex={i >= tuiles.length ? -1 : undefined}>
+              <div className="w-full aspect-square bg-white flex items-center justify-center overflow-hidden">
+                {c.image && <img src={getCloudinaryUrl(c.image, 500)} alt={t(c.fr, c.en, lang)} loading="lazy" className="w-[85%] h-[85%] object-contain group-hover:scale-105 transition duration-500" />}
+              </div>
+              <span className="mt-3 px-4 py-1.5 rounded-full whitespace-nowrap group-hover:bg-black group-hover:text-white transition-colors" style={{ background: '#d9d9d9', fontSize: '13px' }}>
+                {t(c.fr, c.en, lang)}
+              </span>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export default function CadeauxNoelClient({ tuiles, special, moins50 }: { tuiles: TuileCadeau[]; special: PieceCadeau[]; moins50: PieceCadeau[] }) {
   const lang = useLang()
   return (
     <main className="bg-white" style={{ fontFamily: font }}>
@@ -71,9 +103,9 @@ export default function CadeauxNoelClient({ special, moins50, beaux }: { special
         </h1>
         <div className="mt-8"><Ecriture texte="May all your delulu come trululu" /></div>
       </div>
+      <Defile titre={t('Nos plus beaux cadeaux', 'Our most beautiful gifts', lang)} tuiles={tuiles} lang={lang} />
       <Section titre={t('Special present for a special person', 'Special present for a special person', lang)} pieces={special} />
       <Section titre={t('Trésors à moins de 50 €', 'Treasures under €50', lang)} pieces={moins50} />
-      <Section titre={t('Nos plus beaux cadeaux', 'Our most beautiful gifts', lang)} pieces={beaux} />
     </main>
   )
 }

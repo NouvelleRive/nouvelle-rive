@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { getAllProduitsCached } from '@/lib/getAllProduitsCached'
 import { getTypeSlug, buildProduitSlug } from '@/lib/produitSlug'
 import { isMarqueLuxe } from '@/lib/marquesLuxe'
-import CadeauxNoelClient, { type PieceCadeau } from './CadeauxNoelClient'
+import CadeauxNoelClient, { type PieceCadeau, type TuileCadeau } from './CadeauxNoelClient'
 
 export const revalidate = 3600
 
@@ -19,8 +19,21 @@ const CADEAUX = new Set(['collier', 'bague', 'bracelet', 'boucles-d-oreilles', '
 
 export default async function CadeauxNoelPage() {
   let pieces: (PieceCadeau & { luxe: boolean })[] = []
+  let tuiles: TuileCadeau[] = []
   try {
     const all = await getAllProduitsCached()
+    // « Nos plus beaux cadeaux » : 5 tuiles, photo = une vraie pièce en vente qui correspond
+    const enVente = all.filter(({ raw: p }) => !p.vendu && (p.quantite ?? 1) > 0 && p.statut !== 'supprime' && p.statut !== 'retour' && !p.statutRecuperation && p.hidden !== true && p.imageUrls?.[0])
+    const nom = (p: any) => String(p.nom || '').toLowerCase()
+    const marque = (p: any) => String(p.marque || '').toLowerCase()
+    const premiere = (f: (p: any) => boolean) => enVente.find(({ raw }) => f(raw))?.raw.imageUrls?.[0] || ''
+    tuiles = [
+      { fr: 'Un foulard Hermès', en: 'An Hermès scarf', href: '/foulard/hermes#titre', image: premiere(p => getTypeSlug(p.categorie) === 'foulard' && marque(p).includes('herm')) },
+      { fr: 'Un trench Burberry', en: 'A Burberry trench', href: '/les-iconiques/trench-burberry', image: premiere(p => nom(p).includes('trench') && marque(p).includes('burberry')) },
+      { fr: 'Une pochette de luxe', en: 'A luxury clutch', href: '/luxe#titre', image: premiere(p => nom(p).includes('pochette') && isMarqueLuxe(p.marque)) },
+      { fr: 'Un sac de luxe', en: 'A luxury bag', href: '/sac#titre', image: premiere(p => getTypeSlug(p.categorie) === 'sac' && isMarqueLuxe(p.marque) && !nom(p).includes('pochette')) },
+      { fr: 'Des lunettes Chanel', en: 'Chanel sunglasses', href: '/lunettes/chanel#titre', image: premiere(p => getTypeSlug(p.categorie) === 'lunettes' && marque(p).includes('chanel')) },
+    ]
     pieces = all
       .filter(({ raw: p }) =>
         !p.vendu && (p.quantite ?? 1) > 0 && p.statut !== 'supprime' && p.statut !== 'retour' && !p.statutRecuperation &&
@@ -42,6 +55,5 @@ export default async function CadeauxNoelPage() {
   }
   const special = pieces.filter(p => !p.luxe && p.prix >= 50 && p.prix <= 300).slice(0, 12)
   const moins50 = pieces.filter(p => p.prix < 50).slice(0, 12)
-  const beaux = pieces.filter(p => p.luxe || p.prix > 300).slice(0, 12)
-  return <CadeauxNoelClient special={special} moins50={moins50} beaux={beaux} />
+  return <CadeauxNoelClient tuiles={tuiles} special={special} moins50={moins50} />
 }
