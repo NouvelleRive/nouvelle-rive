@@ -41,7 +41,8 @@ function Neige() {
     <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden" style={{ zIndex: 45 }}>
       <style>{`
         @keyframes noel-chute { from { transform: translateY(-20px) translateX(0) } to { transform: translateY(calc(100vh + 40px)) translateX(var(--x, 20px)) } }
-        .noel-flocon { position: absolute; top: -20px; color: #7fb0ff; animation: noel-chute linear infinite; }
+        .noel-flocon { position: absolute; top: -20px; color: #7fb0ff; animation: noel-chute linear infinite; font-size: calc(var(--t) * 1px); }
+        @media (max-width: 767px) { .noel-flocon { font-size: calc(var(--t) * 0.6px); } }
         @keyframes noel-clignote { 50% { opacity: 0 } }
         .noel-curseur { animation: noel-clignote 1s steps(1) infinite; }
         @media (prefers-reduced-motion: reduce) { .noel-flocon { display: none } }
@@ -49,7 +50,7 @@ function Neige() {
       {flocons.map(i => (
         <span key={i} className="noel-flocon" style={{
           left: `${(i * 37) % 100}%`,
-          fontSize: `${8 + (i % 4) * 4}px`,
+          ['--t' as string]: 8 + (i % 4) * 4,
           animationDuration: `${7 + (i % 5) * 2}s`,
           animationDelay: `${-(i * 0.9)}s`,
           opacity: 0.5 + (i % 3) * 0.2,
@@ -160,9 +161,9 @@ function Defile({ titre, tuiles, lang }: { titre: string; tuiles: TuileCadeau[];
       <div className="cadeaux-rangee overflow-hidden pb-12">
         <div className="cadeaux-piste">
           {serie.map((c, i) => (
-            <Link key={i} href={c.href} className="group shrink-0 w-[85vw] sm:w-[55vw] md:w-[42vw] px-6 flex flex-col items-center" aria-hidden={i >= tuiles.length} tabIndex={i >= tuiles.length ? -1 : undefined}>
+            <Link key={i} href={c.href} className="group shrink-0 w-[62vw] sm:w-[42vw] md:w-[30vw] px-1 flex flex-col items-center" aria-hidden={i >= tuiles.length} tabIndex={i >= tuiles.length ? -1 : undefined}>
               <div className="w-full aspect-square bg-white flex items-center justify-center overflow-hidden">
-                {c.image && <img src={getCloudinaryUrl(c.image, 500)} alt={t(c.fr, c.en, lang)} loading="lazy" className="w-[92%] h-[92%] object-contain group-hover:scale-105 transition duration-500" />}
+                {c.image && <img src={getCloudinaryUrl(c.image, 500)} alt={t(c.fr, c.en, lang)} loading="lazy" className="w-full h-full object-contain group-hover:scale-105 transition duration-500" />}
               </div>
               <span className="mt-3 px-4 py-1.5 rounded-full whitespace-nowrap group-hover:bg-black group-hover:text-white transition-colors" style={{ background: '#d9d9d9', fontSize: '14px' }}>
                 {t(c.fr, c.en, lang)}
@@ -186,12 +187,12 @@ export default function CadeauxNoelClient({ tuiles, specialBlocs, moins50, pepit
         </h1>
       </div>
       <Defile titre={t('Nos plus beaux cadeaux', 'Our most beautiful gifts', lang)} tuiles={tuiles} lang={lang} />
+      <Section titre={t('Pépites à moins de 20 €', 'Little gems under €20', lang)} pieces={pepites} />
       <div className="relative px-6 md:px-12 py-16 text-center" style={{ borderTop: '1px solid #000' }}>
         <div className="relative"><Ecriture texte={'May all your delulu\nCome trululu'} /></div>
       </div>
       <SectionVideo titre={t('Special present for a special person', 'Special present for a special person', lang)} blocs={specialBlocs} />
       <Section titre={t('Trésors à moins de 50 €', 'Treasures under €50', lang)} pieces={moins50} />
-      <Section titre={t('Pépites à moins de 20 €', 'Little gems under €20', lang)} pieces={pepites} />
     </main>
   )
 }

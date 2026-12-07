@@ -11,10 +11,10 @@ const estPochette = (p: any) => /pochette|clutch/.test(nom(p))
 export type IdeeCadeau = { slug: string; fr: string; en: string; href?: string; imageSku?: string; filtre: (p: any) => boolean }
 
 export const IDEES: IdeeCadeau[] = [
-  { slug: 'foulard-hermes', fr: 'Un foulard Hermès', en: 'An Hermès scarf', href: '/foulard/hermes#titre', filtre: p => getTypeSlug(p.categorie) === 'foulard' && marque(p).includes('herm') },
+  { slug: 'foulard-hermes', fr: 'Un foulard Hermès', en: 'An Hermès scarf', href: '/foulard/hermes#titre', imageSku: 'DTGG8dkvQYFNc2soQgIj' /* carré Égypte */, filtre: p => getTypeSlug(p.categorie) === 'foulard' && marque(p).includes('herm') },
   { slug: 'trench-burberry', fr: 'Un trench Burberry', en: 'A Burberry trench', filtre: p => nom(p).includes('trench') && marque(p).includes('burberry') },
   { slug: 'pochette-luxe', fr: 'Une pochette de luxe', en: 'A luxury clutch', filtre: p => estPochette(p) && isMarqueLuxe(p.marque) },
-  { slug: 'sac-luxe', fr: 'Un sac de luxe', en: 'A luxury bag', filtre: p => getTypeSlug(p.categorie) === 'sac' && isMarqueLuxe(p.marque) && !estPochette(p) },
+  { slug: 'sac-luxe', fr: 'Un sac de luxe', en: 'A luxury bag', imageSku: 'PS242' /* Dior Book Tote rose */, filtre: p => getTypeSlug(p.categorie) === 'sac' && isMarqueLuxe(p.marque) && !estPochette(p) },
   { slug: 'fourrure', fr: 'Une fourrure', en: 'A fur', imageSku: 'SOI248' /* manteau vison blanc */, filtre: estFourrure },
   { slug: 'lunettes-chanel', fr: 'Des lunettes Chanel', en: 'Chanel sunglasses', href: '/lunettes/chanel#titre', filtre: p => getTypeSlug(p.categorie) === 'lunettes' && marque(p).includes('chanel') },
 ]
