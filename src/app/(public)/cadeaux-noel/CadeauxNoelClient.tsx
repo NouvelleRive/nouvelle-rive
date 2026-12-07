@@ -164,7 +164,7 @@ function Defile({ titre, tuiles, lang }: { titre: string; tuiles: TuileCadeau[];
               <div className="w-full aspect-square bg-white flex items-center justify-center overflow-hidden">
                 {c.image && <img src={getCloudinaryUrl(c.image, 500)} alt={t(c.fr, c.en, lang)} loading="lazy" className="w-[92%] h-[92%] object-contain group-hover:scale-105 transition duration-500" />}
               </div>
-              <span className="mt-4 px-6 py-2 rounded-full whitespace-nowrap group-hover:bg-black group-hover:text-white transition-colors" style={{ background: '#d9d9d9', fontSize: '20px' }}>
+              <span className="mt-3 px-4 py-1.5 rounded-full whitespace-nowrap group-hover:bg-black group-hover:text-white transition-colors" style={{ background: '#d9d9d9', fontSize: '14px' }}>
                 {t(c.fr, c.en, lang)}
               </span>
             </Link>
