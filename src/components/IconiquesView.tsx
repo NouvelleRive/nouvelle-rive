@@ -1001,7 +1001,8 @@ export default function IconiquesView({
                             {t('Nos', 'Our', lang)} {(lang === 'en' ? item.nomPlurielEn : item.nomPluriel) || nomNoArticle(lang === 'en' && item.nomEn ? item.nomEn : item.nom, lang)}
                           </p>
                         </div>
-                        <ProductGrid produits={produits[item.id]} columns={3} showFilters={false} />
+                        {/* 1 ou 2 pièces seulement (ex. trench Burberry) : 2 grandes colonnes plutôt que 3 petites */}
+                        <ProductGrid produits={produits[item.id]} columns={produits[item.id].length <= 2 ? 2 : 3} showFilters={false} />
                       </div>
                       {currentIndex < iconiques.length - 1 && (
                         <div className="sm:hidden px-6 pt-2 pb-10 text-center" style={{ borderTop: '1px solid #000' }}>
