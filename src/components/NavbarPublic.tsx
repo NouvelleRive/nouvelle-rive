@@ -175,7 +175,11 @@ export default function NavbarPublic() {
         return { ...l, path, label: lab && !l.operation ? t(lab[0], lab[1], lang) : l.label }
       })
       .filter((l): l is NonNullable<typeof l> => !!l)
-    // « TOUT » (/boutique) juste après l'onglet de l'opération (CYBER WEEK), avant FAV
+    // Saison : CADEAUX DE NOËL en tête (jusqu'au 25 décembre)
+    if (new Date() <= new Date('2026-12-25T23:59:59') && !base.some(l => l.path === '/cadeaux-noel')) {
+      base.unshift({ href: '/cadeaux-noel#titre', label: t('CADEAUX DE NOËL', 'CHRISTMAS GIFTS', lang), path: '/cadeaux-noel', operation: true } as any)
+    }
+    // « TOUT » (/boutique) juste après l'onglet de l'opération (CYBER WEEK / NOËL), avant FAV
     const tout = base.find(l => l.path === '/boutique')
     const sansTout = base.filter(l => l.path !== '/boutique')
     if (tout) {
