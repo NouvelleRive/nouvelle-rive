@@ -36,11 +36,11 @@ function Ecriture({ texte }: { texte: string }) {
 
 // Neige qui tombe (CSS pur, quelques flocons, ne bloque aucun clic)
 function Neige() {
-  const flocons = Array.from({ length: 28 }, (_, i) => i)
+  const flocons = Array.from({ length: 40 }, (_, i) => i)
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+    <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden" style={{ zIndex: 40 }}>
       <style>{`
-        @keyframes noel-chute { from { transform: translateY(-20px) translateX(0) } to { transform: translateY(var(--h, 420px)) translateX(var(--x, 20px)) } }
+        @keyframes noel-chute { from { transform: translateY(-20px) translateX(0) } to { transform: translateY(calc(100vh + 40px)) translateX(var(--x, 20px)) } }
         .noel-flocon { position: absolute; top: -20px; color: #9ec3ff; animation: noel-chute linear infinite; }
         @keyframes noel-clignote { 50% { opacity: 0 } }
         .noel-curseur { animation: noel-clignote 1s steps(1) infinite; }
@@ -180,15 +180,14 @@ export default function CadeauxNoelClient({ tuiles, specialBlocs, moins50 }: { t
   const lang = useLang()
   return (
     <main className="bg-white" style={{ fontFamily: font }}>
+      <Neige />
       <div className="relative px-6 md:px-12 pt-16 pb-12">
-        <Neige />
         <h1 id="titre" className="relative uppercase font-bold" style={{ fontSize: 'clamp(32px, 8vw, 120px)', letterSpacing: '-0.03em', lineHeight: 0.95 }}>
           Christmas gifts
         </h1>
       </div>
       <Defile titre={t('Nos plus beaux cadeaux', 'Our most beautiful gifts', lang)} tuiles={tuiles} lang={lang} />
       <div className="relative px-6 md:px-12 py-16 text-center" style={{ borderTop: '1px solid #000' }}>
-        <Neige />
         <div className="relative"><Ecriture texte={'May all your delulu\nCome trululu'} /></div>
       </div>
       <SectionVideo titre={t('Special present for a special person', 'Special present for a special person', lang)} blocs={specialBlocs} />
