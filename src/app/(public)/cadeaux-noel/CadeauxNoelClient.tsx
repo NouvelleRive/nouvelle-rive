@@ -59,6 +59,29 @@ function Neige() {
   )
 }
 
+function Section({ titre, pieces }: { titre: string; pieces: PieceCadeau[] }) {
+  if (pieces.length === 0) return null
+  return (
+    <section style={{ borderTop: '1px solid #000' }}>
+      <h2 className="px-6 md:px-12 py-10 text-center uppercase font-bold" style={{ fontSize: 'clamp(18px, 2.2vw, 28px)', letterSpacing: '-0.01em' }}>{titre}</h2>
+      <div className="grid grid-cols-2 md:grid-cols-4" style={{ borderTop: '1px solid #000', borderLeft: '1px solid #000' }}>
+        {pieces.map(p => (
+          <Link key={p.id} href={p.href} className="group flex flex-col" style={{ borderRight: '1px solid #000', borderBottom: '1px solid #000' }}>
+            <div className="aspect-square bg-white overflow-hidden">
+              <img src={getCloudinaryUrl(p.image, 600)} alt={`${p.marque} ${p.nom}`.trim()} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+            </div>
+            <div className="py-3 px-2 text-center">
+              <h3 className="uppercase font-semibold" style={{ fontSize: '11px' }}>{p.nom}</h3>
+              <p className="mt-1 uppercase" style={{ fontSize: '10px', color: '#666', minHeight: '1.2em' }}>{p.marque}</p>
+              <p className="mt-1" style={{ fontSize: '11px' }}><PrixBlackWeek prix={p.prix} remiseBlackWeek={p.remiseBlackWeek} /></p>
+            </div>
+          </Link>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 // Tuiles qui défilent en boucle (fond blanc, photo + pastille grise), comme les catégories de l'accueil
 function Defile({ titre, tuiles, lang }: { titre: string; tuiles: TuileCadeau[]; lang: 'fr' | 'en' }) {
   if (tuiles.length === 0) return null
