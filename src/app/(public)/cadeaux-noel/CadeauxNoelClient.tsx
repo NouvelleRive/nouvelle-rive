@@ -54,7 +54,7 @@ function Neige() {
           animationDelay: `${-(i * 0.9)}s`,
           opacity: 0.5 + (i % 3) * 0.2,
           ['--x' as string]: `${(i % 2 ? 1 : -1) * (10 + (i % 4) * 8)}px`,
-        }}>{i % 3 === 0 ? '✦' : '❄'}</span>
+        }}>{i % 3 === 0 ? '✦' : '❄\uFE0E'}</span>
       ))}
     </div>
   )
