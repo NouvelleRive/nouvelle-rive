@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLang, t } from '@/lib/i18n'
 import { getCloudinaryUrl } from '@/lib/cloudinary'
 import PrixBlackWeek from '@/components/PrixBlackWeek'
@@ -12,53 +12,50 @@ export type PieceCadeau = { id: string; nom: string; marque: string; prix: numbe
 const font = '"Helvetica Neue", Helvetica, Arial, sans-serif'
 const bleu = '#0000FF'
 
-// Machine à écrire (mot par mot), lancée quand le texte devient visible
+// Machine à écrire lettre par lettre, police machine à écrire, curseur qui clignote (démarre à l'arrivée sur la page)
 function Ecriture({ texte }: { texte: string }) {
-  const ref = useRef<HTMLParagraphElement>(null)
   const [n, setN] = useState(0)
-  const mots = texte.split(/(?<=\s)/)
   useEffect(() => {
-    const el = ref.current
-    if (!el) return
+    setN(0)
+    let i = 0
     let id: ReturnType<typeof setInterval> | undefined
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return
-      io.disconnect()
-      let i = 0
-      id = setInterval(() => { i++; setN(i); if (i >= mots.length && id) clearInterval(id) }, 180)
-    }, { threshold: 0.3 })
-    io.observe(el)
-    return () => { io.disconnect(); if (id) clearInterval(id) }
-  }, [texte]) // eslint-disable-line react-hooks/exhaustive-deps
-  const visible = mots.slice(0, n).join('')
+    const depart = setTimeout(() => {
+      id = setInterval(() => { i++; setN(i); if (i >= texte.length && id) clearInterval(id) }, 90)
+    }, 700)
+    return () => { clearTimeout(depart); if (id) clearInterval(id) }
+  }, [texte])
   return (
-    <p ref={ref} className="uppercase font-bold" style={{ fontSize: 'clamp(18px, 2.2vw, 28px)', letterSpacing: '-0.01em', color: bleu }}>
-      {visible}{n > 0 && n < mots.length && <span className="animate-pulse">|</span>}
-      <span aria-hidden style={{ visibility: 'hidden' }}>{texte.slice(visible.length)}</span>
+    <p style={{ fontFamily: '"American Typewriter", "Courier New", Courier, monospace', fontSize: 'clamp(18px, 2.4vw, 30px)', color: bleu, letterSpacing: '0.02em' }}>
+      {texte.slice(0, n)}
+      <span className="noel-curseur">|</span>
+      <span aria-hidden style={{ visibility: 'hidden' }}>{texte.slice(n)}</span>
     </p>
   )
 }
 
-function Section({ titre, pieces }: { titre: string; pieces: PieceCadeau[] }) {
-  if (pieces.length === 0) return null
+// Neige qui tombe (CSS pur, quelques flocons, ne bloque aucun clic)
+function Neige() {
+  const flocons = Array.from({ length: 28 }, (_, i) => i)
   return (
-    <section style={{ borderTop: '1px solid #000' }}>
-      <h2 className="px-6 md:px-12 py-10 text-center uppercase font-bold" style={{ fontSize: 'clamp(18px, 2.2vw, 28px)', letterSpacing: '-0.01em' }}>{titre}</h2>
-      <div className="grid grid-cols-2 md:grid-cols-4" style={{ borderTop: '1px solid #000', borderLeft: '1px solid #000' }}>
-        {pieces.map(p => (
-          <Link key={p.id} href={p.href} className="group flex flex-col" style={{ borderRight: '1px solid #000', borderBottom: '1px solid #000' }}>
-            <div className="aspect-square bg-white overflow-hidden">
-              <img src={getCloudinaryUrl(p.image, 600)} alt={`${p.marque} ${p.nom}`.trim()} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-            </div>
-            <div className="py-3 px-2 text-center">
-              <h3 className="uppercase font-semibold" style={{ fontSize: '11px' }}>{p.nom}</h3>
-              <p className="mt-1 uppercase" style={{ fontSize: '10px', color: '#666', minHeight: '1.2em' }}>{p.marque}</p>
-              <p className="mt-1" style={{ fontSize: '11px' }}><PrixBlackWeek prix={p.prix} remiseBlackWeek={p.remiseBlackWeek} /></p>
-            </div>
-          </Link>
-        ))}
-      </div>
-    </section>
+    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+      <style>{`
+        @keyframes noel-chute { from { transform: translateY(-20px) translateX(0) } to { transform: translateY(var(--h, 420px)) translateX(var(--x, 20px)) } }
+        .noel-flocon { position: absolute; top: -20px; color: #9ec3ff; animation: noel-chute linear infinite; }
+        @keyframes noel-clignote { 50% { opacity: 0 } }
+        .noel-curseur { animation: noel-clignote 1s steps(1) infinite; }
+        @media (prefers-reduced-motion: reduce) { .noel-flocon { display: none } }
+      `}</style>
+      {flocons.map(i => (
+        <span key={i} className="noel-flocon" style={{
+          left: `${(i * 37) % 100}%`,
+          fontSize: `${8 + (i % 4) * 4}px`,
+          animationDuration: `${7 + (i % 5) * 2}s`,
+          animationDelay: `${-(i * 0.9)}s`,
+          opacity: 0.5 + (i % 3) * 0.2,
+          ['--x' as string]: `${(i % 2 ? 1 : -1) * (10 + (i % 4) * 8)}px`,
+        }}>{i % 3 === 0 ? '✦' : '❄'}</span>
+      ))}
+    </div>
   )
 }
 
@@ -97,11 +94,12 @@ export default function CadeauxNoelClient({ tuiles, special, moins50 }: { tuiles
   const lang = useLang()
   return (
     <main className="bg-white" style={{ fontFamily: font }}>
-      <div className="px-6 md:px-12 pt-16 pb-12">
-        <h1 id="titre" className="uppercase font-bold" style={{ fontSize: 'clamp(32px, 8vw, 120px)', letterSpacing: '-0.03em', lineHeight: 0.95 }}>
-          {t('Cadeaux de Noël', 'Christmas gifts', lang)}
+      <div className="relative px-6 md:px-12 pt-16 pb-12">
+        <Neige />
+        <h1 id="titre" className="relative uppercase font-bold" style={{ fontSize: 'clamp(32px, 8vw, 120px)', letterSpacing: '-0.03em', lineHeight: 0.95 }}>
+          Christmas gifts
         </h1>
-        <div className="mt-8"><Ecriture texte="May all your delulu come trululu" /></div>
+        <div className="relative mt-8"><Ecriture texte="May all your delulu come trululu" /></div>
       </div>
       <Defile titre={t('Nos plus beaux cadeaux', 'Our most beautiful gifts', lang)} tuiles={tuiles} lang={lang} />
       <Section titre={t('Special present for a special person', 'Special present for a special person', lang)} pieces={special} />

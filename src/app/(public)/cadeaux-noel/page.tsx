@@ -8,7 +8,7 @@ import CadeauxNoelClient, { type PieceCadeau, type TuileCadeau } from './Cadeaux
 export const revalidate = 3600
 
 export const metadata: Metadata = {
-  title: 'CADEAUX DE NOËL — Bijoux, sacs, foulards vintage et upcyclés',
+  title: 'CHRISTMAS GIFTS — Cadeaux de Noël vintage et upcyclés : bijoux, sacs, foulards',
   description: 'Des cadeaux uniques chinés ou upcyclés à Paris : bijoux, sacs, foulards, lunettes. Trésors à moins de 50 € et pièces d’exception. NOUVELLE RIVE, 8 rue des Ecouffes.',
   alternates: { canonical: 'https://www.nouvellerive.eu/cadeaux-noel' },
 }
