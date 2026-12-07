@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { getAllProduitsCached } from '@/lib/getAllProduitsCached'
 import { getTypeSlug, buildProduitSlug } from '@/lib/produitSlug'
 import { isMarqueLuxe } from '@/lib/marquesLuxe'
+import { getChineusesLiteCached } from '@/lib/getChineusesLiteCached'
 import CadeauxNoelClient, { type PieceCadeau, type TuileCadeau } from './CadeauxNoelClient'
 
 export const revalidate = 3600
@@ -18,7 +19,7 @@ const CADEAUX = new Set(['collier', 'bague', 'bracelet', 'boucles-d-oreilles', '
   'foulard', 'echarpe', 'sac', 'portefeuille', 'lunettes', 'ceinture', 'chapeau', 'gants', 'porte-briquet', 'accessoires', 'vase', 'bijou-de-cravates-et-foulards'])
 
 export default async function CadeauxNoelPage() {
-  let pieces: (PieceCadeau & { luxe: boolean })[] = []
+  let pieces: (PieceCadeau & { luxe: boolean; sku: string })[] = []
   let tuiles: TuileCadeau[] = []
   try {
     const all = await getAllProduitsCached()
@@ -48,6 +49,7 @@ export default async function CadeauxNoelPage() {
         href: '/' + buildProduitSlug({ id, ...p }) + '#titre',
         likes: Number(p.likesCount) || 0,
         luxe: isMarqueLuxe(p.marque),
+        sku: String(p.sku || ''),
       }))
       .sort((a, b) => b.likes - a.likes)
   } catch (err) {
@@ -55,5 +57,27 @@ export default async function CadeauxNoelPage() {
   }
   const special = pieces.filter(p => !p.luxe && p.prix >= 50 && p.prix <= 300).slice(0, 12)
   const moins50 = pieces.filter(p => p.prix < 50).slice(0, 12)
-  return <CadeauxNoelClient tuiles={tuiles} special={special} moins50={moins50} />
+  // « Special present » : comme les pièces fav de l'accueil, 2 blocs « vidéo + 6 pièces »,
+  // vidéo = celle de la chineuse d'une pièce du bloc (trigramme SKU, longest-match), 2 chineuses différentes.
+  const specialBlocs: { produits: PieceCadeau[]; video: string }[] = []
+  try {
+    const tris = (await getChineusesLiteCached())
+      .filter(c => c.trigramme && c.videos?.length)
+      .sort((a, b) => b.trigramme.length - a.trigramme.length)
+    const dejaPris = new Set<string>()
+    for (const bloc of [special.slice(0, 6), special.slice(6, 12)]) {
+      if (bloc.length === 0) continue
+      let video = ''
+      for (const p of bloc) {
+        const prefix = p.sku.match(/^[A-Za-z]+/)?.[0]?.toUpperCase()
+        const ch = prefix ? tris.find(c => prefix.startsWith(c.trigramme.toUpperCase())) : undefined
+        if (ch && !dejaPris.has(ch.trigramme)) { video = ch.videos[0]; dejaPris.add(ch.trigramme); break }
+      }
+      specialBlocs.push({ produits: bloc, video })
+    }
+  } catch (err) {
+    console.error('[cadeaux-noel] vidéos:', err)
+    if (special.length) specialBlocs.push({ produits: special.slice(0, 6), video: '' })
+  }
+  return <CadeauxNoelClient tuiles={tuiles} specialBlocs={specialBlocs} moins50={moins50} />
 }
