@@ -161,11 +161,11 @@ function Defile({ titre, tuiles, lang }: { titre: string; tuiles: TuileCadeau[];
       <div className="cadeaux-rangee overflow-hidden pb-12">
         <div className="cadeaux-piste">
           {serie.map((c, i) => (
-            <Link key={i} href={c.href} className="group shrink-0 w-[92vw] sm:w-[70vw] md:w-[55vw] px-6 flex flex-col items-center" aria-hidden={i >= tuiles.length} tabIndex={i >= tuiles.length ? -1 : undefined}>
+            <Link key={i} href={c.href} className="group shrink-0 w-[85vw] sm:w-[55vw] md:w-[42vw] px-6 flex flex-col items-center" aria-hidden={i >= tuiles.length} tabIndex={i >= tuiles.length ? -1 : undefined}>
               <div className="w-full aspect-square bg-white flex items-center justify-center overflow-hidden">
-                {c.image && <img src={getCloudinaryUrl(c.image, 500)} alt={t(c.fr, c.en, lang)} loading="lazy" className="w-full h-full object-contain scale-110 group-hover:scale-105 transition duration-500" />}
+                {c.image && <img src={getCloudinaryUrl(c.image, 500)} alt={t(c.fr, c.en, lang)} loading="lazy" className="w-[92%] h-[92%] object-contain group-hover:scale-105 transition duration-500" />}
               </div>
-              <span className="mt-6 px-8 py-3 rounded-full whitespace-nowrap group-hover:bg-black group-hover:text-white transition-colors" style={{ background: '#d9d9d9', fontSize: 'clamp(20px, 2.2vw, 30px)' }}>
+              <span className="mt-4 px-6 py-2 rounded-full whitespace-nowrap group-hover:bg-black group-hover:text-white transition-colors" style={{ background: '#d9d9d9', fontSize: '20px' }}>
                 {t(c.fr, c.en, lang)}
               </span>
             </Link>
