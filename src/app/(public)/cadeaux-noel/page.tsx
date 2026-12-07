@@ -18,8 +18,11 @@ export const metadata: Metadata = {
 const CADEAUX = new Set(['collier', 'bague', 'bracelet', 'boucles-d-oreilles', 'broche', 'broches', 'charms', 'earcuff', 'piercing',
   'foulard', 'echarpe', 'sac', 'portefeuille', 'lunettes', 'ceinture', 'chapeau', 'gants', 'porte-briquet', 'accessoires', 'vase', 'bijou-de-cravates-et-foulards'])
 
+// Special present : pièces choisies à la main (SKU), affichées en premier
+const SPECIAL_CHOISIES = ['IP160', 'IP175', 'IP133', 'STRC57', 'MAS19']
+
 export default async function CadeauxNoelPage() {
-  let pieces: (PieceCadeau & { luxe: boolean; sku: string })[] = []
+  let pieces: (PieceCadeau & { luxe: boolean; sku: string; categorie: string })[] = []
   let tuiles: TuileCadeau[] = []
   try {
     const all = await getAllProduitsCached()
@@ -50,13 +53,27 @@ export default async function CadeauxNoelPage() {
         likes: Number(p.likesCount) || 0,
         luxe: isMarqueLuxe(p.marque),
         sku: String(p.sku || ''),
+        categorie: String(p.categorie || ''),
       }))
       .sort((a, b) => b.likes - a.likes)
   } catch (err) {
     console.error('[cadeaux-noel] erreur:', err)
   }
-  const special = pieces.filter(p => !p.luxe && p.prix >= 50 && p.prix <= 300).slice(0, 12)
-  const moins50 = pieces.filter(p => p.prix < 50).slice(0, 12)
+  // Special present : pièces choisies en tête, puis complété auto (50–300 €, pas plus de 3 pièces par chineuse)
+  const choisies = SPECIAL_CHOISIES.map(sku => pieces.find(p => p.sku === sku)).filter((p): p is (typeof pieces)[number] => !!p)
+  const parChineuse = new Map<string, number>()
+  const trig = (sku: string) => sku.match(/^[A-Za-z]+/)?.[0]?.toUpperCase() || ''
+  choisies.forEach(p => parChineuse.set(trig(p.sku), (parChineuse.get(trig(p.sku)) || 0) + 1))
+  const auto = pieces.filter(p => {
+    if (p.luxe || p.prix < 50 || p.prix > 300 || choisies.includes(p)) return false
+    const n = parChineuse.get(trig(p.sku)) || 0
+    if (n >= 3) return false
+    parChineuse.set(trig(p.sku), n + 1)
+    return true
+  })
+  const special = [...choisies, ...auto].slice(0, 18)
+  const pepites = pieces.filter(p => p.prix < 20 && getTypeSlug(p.categorie) === 'porte-briquet')
+  const moins50 = pieces.filter(p => p.prix < 50 && !pepites.includes(p)).slice(0, 12)
   // « Special present » : comme les pièces fav de l'accueil, 2 blocs « vidéo + 6 pièces »,
   // vidéo = celle de la chineuse d'une pièce du bloc (trigramme SKU, longest-match), 2 chineuses différentes.
   const specialBlocs: { produits: PieceCadeau[]; video: string }[] = []
@@ -65,7 +82,7 @@ export default async function CadeauxNoelPage() {
       .filter(c => c.trigramme && c.videos?.length)
       .sort((a, b) => b.trigramme.length - a.trigramme.length)
     const dejaPris = new Set<string>()
-    for (const bloc of [special.slice(0, 6), special.slice(6, 12)]) {
+    for (const bloc of [special.slice(0, 6), special.slice(6, 12), special.slice(12, 18)]) {
       if (bloc.length === 0) continue
       let video = ''
       for (const p of bloc) {
@@ -79,5 +96,5 @@ export default async function CadeauxNoelPage() {
     console.error('[cadeaux-noel] vidéos:', err)
     if (special.length) specialBlocs.push({ produits: special.slice(0, 6), video: '' })
   }
-  return <CadeauxNoelClient tuiles={tuiles} specialBlocs={specialBlocs} moins50={moins50} />
+  return <CadeauxNoelClient tuiles={tuiles} specialBlocs={specialBlocs} moins50={moins50} pepites={pepites} />
 }

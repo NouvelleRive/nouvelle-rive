@@ -98,9 +98,9 @@ function SectionVideo({ titre, blocs }: { titre: string; blocs: { produits: Piec
         )}
         <div className="grid grid-cols-2">{tous.slice(4).map((p, i) => <CartePiece key={p.id} p={p} style={{ borderRight: i % 2 === 0 ? '1px solid #000' : undefined, borderBottom: '1px solid #000' }} />)}</div>
       </div>
-      {/* Ordi : vidéo (2 colonnes) + 6 pièces en 3×2, vidéo à gauche puis à droite */}
+      {/* Ordi : vidéo (2 colonnes) + 6 pièces en 3×2, vidéo à droite, puis à gauche, puis à droite */}
       {blocs.map((bloc, bi) => {
-        const droite = bi % 2 === 1
+        const droite = bi % 2 === 0
         return (
           <div key={bi} className="hidden md:grid grid-cols-5" style={{ borderBottom: '1px solid #000' }}>
             {bloc.video && (
@@ -127,7 +127,7 @@ function Section({ titre, pieces }: { titre: string; pieces: PieceCadeau[] }) {
   return (
     <section style={{ borderTop: '1px solid #000' }}>
       <h2 className="px-6 md:px-12 py-10 text-center uppercase font-bold" style={{ fontSize: 'clamp(18px, 2.2vw, 28px)', letterSpacing: '-0.01em' }}>{titre}</h2>
-      <div className="grid grid-cols-2 md:grid-cols-4" style={{ borderTop: '1px solid #000', borderLeft: '1px solid #000' }}>
+      <div className={`grid grid-cols-2 ${pieces.length <= 2 ? '' : 'md:grid-cols-4'}`} style={{ borderTop: '1px solid #000', borderLeft: '1px solid #000' }}>
         {pieces.map(p => (
           <Link key={p.id} href={p.href} className="group flex flex-col" style={{ borderRight: '1px solid #000', borderBottom: '1px solid #000' }}>
             <div className="aspect-square bg-white overflow-hidden">
@@ -176,7 +176,7 @@ function Defile({ titre, tuiles, lang }: { titre: string; tuiles: TuileCadeau[];
   )
 }
 
-export default function CadeauxNoelClient({ tuiles, specialBlocs, moins50 }: { tuiles: TuileCadeau[]; specialBlocs: { produits: PieceCadeau[]; video: string }[]; moins50: PieceCadeau[] }) {
+export default function CadeauxNoelClient({ tuiles, specialBlocs, moins50, pepites }: { tuiles: TuileCadeau[]; specialBlocs: { produits: PieceCadeau[]; video: string }[]; moins50: PieceCadeau[]; pepites: PieceCadeau[] }) {
   const lang = useLang()
   return (
     <main className="bg-white" style={{ fontFamily: font }}>
@@ -192,6 +192,7 @@ export default function CadeauxNoelClient({ tuiles, specialBlocs, moins50 }: { t
       </div>
       <SectionVideo titre={t('Special present for a special person', 'Special present for a special person', lang)} blocs={specialBlocs} />
       <Section titre={t('Trésors à moins de 50 €', 'Treasures under €50', lang)} pieces={moins50} />
+      <Section titre={t('Pépites à moins de 20 €', 'Little gems under €20', lang)} pieces={pepites} />
     </main>
   )
 }
