@@ -39,7 +39,7 @@ const CATEGORIES: HomeCategorie[] = [
   { slug: 'pull-gilet', fr: 'Pulls', en: 'Knitwear', image: 'https://nouvellerive.b-cdn.net/produits/detoured_1794062113414_9izm5u.png' },
   { slug: 'haut', fr: 'Hauts', en: 'Tops', image: 'https://nouvellerive.b-cdn.net/produits/conserved_1792052424676_tyi88z.png' },
   { slug: 'chemise', fr: 'Chemises', en: 'Shirts', image: 'https://nouvellerive.b-cdn.net/produits/conserved_1795008106964_4y5xit.png' },
-  { slug: 'pantalon', fr: 'Pantalons', en: 'Trousers', image: 'https://nouvellerive.b-cdn.net/produits/conserved_1791220682111_i81a9f.png' },
+  { slug: 'pantalon', fr: 'Pantalons', en: 'Trousers', image: 'https://nouvellerive.b-cdn.net/produits/detoured_1790616844392_t8q9dh.png' },
   { slug: 'jupe-short', fr: 'Jupes', en: 'Skirts', image: 'https://nouvellerive.b-cdn.net/produits/conserved_1795711567345_b5naaw.png' },
   { slug: 'sac', fr: 'Sacs', en: 'Bags', image: 'https://nouvellerive.b-cdn.net/produits/detoured_1790092740957_862txf.png' },
   { slug: 'chaussures', fr: 'Chaussures', en: 'Shoes', image: 'https://nouvellerive.b-cdn.net/produits/conserved_1791818745097_t5pswn.png' },
