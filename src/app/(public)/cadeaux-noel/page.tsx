@@ -29,7 +29,7 @@ export default async function CadeauxNoelPage() {
   try {
     const all = await getAllProduitsCached()
     // « Nos plus beaux cadeaux » : 5 tuiles, photo = une vraie pièce en vente qui correspond, clic = grille des pièces
-    tuiles = IDEES.map(i => ({ fr: i.fr, en: i.en, href: i.href || `/cadeaux-noel/${i.slug}#titre`, image: all.find(({ raw }) => enVente(raw) && i.filtre(raw))?.raw.imageUrls?.[0] || '' }))
+    tuiles = IDEES.map(i => ({ fr: i.fr, en: i.en, href: i.href || `/cadeaux-noel/${i.slug}#titre`, image: ((i.imageSku && all.find(({ id, raw }) => (raw.sku === i.imageSku || id === i.imageSku) && enVente(raw))) || all.find(({ raw }) => enVente(raw) && i.filtre(raw)))?.raw.imageUrls?.[0] || '' }))
     tous = all
       .filter(({ raw: p }) =>
         !p.vendu && (p.quantite ?? 1) > 0 && p.statut !== 'supprime' && p.statut !== 'retour' && !p.statutRecuperation &&
