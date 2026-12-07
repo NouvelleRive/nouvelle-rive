@@ -36,12 +36,12 @@ function Ecriture({ texte }: { texte: string }) {
 
 // Neige qui tombe (CSS pur, quelques flocons, ne bloque aucun clic)
 function Neige() {
-  const flocons = Array.from({ length: 40 }, (_, i) => i)
+  const flocons = Array.from({ length: 70 }, (_, i) => i)
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden" style={{ zIndex: 40 }}>
+    <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden" style={{ zIndex: 45 }}>
       <style>{`
         @keyframes noel-chute { from { transform: translateY(-20px) translateX(0) } to { transform: translateY(calc(100vh + 40px)) translateX(var(--x, 20px)) } }
-        .noel-flocon { position: absolute; top: -20px; color: #9ec3ff; animation: noel-chute linear infinite; }
+        .noel-flocon { position: absolute; top: -20px; color: #7fb0ff; animation: noel-chute linear infinite; }
         @keyframes noel-clignote { 50% { opacity: 0 } }
         .noel-curseur { animation: noel-clignote 1s steps(1) infinite; }
         @media (prefers-reduced-motion: reduce) { .noel-flocon { display: none } }

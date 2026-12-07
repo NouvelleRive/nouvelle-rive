@@ -1,0 +1,23 @@
+// Idées « Nos plus beaux cadeaux » : même filtre pour la photo de la tuile et pour la grille au clic.
+import { getTypeSlug } from '@/lib/produitSlug'
+import { isMarqueLuxe } from '@/lib/marquesLuxe'
+
+const nom = (p: any) => String(p.nom || '').toLowerCase()
+const marque = (p: any) => String(p.marque || '').toLowerCase()
+const FOURRURE = /\b(fourrures?|fur|furs|mink|vison|lapin|rabbit|renard|fox|astrakan|chinchilla|zibeline|mouton retourn[ée]|shearling)\b/i
+const estFourrure = (p: any) => FOURRURE.test(`${p.nom || ''} ${p.material || ''} ${p.matiere || ''} ${p.description || ''}`)
+const estPochette = (p: any) => /pochette|clutch/.test(nom(p))
+
+export type IdeeCadeau = { slug: string; fr: string; en: string; href?: string; filtre: (p: any) => boolean }
+
+export const IDEES: IdeeCadeau[] = [
+  { slug: 'foulard-hermes', fr: 'Un foulard Hermès', en: 'An Hermès scarf', href: '/foulard/hermes#titre', filtre: p => getTypeSlug(p.categorie) === 'foulard' && marque(p).includes('herm') },
+  { slug: 'trench-burberry', fr: 'Un trench Burberry', en: 'A Burberry trench', filtre: p => nom(p).includes('trench') && marque(p).includes('burberry') },
+  { slug: 'pochette-luxe', fr: 'Une pochette de luxe', en: 'A luxury clutch', filtre: p => estPochette(p) && isMarqueLuxe(p.marque) },
+  { slug: 'sac-luxe', fr: 'Un sac de luxe', en: 'A luxury bag', filtre: p => getTypeSlug(p.categorie) === 'sac' && isMarqueLuxe(p.marque) && !estPochette(p) },
+  { slug: 'fourrure', fr: 'Une fourrure', en: 'A fur', filtre: estFourrure },
+  { slug: 'lunettes-chanel', fr: 'Des lunettes Chanel', en: 'Chanel sunglasses', href: '/lunettes/chanel#titre', filtre: p => getTypeSlug(p.categorie) === 'lunettes' && marque(p).includes('chanel') },
+]
+
+export const enVente = (p: any) =>
+  !p.vendu && (p.quantite ?? 1) > 0 && p.statut !== 'supprime' && p.statut !== 'retour' && !p.statutRecuperation && p.hidden !== true && p.imageUrls?.[0]

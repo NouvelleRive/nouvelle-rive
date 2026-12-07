@@ -4,6 +4,7 @@ import { getAllProduitsCached } from '@/lib/getAllProduitsCached'
 import { getTypeSlug, buildProduitSlug } from '@/lib/produitSlug'
 import { isMarqueLuxe } from '@/lib/marquesLuxe'
 import { getChineusesLiteCached } from '@/lib/getChineusesLiteCached'
+import { IDEES, enVente } from './idees'
 import CadeauxNoelClient, { type PieceCadeau, type TuileCadeau } from './CadeauxNoelClient'
 
 export const revalidate = 3600
@@ -18,30 +19,21 @@ export const metadata: Metadata = {
 const CADEAUX = new Set(['collier', 'bague', 'bracelet', 'boucles-d-oreilles', 'broche', 'broches', 'charms', 'earcuff', 'piercing',
   'foulard', 'echarpe', 'sac', 'portefeuille', 'lunettes', 'ceinture', 'chapeau', 'gants', 'porte-briquet', 'accessoires', 'vase', 'bijou-de-cravates-et-foulards'])
 
-// Special present : pièces choisies à la main (SKU), affichées en premier
-const SPECIAL_CHOISIES = ['IP160', 'IP175', 'IP133', 'STRC57', 'MAS19']
+// Special present : pièces choisies à la main (SKU ou id), affichées en premier, quelle que soit leur catégorie
+const SPECIAL_CHOISIES = ['IP160', 'IP175', 'IP133', 'STRC57', 'MAS19',
+  'OKDgNiKTqkMgXfRGprqi' /* Louie BO Tête d'Orange */, 'TDO65' /* Nelly */, 'BrWMJ4mrJVl0faCk4BHm' /* Luna */, 'MACH32' /* maillot lacé */]
 
 export default async function CadeauxNoelPage() {
-  let pieces: (PieceCadeau & { luxe: boolean; sku: string; categorie: string })[] = []
+  let tous: (PieceCadeau & { luxe: boolean; sku: string; categorie: string })[] = []
   let tuiles: TuileCadeau[] = []
   try {
     const all = await getAllProduitsCached()
-    // « Nos plus beaux cadeaux » : 5 tuiles, photo = une vraie pièce en vente qui correspond
-    const enVente = all.filter(({ raw: p }) => !p.vendu && (p.quantite ?? 1) > 0 && p.statut !== 'supprime' && p.statut !== 'retour' && !p.statutRecuperation && p.hidden !== true && p.imageUrls?.[0])
-    const nom = (p: any) => String(p.nom || '').toLowerCase()
-    const marque = (p: any) => String(p.marque || '').toLowerCase()
-    const premiere = (f: (p: any) => boolean) => enVente.find(({ raw }) => f(raw))?.raw.imageUrls?.[0] || ''
-    tuiles = [
-      { fr: 'Un foulard Hermès', en: 'An Hermès scarf', href: '/foulard/hermes#titre', image: premiere(p => getTypeSlug(p.categorie) === 'foulard' && marque(p).includes('herm')) },
-      { fr: 'Un trench Burberry', en: 'A Burberry trench', href: '/les-iconiques/trench-burberry', image: premiere(p => nom(p).includes('trench') && marque(p).includes('burberry')) },
-      { fr: 'Une pochette de luxe', en: 'A luxury clutch', href: '/luxe#titre', image: premiere(p => nom(p).includes('pochette') && isMarqueLuxe(p.marque)) },
-      { fr: 'Un sac de luxe', en: 'A luxury bag', href: '/sac#titre', image: premiere(p => getTypeSlug(p.categorie) === 'sac' && isMarqueLuxe(p.marque) && !nom(p).includes('pochette')) },
-      { fr: 'Des lunettes Chanel', en: 'Chanel sunglasses', href: '/lunettes/chanel#titre', image: premiere(p => getTypeSlug(p.categorie) === 'lunettes' && marque(p).includes('chanel')) },
-    ]
-    pieces = all
+    // « Nos plus beaux cadeaux » : 5 tuiles, photo = une vraie pièce en vente qui correspond, clic = grille des pièces
+    tuiles = IDEES.map(i => ({ fr: i.fr, en: i.en, href: i.href || `/cadeaux-noel/${i.slug}#titre`, image: all.find(({ raw }) => enVente(raw) && i.filtre(raw))?.raw.imageUrls?.[0] || '' }))
+    tous = all
       .filter(({ raw: p }) =>
         !p.vendu && (p.quantite ?? 1) > 0 && p.statut !== 'supprime' && p.statut !== 'retour' && !p.statutRecuperation &&
-        p.hidden !== true && p.recu !== false && Number(p.prix) > 0 && p.imageUrls?.[0] && CADEAUX.has(getTypeSlug(p.categorie)))
+        p.hidden !== true && p.recu !== false && Number(p.prix) > 0 && p.imageUrls?.[0])
       .map(({ id, raw: p }) => ({
         id,
         nom: String(p.nom || '').replace(/^[A-Z]+\d+\s*[-–]\s*/i, '').replace(/^[A-Z]+\d+_[A-Z]+\d+\s*[-–]?\s*/i, ''),
@@ -59,8 +51,9 @@ export default async function CadeauxNoelPage() {
   } catch (err) {
     console.error('[cadeaux-noel] erreur:', err)
   }
+  const pieces = tous.filter(p => CADEAUX.has(p.categorie))
   // Special present : pièces choisies en tête, puis complété auto (50–300 €, pas plus de 3 pièces par chineuse)
-  const choisies = SPECIAL_CHOISIES.map(sku => pieces.find(p => p.sku === sku)).filter((p): p is (typeof pieces)[number] => !!p)
+  const choisies = SPECIAL_CHOISIES.map(c => tous.find(p => p.sku === c || p.id === c)).filter((p): p is (typeof tous)[number] => !!p)
   const parChineuse = new Map<string, number>()
   const trig = (sku: string) => sku.match(/^[A-Za-z]+/)?.[0]?.toUpperCase() || ''
   choisies.forEach(p => parChineuse.set(trig(p.sku), (parChineuse.get(trig(p.sku)) || 0) + 1))
@@ -73,7 +66,9 @@ export default async function CadeauxNoelPage() {
   })
   const special = [...choisies, ...auto].slice(0, 18)
   const pepites = pieces.filter(p => p.prix < 20 && p.categorie === 'porte-briquet')
-  const moins50 = pieces.filter(p => p.prix < 50 && !pepites.includes(p)).slice(0, 12)
+  // Trésors < 50 € : toutes les bagues That's not a ring (TNAR) d'abord, puis le reste (sans les briquets)
+  const tnar = pieces.filter(p => /^TNAR\d/i.test(p.sku) && p.prix < 50)
+  const moins50 = [...tnar, ...pieces.filter(p => p.prix < 50 && !pepites.includes(p) && !tnar.includes(p) && p.categorie !== 'porte-briquet').slice(0, 12)]
   // « Special present » : comme les pièces fav de l'accueil, 2 blocs « vidéo + 6 pièces »,
   // vidéo = celle de la chineuse d'une pièce du bloc (trigramme SKU, longest-match), 2 chineuses différentes.
   const specialBlocs: { produits: PieceCadeau[]; video: string }[] = []
