@@ -154,7 +154,6 @@ function Defile({ titre, tuiles, lang }: { titre: string; tuiles: TuileCadeau[];
       <style>{`
         @keyframes cadeaux-defile { from { transform: translateX(0) } to { transform: translateX(-50%) } }
         .cadeaux-piste { display: flex; width: max-content; animation: cadeaux-defile 80s linear infinite; }
-        .cadeaux-rangee:hover .cadeaux-piste { animation-play-state: paused; }
         @media (prefers-reduced-motion: reduce) { .cadeaux-piste { animation: none; } }
       `}</style>
       <h2 className="px-6 md:px-12 py-10 text-center uppercase font-bold" style={{ fontSize: 'clamp(18px, 2.2vw, 28px)', letterSpacing: '-0.01em' }}>{titre}</h2>
