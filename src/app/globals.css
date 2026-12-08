@@ -30,7 +30,3 @@
     font-size: 14px !important;
   }
 }
-
-/* Liens « …#titre » : on arrive avec le blanc au-dessus du titre visible (pas coupé sous la barre du haut) */
-#titre { scroll-margin-top: 120px; }
-@media (min-width: 768px) { #titre { scroll-margin-top: 140px; } }

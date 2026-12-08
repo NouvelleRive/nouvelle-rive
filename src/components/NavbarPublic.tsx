@@ -525,11 +525,11 @@ export default function NavbarPublic() {
         }
         /* Marge respirable au-dessus du titre quand on arrive via #titre */
         #titre {
-          scroll-margin-top: 40px;
+          scroll-margin-top: 120px;
         }
         @media (min-width: 768px) {
           #titre {
-            scroll-margin-top: 80px;
+            scroll-margin-top: 140px;
           }
         }
       `}</style>

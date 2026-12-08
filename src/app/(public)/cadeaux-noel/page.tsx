@@ -20,7 +20,7 @@ const CADEAUX = new Set(['collier', 'bague', 'bracelet', 'boucles-d-oreilles', '
   'foulard', 'echarpe', 'sac', 'portefeuille', 'lunettes', 'ceinture', 'chapeau', 'gants', 'porte-briquet', 'accessoires', 'vase', 'bijou-de-cravates-et-foulards'])
 
 // Special present : pièces choisies à la main (SKU ou id), affichées en premier, quelle que soit leur catégorie
-const SPECIAL_CHOISIES = ['IP160', 'IP175', 'IP133', 'STRC57', 'MAS19',
+const SPECIAL_CHOISIES = ['IP160', 'IP175', 'IP133', 'STRC67' /* Scrunchie marron */, 'MAS19',
   'OKDgNiKTqkMgXfRGprqi' /* Louie BO Tête d'Orange */, 'TDO65' /* Nelly */, 'BrWMJ4mrJVl0faCk4BHm' /* Luna */, 'MACH32' /* maillot lacé */]
 
 export default async function CadeauxNoelPage() {
@@ -57,8 +57,13 @@ export default async function CadeauxNoelPage() {
   const parChineuse = new Map<string, number>()
   const trig = (sku: string) => sku.match(/^[A-Za-z]+/)?.[0]?.toUpperCase() || ''
   choisies.forEach(p => parChineuse.set(trig(p.sku), (parChineuse.get(trig(p.sku)) || 0) + 1))
+  // Pas de doublons de modèle (un seul Plaid bag…) et pas d'autre Scrunchie que celui choisi
+  const modeles = new Set(choisies.map(p => p.nom.toLowerCase().trim()))
   const auto = pieces.filter(p => {
     if (p.luxe || p.prix < 50 || p.prix > 300 || choisies.includes(p)) return false
+    const modele = p.nom.toLowerCase().trim()
+    if (modeles.has(modele) || /scrunch/i.test(modele)) return false
+    modeles.add(modele)
     const n = parChineuse.get(trig(p.sku)) || 0
     if (n >= 3) return false
     parChineuse.set(trig(p.sku), n + 1)
