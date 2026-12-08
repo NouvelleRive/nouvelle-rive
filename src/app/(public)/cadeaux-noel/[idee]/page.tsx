@@ -35,7 +35,7 @@ export default async function IdeePage({ params }: { params: Promise<{ idee: str
     <div className="min-h-screen bg-white" style={{ fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif' }}>
       <TitreIdee fr={idee.fr} en={idee.en} />
       <div className="w-full border-t border-black" />
-      <ProductGrid produits={produits} columns={produits.length <= 2 ? 2 : 3} showFilters={produits.length > 6} emphasizeBrand />
+      <ProductGrid produits={produits} columns={idee.grand || produits.length <= 2 ? 2 : 3} showFilters={produits.length > 6} emphasizeBrand />
     </div>
   )
 }
