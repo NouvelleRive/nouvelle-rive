@@ -53,25 +53,10 @@ export default async function CadeauxNoelPage() {
     console.error('[cadeaux-noel] erreur:', err)
   }
   const pieces = tous.filter(p => CADEAUX.has(p.categorie))
-  // Special present : pièces choisies en tête, puis complété auto (50–300 €, pas plus de 3 pièces par chineuse)
   const choisies = SPECIAL_CHOISIES.map(c => tous.find(p => p.sku === c || p.id === c)).filter((p): p is (typeof tous)[number] => !!p)
-  const parChineuse = new Map<string, number>()
-  const trig = (sku: string) => sku.match(/^[A-Za-z]+/)?.[0]?.toUpperCase() || ''
-  choisies.forEach(p => parChineuse.set(trig(p.sku), (parChineuse.get(trig(p.sku)) || 0) + 1))
-  // Pas de doublons de modèle (un seul Plaid bag, franges ou perles…) et pas d'autre Scrunchie que celui choisi
-  const modeles = new Set(choisies.map(p => p.nom.toLowerCase().trim()))
-  const auto = pieces.filter(p => {
-    if (p.luxe || p.prix < 50 || p.prix > 300 || choisies.includes(p)) return false
-    const modele = p.nom.toLowerCase().trim()
-    if (modeles.has(modele) || /scrunch/i.test(modele)) return false
-    if (/plaid/i.test(modele)) { if (modeles.has('plaid')) return false; modeles.add('plaid') }
-    modeles.add(modele)
-    const n = parChineuse.get(trig(p.sku)) || 0
-    if (n >= 3) return false
-    parChineuse.set(trig(p.sku), n + 1)
-    return true
-  })
-  const special = [...choisies, ...auto].slice(0, 24)
+  // Uniquement les pièces choisies, 3 blocs de 6 ; les suivantes de la liste servent de réserve si des pièces se vendent
+  // Mélangées (nouvel ordre à chaque régénération de la page)
+  const special = choisies.slice(0, 18).map(p => ({ p, r: Math.random() })).sort((a, b) => a.r - b.r).map(x => x.p)
   const pepites = pieces.filter(p => p.prix < 20 && p.categorie === 'porte-briquet')
   // Trésors < 50 € : toutes les bagues That's not a ring (TNAR) d'abord, puis le reste (sans les briquets)
   const tnar = pieces.filter(p => /^TNAR\d/i.test(p.sku) && p.prix < 50)
@@ -84,7 +69,7 @@ export default async function CadeauxNoelPage() {
       .filter(c => c.trigramme && c.videos?.length)
       .sort((a, b) => b.trigramme.length - a.trigramme.length)
     const dejaPris = new Set<string>()
-    for (const bloc of [special.slice(0, 6), special.slice(6, 12), special.slice(12, 18), special.slice(18, 24)]) {
+    for (const bloc of [special.slice(0, 6), special.slice(6, 12), special.slice(12, 18)]) {
       if (bloc.length === 0) continue
       let video = ''
       for (const p of bloc) {
