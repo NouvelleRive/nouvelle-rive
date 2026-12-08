@@ -221,7 +221,7 @@ export default function ProduitClient({
     <>
     <div id="titre" className="flex flex-col lg:flex-row bg-white" style={{ fontFamily: fontHelvetica, minHeight: 'calc(100vh - 80px)' }}>
       {/* LEFT: Photos */}
-      <div className="w-full lg:w-1/2 lg:h-screen lg:overflow-y-auto lg:sticky lg:top-0" style={{ borderRight: '1px solid #000' }}>
+      <div className="w-full lg:w-1/2 lg:max-h-screen lg:self-start lg:overflow-y-auto lg:sticky lg:top-0" style={{ borderRight: '1px solid #000' }}>
         {allImages.length > 0 ? (
           <>
             <div className="flex flex-col">
