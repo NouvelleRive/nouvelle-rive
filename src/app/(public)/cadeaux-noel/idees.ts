@@ -4,7 +4,7 @@ import { isMarqueLuxe } from '@/lib/marquesLuxe'
 
 const nom = (p: any) => String(p.nom || '').toLowerCase()
 const marque = (p: any) => String(p.marque || '').toLowerCase()
-const FOURRURE = /\b(fourrures?|fur|furs|mink|vison|lapin|rabbit|renard|fox|astrakan|chinchilla|zibeline|mouton retourn[ée]|shearling)\b/i
+const FOURRURE = /\b(fourrures?|fur|furs|mink|vison|lapin|rabbit|renard|fox|astrakan|chinchilla|zibeline|mouton retourn[ée]|shearling|poney|pony)\b/i
 const estFourrure = (p: any) => FOURRURE.test(`${p.nom || ''} ${p.material || ''} ${p.matiere || ''} ${p.description || ''}`)
 const estPochette = (p: any) => /pochette|clutch/.test(nom(p))
 
