@@ -25,7 +25,7 @@ const SPECIAL_CHOISIES = ['IP160', 'IP175', 'IP133', 'STRC67' /* Scrunchie marro
   'MIS207', 'SOI238', 'MIS211' /* Roberto Cavalli pantalon, robe, chemise tigre */, 'NAN597' /* Neck bow top SM */, 'NAN610' /* Cape shearling SM */, 'NAN611' /* Fausse fourrure crop pois SM */, 'MACH53', 'MACH60' /* vestes rework */, 'AGE260' /* blazer Jane gris */, 'KIS12' /* corset rose Kissa */]
 
 // Trésors < 50 € : pièces retirées à la main (marque + nom)
-const EXCLUS_MOINS50 = [/nike.*short|short.*nike/i, /pull.*daisy|daisy.*pull/i]
+const EXCLUS_MOINS50 = [/nike.*short|short.*nike/i, /pull.*daisy|daisy.*pull/i, /nike.*polo|polo.*nike/i]
 
 export default async function CadeauxNoelPage() {
   let tous: (PieceCadeau & { luxe: boolean; sku: string; categorie: string })[] = []
