@@ -22,7 +22,7 @@ const CADEAUX = new Set(['collier', 'bague', 'bracelet', 'boucles-d-oreilles', '
 // Special present : pièces choisies à la main (SKU ou id), affichées en premier, quelle que soit leur catégorie
 const SPECIAL_CHOISIES = ['IP160', 'IP175', 'IP133', 'STRC67' /* Scrunchie marron */, 'MAS19',
   'OKDgNiKTqkMgXfRGprqi' /* Louie BO Tête d'Orange */, 'TDO65' /* Nelly */, 'BrWMJ4mrJVl0faCk4BHm' /* Luna */, 'MACH32' /* maillot lacé */,
-  'MIS207', 'SOI238', 'MIS211' /* Roberto Cavalli pantalon, robe, chemise tigre */, 'NAN597' /* Neck bow top SM */, 'NAN610' /* Cape shearling SM */, 'NAN611' /* Fausse fourrure crop pois SM */]
+  'MIS207', 'SOI238', 'MIS211' /* Roberto Cavalli pantalon, robe, chemise tigre */, 'NAN597' /* Neck bow top SM */, 'NAN610' /* Cape shearling SM */, 'NAN611' /* Fausse fourrure crop pois SM */, 'MACH53', 'MACH60' /* vestes rework */]
 
 export default async function CadeauxNoelPage() {
   let tous: (PieceCadeau & { luxe: boolean; sku: string; categorie: string })[] = []
