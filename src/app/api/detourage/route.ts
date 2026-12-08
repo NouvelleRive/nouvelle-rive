@@ -74,8 +74,21 @@
           sharpInstance = sharpInstance.rotate(rotation)
         }
 
+        // Upload brut avant PhotoEditor (uploadOnly seul) : on garde le ratio
+        // d'origine, SANS bandes blanches. Sinon le recadrage "cover" de
+        // l'éditeur part d'un carré déjà bordé de blanc et les bandes restent
+        // incrustées dans la photo finale (bug AIM357). Le carré est fait
+        // ensuite par l'éditeur (crop cover ou détourage).
+        const isTempBrut = uploadOnly === true && skipDetourage !== true && mode !== 'erased'
+
         let finalBuffer: Buffer
-        if (isNonDetoured) {
+        if (isTempBrut) {
+          finalBuffer = await sharpInstance
+            .resize(1600, 1600, { fit: 'inside', withoutEnlargement: true })
+            .flatten({ background: { r: 255, g: 255, b: 255 } })
+            .png({ quality: 90 })
+            .toBuffer()
+        } else if (isNonDetoured) {
           finalBuffer = await sharpInstance
             .resize(1200, 1200, { fit: 'cover', position: 'centre' })
             .flatten({ background: { r: 255, g: 255, b: 255 } })

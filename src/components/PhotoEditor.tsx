@@ -384,10 +384,20 @@
       const hasOffset = offset.x !== 0 || offset.y !== 0
       const hasZoom = zoom !== 1
 
-      // Si aucune transformation, on garde l'URL détourée telle quelle
+      // Si aucune transformation ET image déjà carrée, on garde l'URL telle quelle.
+      // (Une photo brute non carrée passe par le canvas ci-dessous → carré blanc.)
       if (totalRot === 0 && !hasOffset && !hasZoom) {
-        onConfirm(processedUrl)
-        return
+        const carree = await new Promise<boolean>((resolve) => {
+          const probe = new Image()
+          probe.crossOrigin = 'anonymous'
+          probe.onload = () => resolve(probe.naturalWidth === probe.naturalHeight)
+          probe.onerror = () => resolve(true)
+          probe.src = processedUrl
+        })
+        if (carree) {
+          onConfirm(processedUrl)
+          return
+        }
       }
 
       const container = previewContainerRef.current
