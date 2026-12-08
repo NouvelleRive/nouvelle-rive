@@ -11,7 +11,7 @@ const estPochette = (p: any) => /pochette|clutch/.test(nom(p))
 export type IdeeCadeau = { slug: string; fr: string; en: string; href?: string; imageSku?: string; grand?: boolean; filtre: (p: any) => boolean }
 
 // « Une pièce de créateur » : pièces choisies à la main (SKU), affichées en grand au clic
-const PIECES_CREATEUR = ['PS294', 'PS264', 'MIS207', 'SOI238', 'PS268', 'PS289', 'CAM256', 'CAM243', 'CAM249', 'BOU270', 'NR762']
+const PIECES_CREATEUR = ['PS294', 'PS264', 'MIS207', 'SOI238', 'PS268', 'PS289', 'CAM256', 'CAM243', 'CAM249', 'BOU270', 'NR762', 'PS319', 'MIS211']
 
 export const IDEES: IdeeCadeau[] = [
   { slug: 'foulard-hermes', fr: 'Un foulard Hermès', en: 'An Hermès scarf', href: '/foulard/hermes#titre', imageSku: 'DTGG8dkvQYFNc2soQgIj' /* carré Égypte */, filtre: p => getTypeSlug(p.categorie) === 'foulard' && marque(p).includes('herm') },
