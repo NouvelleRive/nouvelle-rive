@@ -24,6 +24,9 @@ const SPECIAL_CHOISIES = ['IP160', 'IP175', 'IP133', 'STRC67' /* Scrunchie marro
   'OKDgNiKTqkMgXfRGprqi' /* Louie BO Tête d'Orange */, 'TDO65' /* Nelly */, 'BrWMJ4mrJVl0faCk4BHm' /* Luna */, 'MACH32' /* maillot lacé */,
   'MIS207', 'SOI238', 'MIS211' /* Roberto Cavalli pantalon, robe, chemise tigre */, 'NAN597' /* Neck bow top SM */, 'NAN610' /* Cape shearling SM */, 'NAN611' /* Fausse fourrure crop pois SM */, 'MACH53', 'MACH60' /* vestes rework */, 'AGE260' /* blazer Jane gris */, 'KIS12' /* corset rose Kissa */]
 
+// Trésors < 50 € : pièces retirées à la main (marque + nom)
+const EXCLUS_MOINS50 = [/nike.*short|short.*nike/i, /pull.*daisy|daisy.*pull/i]
+
 export default async function CadeauxNoelPage() {
   let tous: (PieceCadeau & { luxe: boolean; sku: string; categorie: string })[] = []
   let tuiles: TuileCadeau[] = []
@@ -61,7 +64,7 @@ export default async function CadeauxNoelPage() {
   // Trésors < 50 € : toutes les bagues That's not a ring (TNAR) d'abord, puis le reste (sans les briquets)
   const tnar = pieces.filter(p => /^TNAR\d/i.test(p.sku) && p.prix < 50)
   // + les pièces < 50 € les plus likées, vêtements compris (pas que les accessoires), puis tout mélangé
-  const moins50 = [...tnar, ...tous.filter(p => p.prix < 50 && !tnar.includes(p) && p.categorie !== 'porte-briquet' && !(/nike/i.test(`${p.marque} ${p.nom}`) && /short/i.test(p.nom))).slice(0, 24)]
+  const moins50 = [...tnar, ...tous.filter(p => p.prix < 50 && !tnar.includes(p) && p.categorie !== 'porte-briquet' && !EXCLUS_MOINS50.some(r => r.test(`${p.marque} ${p.nom}`))).slice(0, 24)]
     .map(p => ({ p, r: Math.random() })).sort((a, b) => a.r - b.r).map(x => x.p)
   // « Special present » : comme les pièces fav de l'accueil, 2 blocs « vidéo + 6 pièces »,
   // vidéo = celle de la chineuse d'une pièce du bloc (trigramme SKU, longest-match), 2 chineuses différentes.
