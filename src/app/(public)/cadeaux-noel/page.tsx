@@ -22,7 +22,7 @@ const CADEAUX = new Set(['collier', 'bague', 'bracelet', 'boucles-d-oreilles', '
 // Special present : pièces choisies à la main (SKU ou id), affichées en premier, quelle que soit leur catégorie
 const SPECIAL_CHOISIES = ['IP160', 'IP175', 'IP133', 'STRC67' /* Scrunchie marron */, 'MAS19',
   'OKDgNiKTqkMgXfRGprqi' /* Louie BO Tête d'Orange */, 'TDO65' /* Nelly */, 'BrWMJ4mrJVl0faCk4BHm' /* Luna */, 'MACH32' /* maillot lacé */,
-  'MIS207', 'SOI238', 'MIS211' /* Roberto Cavalli pantalon, robe, chemise tigre */, 'NAN597' /* Neck bow top SM */, 'NAN610' /* Cape shearling SM */, 'NAN611' /* Fausse fourrure crop pois SM */, 'MACH53', 'MACH60' /* vestes rework */, 'AGE260' /* blazer Jane gris */]
+  'MIS207', 'SOI238', 'MIS211' /* Roberto Cavalli pantalon, robe, chemise tigre */, 'NAN597' /* Neck bow top SM */, 'NAN610' /* Cape shearling SM */, 'NAN611' /* Fausse fourrure crop pois SM */, 'MACH53', 'MACH60' /* vestes rework */, 'AGE260' /* blazer Jane gris */, 'KIS12' /* corset rose Kissa */]
 
 export default async function CadeauxNoelPage() {
   let tous: (PieceCadeau & { luxe: boolean; sku: string; categorie: string })[] = []
@@ -71,7 +71,7 @@ export default async function CadeauxNoelPage() {
     parChineuse.set(trig(p.sku), n + 1)
     return true
   })
-  const special = [...choisies, ...auto].slice(0, 18)
+  const special = [...choisies, ...auto].slice(0, 24)
   const pepites = pieces.filter(p => p.prix < 20 && p.categorie === 'porte-briquet')
   // Trésors < 50 € : toutes les bagues That's not a ring (TNAR) d'abord, puis le reste (sans les briquets)
   const tnar = pieces.filter(p => /^TNAR\d/i.test(p.sku) && p.prix < 50)
@@ -84,7 +84,7 @@ export default async function CadeauxNoelPage() {
       .filter(c => c.trigramme && c.videos?.length)
       .sort((a, b) => b.trigramme.length - a.trigramme.length)
     const dejaPris = new Set<string>()
-    for (const bloc of [special.slice(0, 6), special.slice(6, 12), special.slice(12, 18)]) {
+    for (const bloc of [special.slice(0, 6), special.slice(6, 12), special.slice(12, 18), special.slice(18, 24)]) {
       if (bloc.length === 0) continue
       let video = ''
       for (const p of bloc) {
