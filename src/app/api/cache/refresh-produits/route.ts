@@ -39,6 +39,7 @@ const STATIC_PATHS = [
   '/homme',
   '/accessoires',
   '/luxe',
+  '/cadeaux-noel',
 ]
 
 export async function POST(req: NextRequest) {
@@ -95,6 +96,7 @@ export async function POST(req: NextRequest) {
     for (const p of paths) {
       try { revalidatePath(p) } catch { /* best effort */ }
     }
+    try { revalidatePath('/cadeaux-noel/[idee]', 'page') } catch { /* best effort */ }
 
     return NextResponse.json({ success: true, patched, count: ids.length, revalidated: paths.length })
   } catch (e: any) {
