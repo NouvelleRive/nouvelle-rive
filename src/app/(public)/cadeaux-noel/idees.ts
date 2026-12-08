@@ -20,6 +20,8 @@ export const IDEES: IdeeCadeau[] = [
   { slug: 'sac-luxe', fr: 'Un sac de luxe', en: 'A luxury bag', imageSku: 'PS242' /* Dior Book Tote rose */, filtre: p => getTypeSlug(p.categorie) === 'sac' && isMarqueLuxe(p.marque) && !estPochette(p) },
   { slug: 'fourrure', fr: 'Une fourrure', en: 'A fur', imageSku: 'SOI248' /* manteau vison blanc */, filtre: estFourrure },
   { slug: 'piece-createur', fr: 'Une pièce de créateur', en: 'A designer piece', imageSku: 'PS294', grand: true, filtre: p => PIECES_CREATEUR.includes(String(p.sku || '').toUpperCase()) },
+  // Toutes les pièces MAKI (SKU MAK…, y compris MAKCHA / MAKDIO…)
+  { slug: 'lunettes-designer', fr: 'Des lunettes de designer', en: 'Designer sunglasses', filtre: p => /^MAK/i.test(String(p.sku || '')) },
   { slug: 'lunettes-chanel', fr: 'Des lunettes Chanel', en: 'Chanel sunglasses', href: '/lunettes/chanel#titre', filtre: p => getTypeSlug(p.categorie) === 'lunettes' && marque(p).includes('chanel') },
 ]
 
