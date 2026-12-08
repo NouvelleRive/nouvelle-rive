@@ -61,7 +61,7 @@ export default async function CadeauxNoelPage() {
   // Trésors < 50 € : toutes les bagues That's not a ring (TNAR) d'abord, puis le reste (sans les briquets)
   const tnar = pieces.filter(p => /^TNAR\d/i.test(p.sku) && p.prix < 50)
   // + les pièces < 50 € les plus likées, vêtements compris (pas que les accessoires), puis tout mélangé
-  const moins50 = [...tnar, ...tous.filter(p => p.prix < 50 && !tnar.includes(p) && p.categorie !== 'porte-briquet').slice(0, 24)]
+  const moins50 = [...tnar, ...tous.filter(p => p.prix < 50 && !tnar.includes(p) && p.categorie !== 'porte-briquet' && !(/nike/i.test(`${p.marque} ${p.nom}`) && /short/i.test(p.nom))).slice(0, 24)]
     .map(p => ({ p, r: Math.random() })).sort((a, b) => a.r - b.r).map(x => x.p)
   // « Special present » : comme les pièces fav de l'accueil, 2 blocs « vidéo + 6 pièces »,
   // vidéo = celle de la chineuse d'une pièce du bloc (trigramme SKU, longest-match), 2 chineuses différentes.
