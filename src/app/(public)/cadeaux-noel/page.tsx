@@ -57,12 +57,13 @@ export default async function CadeauxNoelPage() {
   const parChineuse = new Map<string, number>()
   const trig = (sku: string) => sku.match(/^[A-Za-z]+/)?.[0]?.toUpperCase() || ''
   choisies.forEach(p => parChineuse.set(trig(p.sku), (parChineuse.get(trig(p.sku)) || 0) + 1))
-  // Pas de doublons de modèle (un seul Plaid bag…) et pas d'autre Scrunchie que celui choisi
+  // Pas de doublons de modèle (un seul Plaid bag, franges ou perles…) et pas d'autre Scrunchie que celui choisi
   const modeles = new Set(choisies.map(p => p.nom.toLowerCase().trim()))
   const auto = pieces.filter(p => {
     if (p.luxe || p.prix < 50 || p.prix > 300 || choisies.includes(p)) return false
     const modele = p.nom.toLowerCase().trim()
     if (modeles.has(modele) || /scrunch/i.test(modele)) return false
+    if (/plaid/i.test(modele)) { if (modeles.has('plaid')) return false; modeles.add('plaid') }
     modeles.add(modele)
     const n = parChineuse.get(trig(p.sku)) || 0
     if (n >= 3) return false
