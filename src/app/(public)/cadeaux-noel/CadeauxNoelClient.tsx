@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLang, t } from '@/lib/i18n'
 import { getCloudinaryUrl } from '@/lib/cloudinary'
 import PrixBlackWeek, { BadgeBlackWeek } from '@/components/PrixBlackWeek'
@@ -146,20 +146,46 @@ function Section({ titre, pieces }: { titre: string; pieces: PieceCadeau[] }) {
   )
 }
 
-// Tuiles qui défilent en boucle (fond blanc, photo + pastille grise), comme les catégories de l'accueil
+// Tuiles qui défilent en boucle (fond blanc, photo + pastille grise), comme les catégories de l'accueil.
+// Défilement piloté en JS pour que les flèches puissent l'accélérer (dans un sens ou dans l'autre).
 function Defile({ titre, tuiles, lang }: { titre: string; tuiles: TuileCadeau[]; lang: 'fr' | 'en' }) {
+  const piste = useRef<HTMLDivElement>(null)
+  const pos = useRef(0)
+  const reste = useRef(0) // distance supplémentaire à parcourir (flèches), consommée en douceur
+  useEffect(() => {
+    const el = piste.current
+    if (!el) return
+    const calme = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    let raf = 0
+    let avant = performance.now()
+    const tick = (now: number) => {
+      const dt = Math.min(now - avant, 100)
+      avant = now
+      const moitie = el.scrollWidth / 2
+      if (moitie > 0) {
+        const base = calme ? 0 : (moitie / 80000) * dt // un tour en 80 s
+        const pas = reste.current * Math.min(1, dt / 120)
+        reste.current -= pas
+        pos.current = (((pos.current + base + pas) % moitie) + moitie) % moitie
+        el.style.transform = `translateX(${-pos.current}px)`
+      }
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [])
   if (tuiles.length === 0) return null
   const serie = [...tuiles, ...tuiles, ...tuiles, ...tuiles]
+  const pousser = (sens: 1 | -1) => {
+    const tuile = piste.current?.firstElementChild as HTMLElement | null
+    reste.current += sens * (tuile?.offsetWidth || 300) * 2
+  }
+  const fleche = 'w-11 h-11 rounded-full flex items-center justify-center hover:bg-black hover:text-white transition-colors'
   return (
     <section style={{ borderTop: '1px solid #000' }}>
-      <style>{`
-        @keyframes cadeaux-defile { from { transform: translateX(0) } to { transform: translateX(-50%) } }
-        .cadeaux-piste { display: flex; width: max-content; animation: cadeaux-defile 80s linear infinite; }
-        @media (prefers-reduced-motion: reduce) { .cadeaux-piste { animation: none; } }
-      `}</style>
       <h2 className="px-6 md:px-12 py-10 text-center uppercase font-bold" style={{ fontSize: 'clamp(18px, 2.2vw, 28px)', letterSpacing: '-0.01em' }}>{titre}</h2>
-      <div className="cadeaux-rangee overflow-hidden pb-12">
-        <div className="cadeaux-piste">
+      <div className="overflow-hidden">
+        <div ref={piste} className="flex w-max" style={{ willChange: 'transform' }}>
           {serie.map((c, i) => (
             <Link key={i} href={c.href} className="group shrink-0 w-[62vw] sm:w-[42vw] md:w-[30vw] px-1 flex flex-col items-center" aria-hidden={i >= tuiles.length} tabIndex={i >= tuiles.length ? -1 : undefined}>
               <div className="w-full aspect-square bg-white flex items-center justify-center overflow-hidden">
@@ -171,6 +197,10 @@ function Defile({ titre, tuiles, lang }: { titre: string; tuiles: TuileCadeau[];
             </Link>
           ))}
         </div>
+      </div>
+      <div className="flex justify-center gap-4 pt-6 pb-10">
+        <button type="button" onClick={() => pousser(-1)} aria-label={t('Précédent', 'Previous', lang)} className={fleche} style={{ border: '1px solid #000', fontSize: '18px' }}>←</button>
+        <button type="button" onClick={() => pousser(1)} aria-label={t('Suivant', 'Next', lang)} className={fleche} style={{ border: '1px solid #000', fontSize: '18px' }}>→</button>
       </div>
     </section>
   )
