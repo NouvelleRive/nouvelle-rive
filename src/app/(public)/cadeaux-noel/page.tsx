@@ -61,17 +61,15 @@ export default async function CadeauxNoelPage() {
   // Mélangées (nouvel ordre à chaque régénération de la page)
   const special = choisies.slice(0, 18).map(p => ({ p, r: Math.random() })).sort((a, b) => a.r - b.r).map(x => x.p)
   const pepites = pieces.filter(p => p.prix < 20 && p.categorie === 'porte-briquet')
-  // Trésors < 50 € : toutes les bagues That's not a ring (TNAR) d'abord, puis le reste (sans les briquets)
-  const tnar = pieces.filter(p => /^TNAR\d/i.test(p.sku) && p.prix < 50)
-  // + les pièces < 50 € les plus likées, vêtements compris (pas que les accessoires), puis tout mélangé
-  const moins50 = [...tnar, ...tous.filter(p => p.prix < 50 && !tnar.includes(p) && p.categorie !== 'porte-briquet' && !EXCLUS_MOINS50.some(r => r.test(`${p.marque} ${p.nom}`))).slice(0, 24)]
-
-  // Mélangés, en alternance : un bijou, une autre pièce (vêtement, accessoire), un bijou…
+  // Trésors < 50 € (sans briquets ni pièces exclues) : 12 bagues That's not a ring au hasard + les bijoux < 50 € les plus likés,
+  // en alternance avec autant de vêtements / accessoires < 50 €, le tout mélangé
   const melange = <T,>(l: T[]) => l.map(p => ({ p, r: Math.random() })).sort((a, b) => a.r - b.r).map(x => x.p)
   const BIJOUX = new Set(['collier', 'bague', 'bracelet', 'boucles-d-oreilles', 'broche', 'broches', 'charms', 'earcuff', 'piercing'])
-  const bijoux50 = melange(moins50.filter(p => BIJOUX.has(p.categorie)))
-  const autres50 = melange(tous.filter(p => p.prix < 50 && !BIJOUX.has(p.categorie) && p.categorie !== 'porte-briquet' && !EXCLUS_MOINS50.some(r => r.test(`${p.marque} ${p.nom}`))).slice(0, bijoux50.length))
-  const moins50Alterne = Array.from({ length: Math.max(bijoux50.length, autres50.length) }, (_, i) => [bijoux50[i], autres50[i]]).flat().filter((p): p is (typeof moins50)[number] => !!p)
+  const ok50 = tous.filter(p => p.prix < 50 && p.categorie !== 'porte-briquet' && !EXCLUS_MOINS50.some(r => r.test(`${p.marque} ${p.nom}`)))
+  const tnar = melange(ok50.filter(p => /^TNAR\d/i.test(p.sku))).slice(0, 12)
+  const bijoux50 = melange([...tnar, ...ok50.filter(p => BIJOUX.has(p.categorie) && !/^TNAR\d/i.test(p.sku)).slice(0, 12)])
+  const autres50 = melange(ok50.filter(p => !BIJOUX.has(p.categorie)).slice(0, bijoux50.length))
+  const moins50 = Array.from({ length: Math.max(bijoux50.length, autres50.length) }, (_, i) => [bijoux50[i], autres50[i]]).flat().filter((p): p is (typeof ok50)[number] => !!p)
   // « Special present » : comme les pièces fav de l'accueil, 2 blocs « vidéo + 6 pièces »,
   // vidéo = celle de la chineuse d'une pièce du bloc (trigramme SKU, longest-match), 2 chineuses différentes.
   const specialBlocs: { produits: PieceCadeau[]; video: string }[] = []
@@ -94,5 +92,5 @@ export default async function CadeauxNoelPage() {
     console.error('[cadeaux-noel] vidéos:', err)
     if (special.length) specialBlocs.push({ produits: special.slice(0, 6), video: '' })
   }
-  return <CadeauxNoelClient tuiles={tuiles} specialBlocs={specialBlocs} moins50={moins50Alterne} pepites={pepites} />
+  return <CadeauxNoelClient tuiles={tuiles} specialBlocs={specialBlocs} moins50={moins50} pepites={pepites} />
 }
