@@ -750,7 +750,8 @@ async function compressImage(file: File): Promise<string> {
           setUploadingCount(c => c - 1)
         }
       } else if (type === 'details') {
-        // Upload brut puis ouvrir PhotoEditor en mode crop pour cadrer le carré
+        // Photo de détail : recadrage carré automatique côté serveur (cover 1200),
+        // sans passer par l'éditeur. Recadrage manuel toujours possible après coup.
         try {
           setUploadingCount(c => c + 1)
           const base64 = await compressImage(file)
@@ -758,7 +759,7 @@ async function compressImage(file: File): Promise<string> {
           const response = await fetch('/api/detourage', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ base64, uploadOnly: true })
+            body: JSON.stringify({ base64, uploadOnly: true, skipDetourage: true })
           })
           const data = await response.json()
 
@@ -766,8 +767,10 @@ async function compressImage(file: File): Promise<string> {
             throw new Error(data.error || 'Erreur upload')
           }
 
-          setUploadedPhotoUrl(data.maskUrl)
-          setPhotoToEdit({ file, type: 'details', alreadyProcessed: true, initialMode: 'crop' })
+          setFormData(prev => ({
+            ...prev,
+            existingPhotos: { ...prev.existingPhotos, details: [...(prev.existingPhotos.details || []), data.maskUrl] }
+          }))
         } catch (err) {
           console.error('Erreur upload détail:', err)
           alert('Erreur : FA500')

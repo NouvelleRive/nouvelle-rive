@@ -57,8 +57,22 @@ export async function POST(req: NextRequest) {
     if (!ALLOWED_FOLDERS.some((f) => path.startsWith(f))) {
       return NextResponse.json({ error: 'path invalide' }, { status: 400 })
     }
-    const buffer = Buffer.from(base64, 'base64')
-    const r = await putToBunny(path, buffer, contentType || 'image/png')
+    let buffer: Buffer = Buffer.from(base64, 'base64')
+    let type = contentType || 'image/png'
+    // RÈGLE : aucune photo produit non carrée. Photo brute (non détourée) → cover 1200.
+    if (path.startsWith('produits/') && type.startsWith('image/')) {
+      const sharp = (await import('sharp')).default
+      const meta = await sharp(buffer).metadata()
+      if (meta.width !== meta.height) {
+        buffer = await sharp(buffer).rotate()
+          .resize(1200, 1200, { fit: 'cover', position: 'centre' })
+          .flatten({ background: { r: 255, g: 255, b: 255 } })
+          .png({ quality: 90 })
+          .toBuffer()
+        type = 'image/png'
+      }
+    }
+    const r = await putToBunny(path, buffer, type)
     if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.status })
     return NextResponse.json({ url: r.url, path })
   } catch (e: any) {
