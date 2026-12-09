@@ -22,6 +22,8 @@ function toMillis(v: any): number | null {
   }
   if (typeof v === 'number') return v
   if (v?.seconds) return v.seconds * 1000
+  // Timestamp sérialisé en JSON par le blob cache
+  if (v?._seconds) return v._seconds * 1000
   return null
 }
 
