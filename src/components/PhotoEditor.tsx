@@ -35,6 +35,8 @@
     const cropImgRef = useRef<HTMLImageElement>(null)
     const cropDragStart = useRef({ x: 0, y: 0, offsetX: 0, offsetY: 0 })
     const [cropDragging, setCropDragging] = useState(false)
+    // Choix recadrage / miroir quand on conserve une photo non carrée
+    const [choix, setChoix] = useState<{ crop: HTMLCanvasElement; miroir: HTMLCanvasElement; cropUrl: string; miroirUrl: string } | null>(null)
     // Ref sur le container d'aperçu (vue post-détourage) pour reproduire
     // exactement le transform CSS lors de la validation.
     const previewContainerRef = useRef<HTMLDivElement>(null)
@@ -224,13 +226,69 @@
       })
     }
 
-    const handleConserver = () => {
-      // Au lieu d'envoyer direct au serveur, on bascule en mode crop pour que la
-      // chineuse choisisse elle-même le cadrage carré (pan + zoom).
+    // Upload d'une image déjà carrée (canvas 1200) en « non détourée »
+    const uploadCarre = async (canvas: HTMLCanvasElement) => {
+      const blob: Blob = await new Promise((res) => canvas.toBlob((b) => res(b!), 'image/jpeg', 0.95))
+      const uint8 = new Uint8Array(await blob.arrayBuffer())
+      let binary = ''
+      for (let i = 0; i < uint8.length; i += 8192) binary += String.fromCharCode(...uint8.slice(i, i + 8192))
+      const res = await fetch('/api/detourage', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ base64: btoa(binary), uploadOnly: true, skipDetourage: true }),
+      })
+      const data = await parseDetourage(res)
+      if (!data.success || !data.maskUrl) throw new Error(data.error || 'erreur upload')
+      onConfirm(data.maskUrl)
+    }
+
+    // « Conserver » (sans détourage) : photo carrée → gardée telle quelle.
+    // Photo pas carrée → la chineuse choisit entre recadrage carré et fond miroir.
+    const handleConserver = async () => {
       setOffset({ x: 0, y: 0 })
       setZoom(1)
       setError(null)
-      setMode('crop')
+      setProcessing(true)
+      try {
+        const img = new Image()
+        img.crossOrigin = 'anonymous'
+        img.src = imageUrl
+        await new Promise<void>((resolve, reject) => { img.onload = () => resolve(); img.onerror = () => reject(new Error('image load')) })
+        const W = img.naturalWidth, H = img.naturalHeight, N = 1200
+        const mk = () => { const c = document.createElement('canvas'); c.width = N; c.height = N; const ctx = c.getContext('2d')!; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, N, N); return [c, ctx] as const }
+
+        if (W === H) {
+          const [c, ctx] = mk()
+          ctx.drawImage(img, 0, 0, N, N)
+          await uploadCarre(c)
+          return
+        }
+        // Recadrage carré centré (cover)
+        const [crop, cctx] = mk()
+        const s = Math.max(N / W, N / H)
+        cctx.drawImage(img, (N - W * s) / 2, (N - H * s) / 2, W * s, H * s)
+        // Fond miroir : photo entière au centre, bords prolongés en miroir
+        const [miroir, mctx] = mk()
+        const k = Math.min(N / W, N / H), w = W * k, h = H * k, x0 = (N - w) / 2, y0 = (N - h) / 2
+        mctx.drawImage(img, x0, y0, w, h)
+        if (w < N) {
+          mctx.save(); mctx.translate(x0, 0); mctx.scale(-1, 1); mctx.drawImage(img, 0, y0, w, h); mctx.restore()
+          mctx.save(); mctx.translate(x0 + 2 * w, 0); mctx.scale(-1, 1); mctx.drawImage(img, 0, y0, w, h); mctx.restore()
+        } else {
+          mctx.save(); mctx.translate(0, y0); mctx.scale(1, -1); mctx.drawImage(img, x0, 0, w, h); mctx.restore()
+          mctx.save(); mctx.translate(0, y0 + 2 * h); mctx.scale(1, -1); mctx.drawImage(img, x0, 0, w, h); mctx.restore()
+        }
+        setChoix({ crop, miroir, cropUrl: crop.toDataURL('image/jpeg', 0.8), miroirUrl: miroir.toDataURL('image/jpeg', 0.8) })
+      } catch (err: any) {
+        setError(err?.message || 'Erreur')
+      } finally {
+        setProcessing(false)
+      }
+    }
+    const handleChoix = async (which: 'crop' | 'miroir') => {
+      if (!choix) return
+      setProcessing(true)
+      try { await uploadCarre(choix[which]) } catch (err: any) { setError(err?.message || 'Erreur upload') } finally { setProcessing(false) }
     }
 
     const cropPointerDown = (e: React.MouseEvent | React.TouchEvent) => {
@@ -589,7 +647,40 @@
             </>
           )}
 
-          {mode === 'view' && !processedUrl && !processing && (
+          {mode === 'view' && !processedUrl && choix && (
+            <>
+              <p className="text-xs text-gray-500 leading-snug">
+                La photo n'est pas carrée : choisis la version à garder.
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {(['crop', 'miroir'] as const).map(w => (
+                  <button
+                    key={w}
+                    onClick={() => handleChoix(w)}
+                    disabled={processing}
+                    className="flex flex-col gap-1 border border-gray-300 rounded-lg p-1 hover:border-[#22209C] disabled:opacity-50"
+                  >
+                    <img src={w === 'crop' ? choix.cropUrl : choix.miroirUrl} alt={w} className="w-full aspect-square object-cover rounded" />
+                    <span className="text-xs font-semibold text-gray-700">{w === 'crop' ? 'Recadrée' : 'Fond miroir'}</span>
+                  </button>
+                ))}
+              </div>
+              <button
+                onClick={() => { setChoix(null); setMode('crop') }}
+                className="py-2 border border-gray-300 text-gray-700 rounded-lg text-sm"
+              >
+                Ajuster le cadrage à la main
+              </button>
+              <button
+                onClick={() => setChoix(null)}
+                className="py-2 text-gray-500 text-sm"
+              >
+                Retour
+              </button>
+            </>
+          )}
+
+          {mode === 'view' && !processedUrl && !processing && !choix && (
             <>
               <button
                 onClick={handleAutoRemove}
