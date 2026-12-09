@@ -454,35 +454,36 @@ export default function ProduitClient({
     </div>
     {similarProduits.length > 0 && (
       <section style={{ borderTop: '1px solid #000', fontFamily: fontHelvetica, background: '#fff' }}>
-        <div className="px-6 lg:px-12 py-12">
-          <h2 className="uppercase mb-8" style={{ fontSize: 'clamp(20px, 3vw, 32px)', letterSpacing: '0.05em', fontWeight: 700 }}>
-            {t('Vous aimerez aussi', 'You may also like', lang)}
-          </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-8">
-            {similarProduits.map((p) => (
-              <Link key={p.id} href={`/${p.path}`} className="group flex flex-col">
-                <div className="aspect-square overflow-hidden bg-white" style={{ border: '1px solid #000' }}>
-                  {p.imageUrl ? (
-                    <img src={p.imageUrl} alt={p.nom} className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${p.vendu ? 'opacity-50' : ''}`} />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gray-100">
-                      <p className="text-xs text-gray-400 uppercase">{t('Image à venir', 'Image coming soon', lang)}</p>
-                    </div>
-                  )}
-                </div>
-                <div className="py-3 text-center">
-                  <h3 className="uppercase line-clamp-2 mb-1" style={{ fontSize: '11px', fontWeight: 600, letterSpacing: '0.05em' }}>
-                    {p.nom.replace(/^[A-Z]{2,10}\d{1,4}\s*[-–]\s*/i, '')}
-                  </h3>
-                  {p.marque && (
-                    <p className="uppercase mb-1 line-clamp-1" style={{ fontSize: '11px', color: '#666', letterSpacing: '0.05em' }}>{p.marque}</p>
-                  )}
-                  <p style={{ fontSize: '11px' }}>{formatPrix(p.prix)} €</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-          <div className="mt-10 flex flex-col sm:flex-row gap-3 sm:gap-6 items-start sm:items-center justify-center">
+        <h2 className="uppercase px-6 lg:px-12 pt-12 pb-8" style={{ fontSize: 'clamp(20px, 3vw, 32px)', letterSpacing: '0.05em', fontWeight: 700 }}>
+          {t('Vous aimerez aussi', 'You may also like', lang)}
+        </h2>
+        {/* Défilé horizontal sans espacement, 4 tuiles par écran (2 sur mobile), bordures comme la grille « Tout » */}
+        <div className="flex overflow-x-auto snap-x snap-mandatory" style={{ borderTop: '1px solid #000', borderBottom: '1px solid #000', scrollbarWidth: 'none' }}>
+          {similarProduits.map((p) => (
+            <Link key={p.id} href={`/${p.path}`} className="group flex flex-col shrink-0 w-1/2 lg:w-1/4 snap-start" style={{ borderRight: '1px solid #000' }}>
+              <div className="aspect-square overflow-hidden bg-white">
+                {p.imageUrl ? (
+                  <img src={p.imageUrl} alt={p.nom} loading="lazy" className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${p.vendu ? 'opacity-50' : ''}`} />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center bg-gray-100">
+                    <p className="text-xs text-gray-400 uppercase">{t('Image à venir', 'Image coming soon', lang)}</p>
+                  </div>
+                )}
+              </div>
+              <div className="py-2 md:py-3 px-1 md:px-2 text-center bg-white">
+                <h3 className="uppercase font-semibold line-clamp-2 mb-1" style={{ fontSize: '11px', letterSpacing: '0.05em' }}>
+                  {p.nom.replace(/^[A-Z]{2,10}\d{1,4}\s*[-–]\s*/i, '')}
+                </h3>
+                {p.marque && (
+                  <p className="uppercase mb-1 line-clamp-1" style={{ fontSize: '11px', color: '#666', letterSpacing: '0.05em' }}>{p.marque}</p>
+                )}
+                <p style={{ fontSize: '11px' }}>{formatPrix(p.prix)} €</p>
+              </div>
+            </Link>
+          ))}
+        </div>
+        <div className="px-6 lg:px-12 pb-12">
+          <div className="mt-10flex flex-col sm:flex-row gap-3 sm:gap-6 items-start sm:items-center justify-center">
             {chineuseInfo?.slug && chineuseInfo?.nom && (
               <Link href={`/nos-creatrices/${chineuseInfo.slug}`} className="uppercase hover:underline" style={{ fontSize: '11px', letterSpacing: '0.08em', fontWeight: 600 }}>
                 {chineuseInfo.stockType === 'smallBatch'
