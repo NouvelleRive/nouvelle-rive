@@ -52,7 +52,6 @@ export async function GET(req: NextRequest) {
     }
 
     const tri = (chineuse.trigramme || '').toUpperCase()
-    const isSmallBatch = chineuse.stockType === 'smallBatch'
 
     // Filtre produits actifs de cette chineuse.
     const produits = allProduits
@@ -76,12 +75,10 @@ export async function GET(req: NextRequest) {
           (skuUp.length === tri.length || /\d/.test(skuUp[tri.length] || ''))
       })
 
-    // Tri : smallBatch → likesCount desc, sinon → date création desc.
-    if (isSmallBatch) {
-      produits.sort((a, b) => (b.likesCount || 0) - (a.likesCount || 0))
-    } else {
-      produits.sort((a, b) => (toMillis(b.createdAt) || 0) - (toMillis(a.createdAt) || 0))
-    }
+    // Tri : likesCount desc, puis à égalité date création desc.
+    produits.sort((a, b) =>
+      ((b.likesCount || 0) - (a.likesCount || 0)) ||
+      ((toMillis(b.createdAt) || 0) - (toMillis(a.createdAt) || 0)))
 
     const produitsSlim = produits.map(p => ({
       id: p.id,
