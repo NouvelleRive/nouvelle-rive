@@ -551,10 +551,14 @@ export default function ProductGrid({ produits, columns = 3, showFilters = true,
     const videoIdxByTrigramme = new Map<string, number>()
 
     // Extrait le trigramme à partir du SKU (préfixe alphabétique du nom : "NAN264", "PS123"…)
+    // SKU d'abord (le nom ne commence pas toujours par le SKU), longest-match : MAKCHA → MAK
+    const trigsParLongueur = [...chineuseByTrigramme.keys()].sort((a, b) => b.length - a.length)
     const extractTrigramme = (p: Produit): string | null => {
-      const src = p.nom || p.id || ''
+      const src = p.sku || p.nom || p.id || ''
       const m = src.match(/^([A-Z]+)\d+/i)
-      return m ? m[1].toUpperCase() : null
+      if (!m) return null
+      const prefix = m[1].toUpperCase()
+      return trigsParLongueur.find(t => prefix.startsWith(t)) || prefix
     }
 
     // 8 pièces par bloc : nombre pair → lignes pleines sur mobile (2 col.), et 8 + 1 vidéo = 3 lignes sur desktop (3 col.). Jamais de case blanche.
@@ -572,9 +576,13 @@ export default function ProductGrid({ produits, columns = 3, showFilters = true,
       const wantPair = !isDesktop && (boundaryCount % 2 === 1)
 
       // Cherche les chineuses des pièces du bloc, du plus récent au plus ancien, sans doublons.
+      // Desktop 3 colonnes : vidéo une fois à droite (fin du bloc), une fois à gauche (début de la dernière ligne,
+      // avant les 2 dernières pièces). La vidéo reste celle de la chineuse de l'annonce juste avant elle.
+      const aGauche = isDesktop && columns === 3 && boundaryCount % 2 === 1 && (i + 1) % blockSize === 0
+      const avant = aGauche ? i - 2 : i
       const uniqueChineuses: ChineuseLite[] = []
       const seenTrigs = new Set<string>()
-      for (let j = i; j >= Math.max(0, i - (blockSize - 1)); j--) {
+      for (let j = avant; j >= Math.max(0, i - (blockSize - 1)); j--) {
         const trig = extractTrigramme(filteredProduits[j])
         if (!trig || seenTrigs.has(trig)) continue
         const c = chineuseByTrigramme.get(trig)
@@ -600,7 +608,7 @@ export default function ProductGrid({ produits, columns = 3, showFilters = true,
       const mobileSpan: 1 | 2 = picks.length === 2 ? 1 : 2
       for (let k = 0; k < picks.length; k++) {
         const p = picks[k]
-        items.push({
+        items.splice(aGauche ? items.length - 2 : items.length, 0, {
           type: 'video',
           key: `v-${i}-${p.c.uid}-${p.idx}-${k}`,
           videoUrl: p.videoUrl,
@@ -611,7 +619,7 @@ export default function ProductGrid({ produits, columns = 3, showFilters = true,
       boundaryCount++
     }
     return items
-  }, [filteredProduits, chineuses, videoTrigrammeWhitelist, isDesktop])
+  }, [filteredProduits, chineuses, videoTrigrammeWhitelist, isDesktop, columns])
 
   const resetFilters = () => {
     setFilters({

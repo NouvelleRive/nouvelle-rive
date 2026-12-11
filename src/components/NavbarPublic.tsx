@@ -488,9 +488,7 @@ export default function NavbarPublic() {
           })}
         </div>
 
-        {!showVideo && <div style={{ borderBottom: '1px solid #000' }} />}
-
-        {!showVideo && !pathname?.startsWith('/iconiques-upcy') && <div className="overflow-hidden py-2">{marqueeTrack}</div>}
+        {/* Bandeau livraison : uniquement sur l'accueil (collé sous la vidéo) */}
 
         <div style={{ borderBottom: '1px solid #000' }} />
       </nav>
