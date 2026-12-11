@@ -32,7 +32,7 @@ const COLLECTIONS: { href: string; fr: string; en: string; images: string[]; vid
   { href: '/iconiques-upcy#titre', fr: 'Upcycling fav', en: 'Upcycling fav', images: [], video: '/home/upcycling.mp4' },
   { href: '/ateliers#titre', fr: 'Ateliers', en: 'Workshops', images: [], video: '/home/ateliers.mp4' },
   { href: '/black-week#titre', fr: '', en: '', images: [], video: '/home/cyberweek.mp4', operation: true },
-  { href: '/cadeaux-noel#titre', fr: 'Christmas gifts', en: 'Christmas gifts', images: [] },
+  { href: '/cadeaux-noel#titre', fr: 'Christmas gifts', en: 'Christmas gifts', images: [], video: '/home/noel.mp4' },
 ]
 
 // Diaporama en fondu (tuiles collections)
