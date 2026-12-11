@@ -490,7 +490,7 @@ export default function NavbarPublic() {
 
         {!showVideo && <div style={{ borderBottom: '1px solid #000' }} />}
 
-        {!showVideo && <div className="overflow-hidden py-2">{marqueeTrack}</div>}
+        {!showVideo && !pathname?.startsWith('/iconiques-upcy') && <div className="overflow-hidden py-2">{marqueeTrack}</div>}
 
         <div style={{ borderBottom: '1px solid #000' }} />
       </nav>
