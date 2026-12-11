@@ -9,6 +9,7 @@ import { buildProduitSlug } from '@/lib/produitSlug'
 import { useLang, t } from '@/lib/i18n'
 import { getCloudinaryUrl } from '@/lib/cloudinary'
 import InfiniteImageMarquee from '@/components/InfiniteImageMarquee'
+import IconiquesCourbe from '@/components/IconiquesCourbe'
 import { getImageTransform, imageTransformStyle, type ImageTransform } from '@/lib/imageTransform'
 
 /**
@@ -436,73 +437,25 @@ export default function IconiquesView({
       <main className="bg-white" style={{ fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif' }}>
         {renderHero()}
         <div className="w-full border-t border-black" />
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4" style={{ borderLeft: '1px solid #000' }}>
-          {iconiques.map((item, idx) => {
-            const img = item.images?.[0]
-            return (
-              <button
-                key={item.id}
-                onClick={() => {
-                  setSlideDir('forward')
-                  setCurrentIndex(idx)
-                  setShowCover(false)
-                }}
-                className="relative group text-left bg-white overflow-hidden flex flex-col justify-start"
-                style={{ borderRight: '1px solid #000', borderBottom: '1px solid #000' }}
-              >
-                <div className="w-full aspect-square shrink-0 overflow-hidden bg-gray-50 relative">
-                  {img ? (
-                    <img
-                      src={img}
-                      alt={item.nom}
-                      className="w-full h-full object-cover transition duration-500 group-hover:scale-105"
-                      // Seul le point de focus est repris ici : le zoom reste celui du survol,
-                      // pour ne pas écraser l'animation group-hover:scale-105 des tuiles.
-                      style={{ objectPosition: `${getImageTransform(item.imageTransforms, 0).x}% ${getImageTransform(item.imageTransforms, 0).y}%` }}
-                      onError={(e) => {
-                        const el = e.currentTarget
-                        el.style.display = 'none'
-                      }}
-                      loading="lazy"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gray-100">
-                      <p className="text-gray-400 text-xs uppercase tracking-wider">{t('Image à venir', 'Image coming soon', lang)}</p>
-                    </div>
-                  )}
-                  {/* #N en filigrane sur la tuile */}
-                  <div
-                    className="absolute pointer-events-none select-none"
-                    style={{
-                      fontSize: 'clamp(22px, 4vw, 45px)',
-                      fontFamily: 'Helvetica Neue, sans-serif',
-                      fontWeight: 900,
-                      color: 'rgba(255,255,255,0.55)',
-                      lineHeight: 1,
-                      top: '4%',
-                      right: '4%',
-                    }}
-                  >
-                    #{idx + 1}
-                  </div>
-                </div>
-                <div className="py-3 px-3 text-center">
-                  <h3
-                    className="uppercase font-bold break-words text-[10px] md:text-[12px]"
-                    style={{ fontFamily: 'Helvetica Neue, sans-serif', letterSpacing: '0.05em' }}
-                  >
-                    {lang === 'en' && item.nomEn ? item.nomEn : item.nom}
-                  </h3>
-                  {item.marque && (
-                    <p className="mt-1 uppercase" style={{ fontFamily: 'Helvetica Neue, sans-serif', fontSize: '10px', color: '#666', letterSpacing: '0.05em' }}>
-                      {item.marque}
-                    </p>
-                  )}
-                </div>
-              </button>
-            )
+        {/* DA « courbe » : panneaux verticaux en défilement horizontal (ancienne grille 4 colonnes : voir git) */}
+        <IconiquesCourbe
+          items={iconiques.map((item, idx) => {
+            const tr = getImageTransform(item.imageTransforms, 0)
+            return {
+              key: item.id,
+              image: item.images?.[0],
+              position: `${tr.x}% ${tr.y}%`,
+              titre: lang === 'en' && item.nomEn ? item.nomEn : item.nom,
+              sousTitre: item.marque || '',
+              numero: idx + 1,
+            }
           })}
-        </div>
+          onOpen={(idx) => {
+            setSlideDir('forward')
+            setCurrentIndex(idx)
+            setShowCover(false)
+          }}
+        />
       </main>
     )
   }
