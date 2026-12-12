@@ -80,7 +80,9 @@ async function fetchFresh(): Promise<ChineuseLite[]> {
 export async function getChineusesLiteCached(): Promise<ChineuseLite[]> {
   // -v2 : ajout des champs imagePosition / displayOnWebsite → force une reconstruction
   // unique du blob (l'ancien cache ne les contenait pas).
-  return getBlobCached<ChineuseLite[]>('chineuses-lite-v2', TTL_MS, memory, inflight, fetchFresh)
+  // Mémoire worker 5 min (relit le blob, pas Firestore) : sinon une modif admin
+  // + refresh-chineuses restait masquée jusqu'à 6h par les autres workers.
+  return getBlobCached<ChineuseLite[]>('chineuses-lite-v2', TTL_MS, memory, inflight, fetchFresh, 5 * 60 * 1000)
 }
 
 /**
