@@ -103,6 +103,8 @@ export default function NavbarPublic() {
 
   const fontHelvetica = '"Helvetica Neue", Helvetica, Arial, sans-serif'
   const bleuElectrique = '#0000FF'
+  // Taille unique du logo : barre sticky ET en-tête des pages, identique sur tous les écrans
+  const tailleLogo = 'clamp(16px, 2.4vw, 26px)'
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
@@ -251,7 +253,7 @@ export default function NavbarPublic() {
             <Link
               href="/"
               className="mr-auto uppercase whitespace-nowrap"
-              style={{ fontSize: 'clamp(16px, 2.4vw, 26px)', fontWeight: 700, letterSpacing: '-0.01em', lineHeight: 1, color: '#000' }}
+              style={{ fontSize: tailleLogo, fontWeight: 700, letterSpacing: '-0.01em', lineHeight: 1, color: '#000' }}
             >
               NOUVELLE RIVE
             </Link>
@@ -412,7 +414,7 @@ export default function NavbarPublic() {
                 href="/"
                 className="uppercase whitespace-nowrap"
                 style={{
-                  fontSize: 'clamp(20px, 6vw, 72px)',
+                  fontSize: tailleLogo,
                   fontWeight: '700',
                   letterSpacing: '-0.01em',
                   lineHeight: '1',
