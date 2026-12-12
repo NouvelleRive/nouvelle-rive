@@ -130,7 +130,10 @@ export async function GET(req: NextRequest) {
       }
       matched.sort((a: any, b: any) => Number(!!a.vendu) - Number(!!b.vendu))
       // Cap les pièces vendues à 30 max (plus récentes en premier).
-      const nonVendu = matched.filter(p => !p.vendu)
+      // Pièces les plus likées en premier (tri stable : à égalité, l'ordre catégories est gardé)
+      const nonVendu = matched
+        .filter(p => !p.vendu)
+        .sort((a: any, b: any) => (b.likesCount || 0) - (a.likesCount || 0))
       const vendu = matched
         .filter(p => !!p.vendu)
         .sort((a: any, b: any) => toMillis(b.createdAt) - toMillis(a.createdAt))

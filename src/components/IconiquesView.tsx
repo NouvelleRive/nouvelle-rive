@@ -967,7 +967,8 @@ export default function IconiquesView({
                           </p>
                         </div>
                         {/* 1 ou 2 pièces seulement (ex. trench Burberry) : 2 grandes colonnes plutôt que 3 petites */}
-                        <ProductGrid produits={produits[item.id].slice(0, nbVisibles)} columns={produits[item.id].length <= 2 ? 2 : 3} showFilters={false} />
+                        {/* Pas de vidéo intercalée ici : 9 pièces = 3 lignes pleines (whitelist sans aucun trigramme réel) */}
+                        <ProductGrid produits={produits[item.id].slice(0, nbVisibles)} columns={produits[item.id].length <= 2 ? 2 : 3} showFilters={false} videoTrigrammeWhitelist={['-']} />
                         {/* 9 pièces, puis « voir plus » déplie les 9 suivantes */}
                         {produits[item.id].length > nbVisibles && (
                           <div className="px-6 py-10 text-center">
