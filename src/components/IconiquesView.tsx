@@ -257,6 +257,10 @@ export default function IconiquesView({
   // Setter unifié : maj slideDir en fonction du sens du saut, puis maj currentIndex.
   // Garde l'ancien index dans prevIndex pendant 550ms pour permettre à l'ancienne slide
   // de glisser hors écran (translateX 0 → -100% forward, 0 → 100% backward).
+  // Nombre de pièces affichées sous l'iconique (9, +9 par « voir plus ») — remis à 9 à chaque changement
+  const [nbVisibles, setNbVisibles] = useState(9)
+  useEffect(() => { setNbVisibles(9) }, [currentIndex])
+
   const goToIndex = (newIndex: number) => {
     if (newIndex === currentIndex) return
     setSlideDir(newIndex > currentIndex ? 'forward' : 'backward')
@@ -430,6 +434,19 @@ export default function IconiquesView({
     </>
   )
 
+  // Panneaux du carrousel (cover + bas des pages individuelles)
+  const itemsCourbe = iconiques.map((item, idx) => {
+    const tr = getImageTransform(item.imageTransforms, 0)
+    return {
+      key: item.id,
+      image: item.images?.[0],
+      position: `${tr.x}% ${tr.y}%`,
+      titre: lang === 'en' && item.nomEn ? item.nomEn : item.nom,
+      sousTitre: item.marque || '',
+      numero: idx + 1,
+    }
+  })
+
   // Vue "cover" : grille de toutes les favorites (tuile = #N + image + nom + marque).
   // Clic sur une tuile → on cache la cover et on ouvre le slider sur cet iconique.
   if (showCover) {
@@ -447,17 +464,7 @@ export default function IconiquesView({
               {lang === 'en' ? titleEn : titleFr}
             </h1>
           }
-          items={iconiques.map((item, idx) => {
-            const tr = getImageTransform(item.imageTransforms, 0)
-            return {
-              key: item.id,
-              image: item.images?.[0],
-              position: `${tr.x}% ${tr.y}%`,
-              titre: lang === 'en' && item.nomEn ? item.nomEn : item.nom,
-              sousTitre: item.marque || '',
-              numero: idx + 1,
-            }
-          })}
+          items={itemsCourbe}
           onOpen={(idx) => {
             setSlideDir('forward')
             setCurrentIndex(idx)
@@ -508,9 +515,6 @@ export default function IconiquesView({
           #{currentIndex + 1} / {iconiques.length}
         </span>
       </div>
-
-      {renderHero()}
-      <div className="w-full border-t border-black" />
 
       <div className="relative" style={{ borderBottom: '1px solid #000' }}>
         {/* MOBILE : grosses flèches à l'intersection image / titre (bas de l'image carrée) */}
@@ -963,7 +967,19 @@ export default function IconiquesView({
                           </p>
                         </div>
                         {/* 1 ou 2 pièces seulement (ex. trench Burberry) : 2 grandes colonnes plutôt que 3 petites */}
-                        <ProductGrid produits={produits[item.id]} columns={produits[item.id].length <= 2 ? 2 : 3} showFilters={false} />
+                        <ProductGrid produits={produits[item.id].slice(0, nbVisibles)} columns={produits[item.id].length <= 2 ? 2 : 3} showFilters={false} />
+                        {/* 9 pièces, puis « voir plus » déplie les 9 suivantes */}
+                        {produits[item.id].length > nbVisibles && (
+                          <div className="px-6 py-10 text-center">
+                            <button
+                              onClick={() => setNbVisibles(n => n + 9)}
+                              className="inline-block uppercase hover:bg-black hover:text-white transition-all duration-200"
+                              style={{ fontFamily: 'Helvetica Neue, sans-serif', fontSize: '12px', letterSpacing: '0.25em', padding: '14px 32px', border: '1px solid #000', fontWeight: 600 }}
+                            >
+                              {t('Voir plus', 'See more', lang)}
+                            </button>
+                          </div>
+                        )}
                       </div>
                       {currentIndex < iconiques.length - 1 && (
                         <div className="sm:hidden px-6 pt-2 pb-10 text-center" style={{ borderTop: '1px solid #000' }}>
@@ -984,28 +1000,16 @@ export default function IconiquesView({
           )})}
         </div>
 
-        <div className="hidden md:flex justify-center items-center gap-5 py-8 flex-wrap px-4">
-          {iconiques.map((_, idx) => (
-            <button
-              key={idx}
-              onClick={() => goToIndex(idx)}
-              aria-label={`Aller à l'iconique ${idx + 1}`}
-              className="uppercase transition-opacity hover:opacity-70"
-              style={{
-                fontFamily: 'Helvetica Neue, sans-serif',
-                fontSize: idx === currentIndex ? '28px' : '22px',
-                fontWeight: idx === currentIndex ? 800 : 500,
-                letterSpacing: '0.05em',
-                color: idx === currentIndex ? '#000' : '#999',
-                padding: '6px 10px',
-                lineHeight: 1,
-              }}
-            >
-              #{idx + 1}
-            </button>
-          ))}
-        </div>
       </div>
+
+      {/* En bas : le carrousel des favorites (#1, #2, #3…) pour passer à une autre pièce */}
+      <IconiquesCourbe
+        items={itemsCourbe}
+        onOpen={(idx) => {
+          goToIndex(idx)
+          window.scrollTo({ top: 0, behavior: 'smooth' })
+        }}
+      />
     </main>
   )
 }
