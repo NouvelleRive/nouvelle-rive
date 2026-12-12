@@ -441,7 +441,8 @@ export default function IconiquesView({
           titre={
             <h1
               id="titre"
-              style={{ fontSize: 'clamp(40px, 8vw, 120px)', fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 0.9, textTransform: 'uppercase' }}
+              className="titre-courbe"
+              style={{ fontSize: 'clamp(22px, 5.2vw, 110px)', fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 0.9, textTransform: 'uppercase', color: '#fff', whiteSpace: 'nowrap' }}
             >
               {lang === 'en' ? titleEn : titleFr}
             </h1>
