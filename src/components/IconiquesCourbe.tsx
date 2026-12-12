@@ -32,6 +32,19 @@ export default function IconiquesCourbe({ items, onOpen, titre }: { items: Panne
       else if (el.scrollLeft > w * 1.5) el.scrollLeft -= w
     }
 
+    // Effet cylindre (type Kargo) : chaque panneau pivote selon sa distance au centre de l'écran
+    // (bords plus grands et tournés vers nous, centre plus petit). Seuls les panneaux visibles sont recalculés.
+    const courbe = () => {
+      const vw = window.innerWidth
+      for (const p of Array.from(el.children) as HTMLElement[]) {
+        const r = p.getBoundingClientRect()
+        if (r.right < -100 || r.left > vw + 100) continue
+        const d = Math.max(-1.3, Math.min(1.3, (r.left + r.width / 2 - vw / 2) / (vw / 2)))
+        const panneau = p.firstElementChild as HTMLElement | null
+        if (panneau) panneau.style.transform = `perspective(1400px) rotateY(${(-d * 22).toFixed(2)}deg) scale(${(0.9 + 0.1 * d * d).toFixed(3)})`
+      }
+    }
+
     const tick = (t: number) => {
       if (t > reprise) {
         if (Math.abs(el.scrollLeft - pos) > 2) pos = el.scrollLeft // l'utilisateur a bougé : on repart de là
@@ -40,6 +53,7 @@ export default function IconiquesCourbe({ items, onOpen, titre }: { items: Panne
       }
       recale()
       pos = Math.abs(el.scrollLeft - pos) > 2 ? el.scrollLeft : pos
+      courbe()
       raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
@@ -82,7 +96,7 @@ export default function IconiquesCourbe({ items, onOpen, titre }: { items: Panne
             aria-hidden={c !== 1 || undefined}
             tabIndex={c !== 1 ? -1 : undefined}
           >
-            <div>
+            <div className="will-change-transform" style={{ transformOrigin: 'center center' }}>
               <div className="relative overflow-hidden bg-gray-100" style={{ height: HAUTEUR }}>
                 {it.image && (
                   <img
@@ -94,13 +108,12 @@ export default function IconiquesCourbe({ items, onOpen, titre }: { items: Panne
                   />
                 )}
               </div>
-              <div className="flex items-baseline justify-between gap-2 pt-2 px-2" style={{ fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif' }}>
-                <span className="uppercase font-bold truncate" style={{ fontSize: '9px', letterSpacing: '0.04em' }}>{it.titre}</span>
-                <span className="shrink-0" style={{ fontSize: '9px', color: '#888' }}>#{it.numero}</span>
+              <div className="text-center pt-3 px-2" style={{ fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif' }}>
+                <p className="uppercase font-bold line-clamp-2" style={{ fontSize: '13px', letterSpacing: '0.04em' }}>{it.titre}</p>
+                <p className="uppercase truncate mt-0.5" style={{ fontSize: '11px', color: '#888', letterSpacing: '0.04em' }}>
+                  #{it.numero}{it.sousTitre ? ` — ${it.sousTitre}` : ''}
+                </p>
               </div>
-              {it.sousTitre && (
-                <p className="uppercase truncate px-2" style={{ fontSize: '9px', color: '#888', letterSpacing: '0.04em' }}>{it.sousTitre}</p>
-              )}
             </div>
           </button>
         ))}
