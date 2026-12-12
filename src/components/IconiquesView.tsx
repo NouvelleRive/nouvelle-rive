@@ -435,10 +435,17 @@ export default function IconiquesView({
   if (showCover) {
     return (
       <main className="bg-white" style={{ fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif' }}>
-        {renderHero()}
-        <div className="w-full border-t border-black" />
-        {/* DA « courbe » : panneaux verticaux en défilement horizontal (ancienne grille 4 colonnes : voir git) */}
+        {/* DA « courbe » : panneaux verticaux en défilement horizontal, titre posé au centre
+            (plus de bandeau marquee au-dessus sur la cover ; ancienne grille 4 colonnes : voir git) */}
         <IconiquesCourbe
+          titre={
+            <h1
+              id="titre"
+              style={{ fontSize: 'clamp(40px, 8vw, 120px)', fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 0.9, textTransform: 'uppercase' }}
+            >
+              {lang === 'en' ? titleEn : titleFr}
+            </h1>
+          }
           items={iconiques.map((item, idx) => {
             const tr = getImageTransform(item.imageTransforms, 0)
             return {
