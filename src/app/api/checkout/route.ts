@@ -152,7 +152,11 @@ export async function POST(request: Request) {
 
     const productIds = prixServeur.map(p => p.id).join(',')
 
+    // Identifiant partagé navigateur ↔ webhook (event_id Meta Purchase)
+    const nrRef = crypto.randomUUID()
+
     const metadata: any = {
+      nrRef,
       productIds,
       clientEmail: clientInfo.email,
       clientNom: `${clientInfo.prenom} ${clientInfo.nom}`,
@@ -238,7 +242,7 @@ export async function POST(request: Request) {
       }
     }
     const PRIORITE_META = [
-      'productIds', 'clientEmail', 'clientNom', 'modeLivraison', 'fraisLivraison', 'adresseLivraison', 'clientTelephone',
+      'nrRef', 'productIds', 'clientEmail', 'clientNom', 'modeLivraison', 'fraisLivraison', 'adresseLivraison', 'clientTelephone',
       'mktConsent', 'fbc', 'fbp', 'utmSource', 'utmCampaign', 'utmMedium', 'fbclid', 'utmContent', 'utmTerm',
       'promoCode', 'remise', 'remiseBlackWeek', 'sousTotal', 'nombreArticles',
     ]
@@ -299,7 +303,7 @@ export async function POST(request: Request) {
         metadata: metaSquare
       },
       checkoutOptions: {
-        redirectUrl: `${process.env.NEXT_PUBLIC_BASE_URL}/confirmation?orderId=${orderId}&productIds=${encodeURIComponent(productIds)}`,
+        redirectUrl: `${process.env.NEXT_PUBLIC_BASE_URL}/confirmation?orderId=${orderId}&productIds=${encodeURIComponent(productIds)}&ref=${nrRef}`,
         askForShippingAddress: modeLivraison === 'livraison'
       },
       prePopulatedData

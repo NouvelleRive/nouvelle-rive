@@ -618,7 +618,7 @@ export async function POST(request: Request) {
       const totalCapi = traitements.reduce((s, t) => s + (Number(t.prixPaye) || 0), 0)
       const contentIds = traitements.map(t => t.contentId).filter(Boolean)
       await sendCapiPurchase({
-        eventId: `purchase_${orderId}`, // identique au Pixel navigateur (confirmation)
+        eventId: metadata.nrRef ? `purchase_${metadata.nrRef}` : `purchase_${orderId}`, // identique au Pixel navigateur (confirmation)
         eventTimeMs: saleDate.getTime(),
         value: totalCapi,
         contentIds,

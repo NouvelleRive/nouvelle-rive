@@ -64,6 +64,8 @@ function ConfirmationContent() {
   const orderId = searchParams.get('orderId')
   const productIdsParam = searchParams.get('productIds') || searchParams.get('productId') || ''
   const isTest = searchParams.get('test') === 'true'
+  // Identifiant partagé avec le webhook (event_id Meta), repli sur l'orderId
+  const ref = searchParams.get('ref') || orderId
 
   useEffect(() => {
     async function handleConfirmation() {
@@ -84,12 +86,13 @@ function ConfirmationContent() {
           // on ne la recompte plus ici, sinon doublon dans les stats.
           // Meta Pixel : Purchase navigateur, dédupliquée avec le CAPI serveur
           // via un event_id partagé (basé sur l'orderId Square).
-          if (orderId && marketingAllowed()) {
+          if (ref && marketingAllowed() && !sessionStorage.getItem(`pixel-purchase-${ref}`)) {
             pixelPurchase({
-              eventId: purchaseEventId(orderId),
+              eventId: purchaseEventId(ref),
               ids: fetched.map(p => p.sku || p.id),
               value: totalConversion,
             })
+            sessionStorage.setItem(`pixel-purchase-${ref}`, '1')
           }
           const dejaTraite = sessionStorage.getItem(`commande-${orderId}`)
           if (!dejaTraite) {
