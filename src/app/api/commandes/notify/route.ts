@@ -7,7 +7,7 @@ export const runtime = 'nodejs'
 import { NextRequest, NextResponse } from 'next/server'
 import { Timestamp } from 'firebase-admin/firestore'
 import { adminDb } from '@/lib/firebaseAdmin'
-import { sendConfirmationEnvoi, sendRetraitPret, sendRetraitConfirme, type ArticleCommande } from '@/lib/emails/commandes'
+import { sendConfirmationEnvoi, sendRetraitPret, sendRetraitConfirme, langFromPays, type ArticleCommande } from '@/lib/emails/commandes'
 
 type NotifType = 'envoi' | 'retrait' | 'recupere'
 
@@ -37,32 +37,42 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: true, skipped: 'déjà envoyé' })
     }
 
-    const articles: ArticleCommande[] = [{
-      nom: c.productName,
-      sku: c.productSku,
-      marque: c.productMarque,
-      prix: c.prix,
-      image: c.productImage,
-    }]
+    // Panier à plusieurs articles = un doc par article (regroupeAvec) → UN SEUL mail
+    // listant toutes les pièces du panier pas encore notifiées, flag posé sur chacune.
+    const autresIds: string[] = Array.isArray(c.regroupeAvec) ? c.regroupeAvec : []
+    const autres = autresIds.length
+      ? (await adminDb.getAll(...autresIds.map(id => adminDb.collection('commandes').doc(id))))
+          .filter(s => s.exists && !s.data()![flag] && s.data()!.client?.email === email)
+      : []
+    const docsPanier = [snap, ...autres]
+
+    const articles: ArticleCommande[] = docsPanier.map(s => {
+      const d = s.data()!
+      return { nom: d.productName, sku: d.productSku, marque: d.productMarque, prix: d.prix, image: d.productImage }
+    })
     const prenom = c.client?.prenom || ''
+    const lang = langFromPays(c.adresse?.paysCode)
 
     let res
     if (type === 'envoi') {
       if (!c.numeroSuivi) {
         return NextResponse.json({ success: false, error: 'numéro de suivi manquant' }, { status: 400 })
       }
-      res = await sendConfirmationEnvoi({ email, prenom, articles, numeroSuivi: c.numeroSuivi, transporteur: c.transporteur })
+      res = await sendConfirmationEnvoi({ email, prenom, articles, numeroSuivi: c.numeroSuivi, transporteur: c.transporteur, lang })
     } else if (type === 'retrait') {
-      res = await sendRetraitPret({ email, prenom, articles })
+      res = await sendRetraitPret({ email, prenom, articles, lang })
     } else {
-      res = await sendRetraitConfirme({ email, prenom, articles })
+      res = await sendRetraitConfirme({ email, prenom, articles, lang })
     }
 
     if (!res.success) {
       return NextResponse.json({ success: false, error: 'envoi email échoué' }, { status: 500 })
     }
 
-    await ref.update({ [flag]: Timestamp.now() })
+    const now = Timestamp.now()
+    const batch = adminDb.batch()
+    for (const s of docsPanier) batch.update(s.ref, { [flag]: now })
+    await batch.commit()
     return NextResponse.json({ success: true })
   } catch (error: any) {
     console.error('❌ /api/commandes/notify KO:', error?.message)

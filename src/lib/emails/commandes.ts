@@ -5,6 +5,7 @@
 // français par défaut si pas d'adresse (retrait boutique).
 import { Resend } from 'resend'
 import { compterMail } from '@/lib/emails/compteurMails'
+import { formatPrix } from "@/lib/formatPrix"
 
 const resend = new Resend(process.env.RESEND_API_KEY)
 
@@ -71,7 +72,7 @@ function articlesHtml(articles: ArticleCommande[], lang: Lang) {
       <div>
         ${a.marque ? `<p style="margin:0;font-size:11px;letter-spacing:1px;color:#999;">${String(a.marque).toUpperCase()}</p>` : ''}
         <p style="margin:2px 0 0 0;font-size:14px;">${a.nom || a.sku || pick(lang, 'Article', 'Item')}</p>
-        ${a.prix != null ? `<p style="margin:4px 0 0 0;font-size:14px;">${Number(a.prix).toFixed(2)} €</p>` : ''}
+        ${a.prix != null ? `<p style="margin:4px 0 0 0;font-size:14px;">${formatPrix(a.prix, { decimals: 2 })} €</p>` : ''}
       </div>
     </div>
   `).join('')
@@ -126,7 +127,7 @@ export async function sendConfirmationCommande(params: {
         'Thank you for your order — we have received it and are preparing it.')}
     </p>
     <div style="margin:24px 0;">${articlesHtml(articles, lang)}</div>
-    ${total != null ? `<p style="margin:8px 0;font-size:16px;"><strong>${pick(lang, 'Total', 'Total')} : ${Number(total).toFixed(2)} €</strong></p>` : ''}
+    ${total != null ? `<p style="margin:8px 0;font-size:16px;"><strong>${pick(lang, 'Total', 'Total')} : ${formatPrix(total, { decimals: 2 })} €</strong></p>` : ''}
     <div style="margin:24px 0;padding:16px;background:#f9f9f9;">
       <p style="margin:0;font-size:14px;">
         ${livraison
@@ -165,8 +166,8 @@ export async function sendConfirmationEnvoi(params: {
   const contenu = `
     <p style="margin:24px 0;">${pick(lang, `Bonjour ${prenom || ''},`, `Hello ${prenom || ''},`)}<br><br>
       ${pick(lang,
-        "Bonne nouvelle : votre commande vient d'être expédiée. 💙🦋",
-        'Good news: your order has just shipped. 💙🦋')}
+        "Bonne nouvelle : votre commande vient d'être expédiée. 💙🌊",
+        'Good news: your order has just shipped. 💙🌊')}
     </p>
     <div style="margin:24px 0;">${articlesHtml(articles, lang)}</div>
     <div style="margin:24px 0;padding:16px;border:1px solid #000;">
@@ -273,7 +274,7 @@ function articlesHtmlLies(articles: (ArticleCommande & { id?: string | null })[]
         <div>
           ${a.marque ? `<p style="margin:0;font-size:11px;letter-spacing:1px;color:#999;">${String(a.marque).toUpperCase()}</p>` : ''}
           <p style="margin:2px 0 0 0;font-size:14px;">${a.nom || a.sku || pick(lang, 'Article', 'Item')}</p>
-          ${a.prix != null ? `<p style="margin:4px 0 0 0;font-size:14px;">${Number(a.prix).toFixed(2)} €</p>` : ''}
+          ${a.prix != null ? `<p style="margin:4px 0 0 0;font-size:14px;">${formatPrix(a.prix, { decimals: 2 })} €</p>` : ''}
         </div>
       </div>`
     return a.id

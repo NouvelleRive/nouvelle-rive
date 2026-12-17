@@ -84,6 +84,7 @@ export default function CommandesPanel({
 
   const [showModalExpedition, setShowModalExpedition] = useState(false)
   const [commandePourExpedition, setCommandePourExpedition] = useState<Commande | null>(null)
+  const [groupeExpedition, setGroupeExpedition] = useState<Commande[]>([])
   const [numeroSuivi, setNumeroSuivi] = useState('')
   const [transporteur, setTransporteur] = useState('Colissimo')
 
@@ -242,15 +243,16 @@ export default function CommandesPanel({
     return () => clearInterval(interval)
   }, [mode, vendeuseEmail, filterProduitIds])
 
-  const marquerPreparee = async (commande: Commande) => {
+  const marquerPreparee = async (groupe: Commande[]) => {
+    const commande = groupe[0]
     try {
       const collectionName = commande.source === 'ebay' ? 'ebayOrders' : 'commandes'
-      await updateDoc(doc(db, collectionName, commande.id), {
+      await Promise.all(groupe.map(c => updateDoc(doc(db, collectionName, c.id), {
         statut: 'preparee',
         prepared: true,
         datePreparation: Timestamp.now(),
         updatedAt: Timestamp.now()
-      })
+      })))
 
       // Commande site en retrait boutique : email "votre commande est prête" au client.
       // (En livraison, l'email client part au moment de l'expédition, pas ici.)
@@ -273,16 +275,17 @@ export default function CommandesPanel({
     }
   }
 
-  const marquerRetiree = async (commande: Commande) => {
+  const marquerRetiree = async (groupe: Commande[]) => {
+    const commande = groupe[0]
     if (!confirm('Confirmer que le client a bien récupéré sa commande ?')) return
     try {
-      await updateDoc(doc(db, 'commandes', commande.id), {
+      await Promise.all(groupe.map(c => updateDoc(doc(db, 'commandes', c.id), {
         statut: 'retiree',
         dateRetrait: Timestamp.now(),
         // Arme le catch-up (relance 10j après le retrait, balayé par le cron depot-expiry).
         catchupPending: true,
         updatedAt: Timestamp.now()
-      })
+      })))
 
       // Commande site : email "retrait confirmé" au client venu chercher sa commande.
       if (commande.source !== 'ebay') {
@@ -304,8 +307,10 @@ export default function CommandesPanel({
     }
   }
 
-  const ouvrirModalExpedition = (commande: Commande) => {
+  const ouvrirModalExpedition = (groupe: Commande[]) => {
+    const commande = groupe[0]
     setCommandePourExpedition(commande)
+    setGroupeExpedition(groupe)
     setNumeroSuivi(commande.numeroSuivi || '')
     setTransporteur(commande.transporteur || 'Colissimo')
     setShowModalExpedition(true)
@@ -320,7 +325,8 @@ export default function CommandesPanel({
     try {
       const collectionName = commandePourExpedition.source === 'ebay' ? 'ebayOrders' : 'commandes'
 
-      await updateDoc(doc(db, collectionName, commandePourExpedition.id), {
+      const ids = groupeExpedition.length ? groupeExpedition.map(c => c.id) : [commandePourExpedition.id]
+      await Promise.all(ids.map(id => updateDoc(doc(db, collectionName, id), {
         statut: 'expediee',
         orderFulfillmentStatus: 'FULFILLED',
         dateExpedition: Timestamp.now(),
@@ -332,7 +338,7 @@ export default function CommandesPanel({
         // Arme le catch-up (relance 10j après, balayé par le cron depot-expiry).
         ...(commandePourExpedition.source !== 'ebay' ? { catchupPending: true } : {}),
         updatedAt: Timestamp.now()
-      })
+      })))
 
       // eBay : pousser le tracking vers l'API
       if (commandePourExpedition.source === 'ebay' && numeroSuivi) {
@@ -366,6 +372,7 @@ export default function CommandesPanel({
 
       setShowModalExpedition(false)
       setCommandePourExpedition(null)
+      setGroupeExpedition([])
       setNumeroSuivi('')
       setTransporteur('Colissimo')
       await chargerCommandes(true)
@@ -412,40 +419,43 @@ export default function CommandesPanel({
   // =====================
   // CARTE (à préparer & à poster)
   // =====================
-  const Carte = ({ commande }: { commande: Commande }) => {
+  const Carte = ({ groupe }: { groupe: Commande[] }) => {
+    const commande = groupe[0]
     const livraison = commande.modeLivraison === 'livraison'
     const { client, adresse } = commande
     return (
       <div className={`bg-white border rounded-lg p-4 space-y-3 ${
         mode !== 'vendeuse' && commande.source === 'ebay' ? 'border-l-4 border-l-yellow-400' : ''
       }`}>
-        {/* Ligne produit */}
-        <div className="flex gap-3">
-          {commande.imageUrl ? (
-            <img src={commande.imageUrl} alt={commande.produit} className="w-16 h-16 object-cover rounded flex-shrink-0" />
-          ) : (
-            <div className="w-16 h-16 bg-gray-100 rounded flex items-center justify-center text-gray-400 flex-shrink-0">Ø</div>
-          )}
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <p className="font-medium text-sm">{commande.produit}</p>
-              <SourceBadge source={commande.source} />
-            </div>
-            <p className="text-xs text-gray-500 mt-0.5">
-              {commande.sku && <span className="font-mono bg-gray-100 px-1 rounded mr-1">{commande.sku}</span>}
-              {commande.marque && <span>{commande.marque}</span>}
-              {commande.taille && <span> • T.{commande.taille}</span>}
-            </p>
-            <p className="text-xs text-gray-400 mt-0.5">Commandé le {formatDate(commande.dateCommande)}</p>
-          </div>
-          <div className="text-right whitespace-nowrap">
-            <p className="font-bold text-sm">{formatPrix(commande.prix, { decimals: 2 })} €</p>
-            {commande.prixInitial && commande.prixInitial > commande.prix && (
-              <p className="text-xs text-gray-400 line-through">{formatPrix(commande.prixInitial, { decimals: 2 })} €</p>
+        {/* Ligne(s) produit — un panier = une carte, tous ses articles */}
+        {groupe.map(a => (
+          <div key={a.id} className="flex gap-3">
+            {a.imageUrl ? (
+              <img src={a.imageUrl} alt={a.produit} className="w-16 h-16 object-cover rounded flex-shrink-0" />
+            ) : (
+              <div className="w-16 h-16 bg-gray-100 rounded flex items-center justify-center text-gray-400 flex-shrink-0">Ø</div>
             )}
-            {commande.fraisLivraison && <p className="text-xs text-gray-500">+ {formatPrix(commande.fraisLivraison, { decimals: 2 })} € livraison</p>}
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <p className="font-medium text-sm">{a.produit}</p>
+                <SourceBadge source={a.source} />
+              </div>
+              <p className="text-xs text-gray-500 mt-0.5">
+                {a.sku && <span className="font-mono bg-gray-100 px-1 rounded mr-1">{a.sku}</span>}
+                {a.marque && <span>{a.marque}</span>}
+                {a.taille && <span> • T.{a.taille}</span>}
+              </p>
+              <p className="text-xs text-gray-400 mt-0.5">Commandé le {formatDate(a.dateCommande)}</p>
+            </div>
+            <div className="text-right whitespace-nowrap">
+              <p className="font-bold text-sm">{formatPrix(a.prix, { decimals: 2 })} €</p>
+              {a.prixInitial && a.prixInitial > a.prix && (
+                <p className="text-xs text-gray-400 line-through">{formatPrix(a.prixInitial, { decimals: 2 })} €</p>
+              )}
+              {a.fraisLivraison && <p className="text-xs text-gray-500">+ {formatPrix(a.fraisLivraison, { decimals: 2 })} € livraison</p>}
+            </div>
           </div>
-        </div>
+        ))}
 
         {/* Bloc destinataire — nom + adresse pour le colis */}
         <div className="text-sm bg-gray-50 rounded-lg p-3 leading-relaxed">
@@ -477,21 +487,21 @@ export default function CommandesPanel({
         <div className="flex items-center gap-2">
           {onglet === 'apreparer' ? (
             <button
-              onClick={() => marquerPreparee(commande)}
+              onClick={() => marquerPreparee(groupe)}
               className="flex-1 px-4 py-2 bg-[#22209C] text-white rounded-lg text-sm font-medium hover:bg-[#1a1a7e]"
             >
               Préparée
             </button>
           ) : livraison ? (
             <button
-              onClick={() => ouvrirModalExpedition(commande)}
+              onClick={() => ouvrirModalExpedition(groupe)}
               className="flex-1 px-4 py-2 bg-[#22209C] text-white rounded-lg text-sm font-medium hover:bg-[#1a1a7e]"
             >
               Postée
             </button>
           ) : (
             <button
-              onClick={() => marquerRetiree(commande)}
+              onClick={() => marquerRetiree(groupe)}
               className="flex-1 px-4 py-2 bg-[#22209C] text-white rounded-lg text-sm font-medium hover:bg-[#1a1a7e]"
             >
               Récupérée
@@ -521,6 +531,17 @@ export default function CommandesPanel({
 
   const listeActive = onglet === 'apreparer' ? aPreparer : onglet === 'aposter' ? aPoster : historique
 
+  // Panier à plusieurs articles (un doc par article, liés par regroupeAvec) → une seule carte.
+  const grouperParPanier = (liste: Commande[]): Commande[][] => {
+    const groupes = new Map<string, Commande[]>()
+    for (const c of liste) {
+      const cle = c.source === 'ebay' ? c.id : [c.id, ...(c.regroupeAvec || [])].sort()[0]
+      const g = groupes.get(cle)
+      if (g) g.push(c); else groupes.set(cle, [c])
+    }
+    return Array.from(groupes.values())
+  }
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
@@ -537,8 +558,8 @@ export default function CommandesPanel({
       {/* Onglets — même display que RE/DEstock (pleine largeur, pastille de compteur) */}
       <div className="flex border-b border-gray-200">
         {([
-          { key: 'apreparer', label: 'À préparer', count: aPreparer.length },
-          { key: 'aposter', label: 'À poster', count: aPoster.length },
+          { key: 'apreparer', label: 'À préparer', count: grouperParPanier(aPreparer).length },
+          { key: 'aposter', label: 'À poster', count: grouperParPanier(aPoster).length },
           { key: 'historique', label: 'Historique', count: historique.length },
         ] as { key: Onglet; label: string; count: number }[]).map(t => (
           <button
@@ -564,8 +585,8 @@ export default function CommandesPanel({
       <div className="mt-4 space-y-4">
         {onglet !== 'historique' ? (
           <>
-            {listeActive.map(commande => (
-              <Carte key={commande.id} commande={commande} />
+            {grouperParPanier(listeActive).map(groupe => (
+              <Carte key={groupe[0].id} groupe={groupe} />
             ))}
             {listeActive.length === 0 && (
               <div className="text-center py-12">
