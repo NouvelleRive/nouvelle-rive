@@ -176,8 +176,13 @@ export async function sendConfirmationEnvoi(params: {
     </div>
     <p style="margin:24px 0 0 0;font-size:14px;line-height:1.8;">
       ${pick(lang,
-        'Nous sommes une boutique indépendante parisienne, women owned.<br>Nous sélectionnons des créatrices / curateurices vintage, upcycling, régénéré. Chaque pièce est unique et cruelty free.',
-        'We are an independent Parisian boutique, women owned.<br>We select vintage, upcycling and regenerated designers / curators. Every piece is one of a kind and cruelty free.')}
+        "Merci d'avoir commandé chez NOUVELLE RIVE. Nous sommes une boutique indépendante parisienne, women owned. Nous sélectionnons des créatrices / curateurices vintage, upcycling, régénéré. Chaque pièce est unique et cruelty free.",
+        'Thank you for ordering from NOUVELLE RIVE. We are an independent Parisian boutique, women owned. We select vintage, upcycling and regenerated designers / curators. Every piece is one of a kind and cruelty free.')}
+    </p>
+    <p style="margin:16px 0 0 0;font-size:14px;line-height:1.8;">
+      ${pick(lang,
+        'En commandant chez nous vous participez activement à la construction d\'un monde plus juste, on vous en remercie !',
+        'By ordering from us, you are actively helping to build a fairer world, thank you for that!')}
     </p>
   `
   try {
