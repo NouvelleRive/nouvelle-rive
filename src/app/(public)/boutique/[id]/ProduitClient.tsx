@@ -452,12 +452,12 @@ export default function ProduitClient({
               </div>
             </AccordionSection>
           </div>
+          {collectionProduits.length > 1 && (
+            <CollectionRow compact title={t('Dans la même collection', 'From the same collection', lang)} produits={collectionProduits} currentId={produit.id} />
+          )}
         </div>
       </div>
     </div>
-    {collectionProduits.length > 1 && (
-      <CollectionRow title={t('Dans la même collection', 'From the same collection', lang)} produits={collectionProduits} currentId={produit.id} />
-    )}
     {similarProduits.length > 0 && (
       <section style={{ borderTop: '1px solid #000', fontFamily: fontHelvetica, background: '#fff' }}>
         <h2 className="uppercase px-6 lg:px-12 pt-12 pb-8" style={{ fontSize: 'clamp(20px, 3vw, 32px)', letterSpacing: '0.05em', fontWeight: 700 }}>
