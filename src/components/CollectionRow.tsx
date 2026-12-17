@@ -19,7 +19,8 @@ export default function CollectionRow({ title, produits, currentId }: { title: s
       <h2 className="uppercase px-6 lg:px-12 pt-12 pb-8" style={{ fontSize: 'clamp(20px, 3vw, 32px)', letterSpacing: '0.05em', fontWeight: 700 }}>
         {title}
       </h2>
-      <div className="grid" style={{ gridTemplateColumns: `repeat(${produits.length}, minmax(0, 1fr))`, borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
+      {/* Mobile : défilement horizontal, tuiles moitié d'écran (comme « Vous aimerez aussi ») ; desktop : une case par pièce */}
+      <div className="flex overflow-x-auto snap-x snap-mandatory lg:grid lg:overflow-visible" style={{ gridTemplateColumns: `repeat(${produits.length}, minmax(0, 1fr))`, borderTop: '1px solid #000', borderBottom: '1px solid #000', scrollbarWidth: 'none' }}>
         {produits.map((p) => {
           const current = p.id === currentId
           const inner = (
@@ -38,9 +39,9 @@ export default function CollectionRow({ title, produits, currentId }: { title: s
             </>
           )
           return current ? (
-            <div key={p.id} className="flex flex-col" style={{ borderRight: '1px solid #000' }}>{inner}</div>
+            <div key={p.id} className="flex flex-col shrink-0 w-1/2 snap-start lg:w-auto" style={{ borderRight: '1px solid #000' }}>{inner}</div>
           ) : (
-            <Link key={p.id} href={`/${p.path}`} className="group flex flex-col" style={{ borderRight: '1px solid #000' }}>{inner}</Link>
+            <Link key={p.id} href={`/${p.path}`} className="group flex flex-col shrink-0 w-1/2 snap-start lg:w-auto" style={{ borderRight: '1px solid #000' }}>{inner}</Link>
           )
         })}
       </div>
