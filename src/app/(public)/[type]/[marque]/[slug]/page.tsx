@@ -213,18 +213,26 @@ function collectionKey(nom: string | undefined): string | null {
   return words.length >= 2 ? words.slice(0, 2).join(' ') : null
 }
 
+// Code modèle créatrice (ex. « IP22_CO11 ») : même code = même collection, même si le nom est vide.
+function modelCode(nom: string | undefined): string | null {
+  const m = (nom || '').match(/\b([A-Z]{2}\d{2})[_\s]([A-Z]{2}\d{2})\b/i)
+  return m ? `${m[1]}_${m[2]}`.toUpperCase() : null
+}
+
 async function getCollectionProduits(produit: ProduitDoc, chineuse: ChineuseInfo | null): Promise<SimilarProduit[]> {
   if (chineuse?.stockType !== 'smallBatch' || !produit.marque) return []
   const key = collectionKey(produit.nom)
-  if (!key) return []
+  const code = modelCode(produit.nom)
+  if (!key && !code) return []
   try {
     const all = await getAllAvailableProduits()
     const members = all
-      .filter(({ id, raw }) => id === produit.id || (raw.marque === produit.marque && collectionKey(raw.nom) === key))
+      .filter(({ id, raw }) => id === produit.id || (raw.marque === produit.marque && ((key && collectionKey(raw.nom) === key) || (code && modelCode(raw.nom) === code))))
       .sort((a, b) => String(a.raw.nom).localeCompare(String(b.raw.nom)))
-    if (!members.some(({ id }) => id !== produit.id)) return []
-    if (!members.some(({ id }) => id === produit.id)) members.unshift({ id: produit.id, raw: produit } as any)
-    return members.slice(0, 4).map(({ id, raw }) => serializeSimilar(id, raw))
+    const others = members.filter(({ id }) => id !== produit.id)
+    if (others.length === 0) return []
+    // La pièce affichée toujours dans la ligne (en premier), puis 3 autres max
+    return [{ id: produit.id, raw: produit }, ...others].slice(0, 4).map(({ id, raw }) => serializeSimilar(id, raw))
   } catch (err) {
     console.error('[(public)/[type]/[marque]/[slug]] getCollectionProduits error:', err)
     return []

@@ -32,7 +32,7 @@ export default function CollectionRow({ title, produits, currentId }: { title: s
               </div>
               <div className="py-2 md:py-3 px-1 md:px-2 text-center bg-white">
                 <h3 className={`uppercase font-semibold line-clamp-2 mb-1 ${current ? 'underline' : ''}`} style={{ fontSize: '11px', letterSpacing: '0.05em' }}>
-                  {p.nom.replace(/^[A-Z]{2,10}\d{1,4}\s*[-–]\s*/i, '').replace(/\b[A-Z]{2}\d{2}[_\s][A-Z]{2}\d{2}\b\s*/gi, '')}
+                  {p.nom.replace(/^[A-Z]{2,10}\d{1,4}\s*[-–]\s*/i, '').replace(/\b[A-Z]{2}\d{2}[_\s][A-Z]{2}\d{2}\b\s*/gi, '').trim() || p.nom.replace(/^[A-Z]{2,10}\d{1,4}\s*[-–]\s*/i, '')}
                 </h3>
                 <p style={{ fontSize: '11px' }}>{formatPrix(p.prix)} €</p>
               </div>
