@@ -49,6 +49,51 @@ function writeCart(items: CartItem[]) {
   if (typeof window === 'undefined') return
   localStorage.setItem(STORAGE_KEY, JSON.stringify(items))
   window.dispatchEvent(new CustomEvent(EVENT))
+  syncPanierAttente()
+}
+
+// ── Panier oublié pour visiteur connu ─────────────────────────────────────────
+// Email connu = saisi au checkout ('nouvelle-rive-client') ou au Club NR ('nr-contact').
+// À chaque changement de panier, on le rattache à cet email → relance « panier oublié ».
+const CONTACT_KEY = 'nr-contact'
+
+export function memoriserContact(email: string, prenom?: string) {
+  try {
+    const mail = String(email || '').trim().toLowerCase()
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) return
+    localStorage.setItem(CONTACT_KEY, JSON.stringify({ email: mail, prenom: prenom || '' }))
+  } catch {}
+}
+
+function lireContact(): { email: string; prenom: string; paysCode?: string } | null {
+  try {
+    const client = JSON.parse(localStorage.getItem('nouvelle-rive-client') || 'null')
+    const adresse = JSON.parse(localStorage.getItem('nouvelle-rive-adresse') || 'null')
+    const club = JSON.parse(localStorage.getItem(CONTACT_KEY) || 'null')
+    const c = club?.email ? club : client?.email ? client : null
+    if (!c) return null
+    return { email: c.email, prenom: c.prenom || client?.prenom || '', paysCode: adresse?.paysCode }
+  } catch { return null }
+}
+
+let syncTimer: ReturnType<typeof setTimeout> | null = null
+export function syncPanierAttente() {
+  if (typeof window === 'undefined') return
+  if (syncTimer) clearTimeout(syncTimer)
+  syncTimer = setTimeout(() => {
+    const contact = lireContact()
+    if (!contact) return
+    fetch('/api/panier/attente', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      keepalive: true,
+      body: JSON.stringify({
+        ...contact,
+        lang: location.pathname.startsWith('/en') ? 'en' : 'fr',
+        articles: readCart().map(i => ({ id: i.id, nom: i.nom, prix: i.prix, image: i.imageUrl })),
+      }),
+    }).catch(() => {})
+  }, 1500)
 }
 
 export function useCart() {

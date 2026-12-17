@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { useCart, calculerLivraison, PAYS_LIVRAISON } from '@/lib/cart'
+import { useCart, calculerLivraison, PAYS_LIVRAISON, memoriserContact, syncPanierAttente } from '@/lib/cart'
 import { useLang, t } from '@/lib/i18n'
 import { formatPrix } from '@/lib/formatPrix'
 import { trackCheckoutStart } from '@/lib/backstage'
@@ -298,7 +298,7 @@ function CheckoutContent() {
               </div>
               <div className="mb-4">
                 <label className="block mb-2" style={{ fontSize: '10px', letterSpacing: '0.1em', color: '#666' }}>{t('EMAIL *', 'EMAIL *', lang)}</label>
-                <input type="email" required value={clientInfo.email} onChange={(e) => setClientInfo({ ...clientInfo, email: e.target.value })} className="w-full px-0 py-3 border-0 border-b border-black focus:outline-none focus:border-b-2" style={{ fontSize: '14px', background: 'transparent' }} />
+                <input type="email" required value={clientInfo.email} onChange={(e) => setClientInfo({ ...clientInfo, email: e.target.value })} onBlur={(e) => { memoriserContact(e.target.value, clientInfo.prenom); syncPanierAttente() }} className="w-full px-0 py-3 border-0 border-b border-black focus:outline-none focus:border-b-2" style={{ fontSize: '14px', background: 'transparent' }} />
               </div>
               <div>
                 <label className="block mb-2" style={{ fontSize: '10px', letterSpacing: '0.1em', color: '#666' }}>{t('TÉLÉPHONE', 'PHONE', lang)}</label>

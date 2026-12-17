@@ -7,6 +7,7 @@ import { getFraisLivraison } from '@/lib/shipping'
 import { lireCodePromo } from '@/lib/codesPromo'
 import { CLUB_CODE, CLUB_REMISE_PCT, verifierClubNR } from '@/lib/clubNR'
 import { validerBon, BON_REMISE_PCT } from '@/lib/promoCodes'
+import { idPanierEmail } from '@/lib/panierAttente'
 import { OPERATION_EN_COURS, remiseEffective, prixClient } from '@/lib/remiseOperation'
 
 if (!getApps().length) {
@@ -341,6 +342,8 @@ export async function POST(request: Request) {
         paye: false,
         createdAt: new Date(),
       }).catch(e => console.error('⚠️ paniersEnAttente KO:', e?.message))
+      // Un seul panier relancé par email : on retire le panier « visiteur connu » rattaché à cet email
+      await adminDb.collection('paniersEnAttente').doc(idPanierEmail(String(clientInfo.email))).delete().catch(() => {})
     }
 
     return NextResponse.json({

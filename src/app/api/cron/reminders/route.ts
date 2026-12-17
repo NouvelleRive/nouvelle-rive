@@ -1164,9 +1164,12 @@ export async function GET(req: NextRequest) {
     const D8 = 8 * H24
     const snap = await adminDb.collection('paniersEnAttente').limit(100).get()
     const chineusesLite = snap.empty ? [] : await getChineusesLiteCached().catch(() => [])
+    // Un checkout abandonné prime sur le panier « visiteur connu » (e_…) du même email → jamais 2 relances
+    const emailsCheckout = new Set(snap.docs.filter(x => !x.id.startsWith('e_')).map(x => x.data().email))
     for (const doc of snap.docs) {
       const d = doc.data() as any
       if (d.paye === true) { await doc.ref.delete(); continue }
+      if (doc.id.startsWith('e_') && emailsCheckout.has(d.email)) { await doc.ref.delete(); continue }
       const created = d.createdAt?.toDate?.()?.getTime?.()
       if (!created) continue
       const age = now - created
@@ -1224,7 +1227,7 @@ export async function GET(req: NextRequest) {
         prenom: d.prenom || '',
         pieces: piecesMail.filter(x => x.image).map(x => ({ nom: x.nom, marque: x.marque, prix: x.prix, prixAvant: x.prixAvant, remisePct: x.remisePct, image: x.image as string, url: x.url, createur: x.createur, accroche: x.accroche, description: x.description, maison: x.maison, trigramme: x.trigramme })),
         relance,
-        lang: langFromPays(d.paysCode),
+        lang: d.lang || langFromPays(d.paysCode),
         code,
         codeExpire,
       })

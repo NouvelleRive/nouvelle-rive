@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation'
 import { useLang, t } from '@/lib/i18n'
 import { pixelLead } from '@/lib/metaPixel'
 import { marketingAllowed } from '@/lib/consent'
+import { memoriserContact, syncPanierAttente } from '@/lib/cart'
 
 const CLE_VU = 'nr-club-popup-vu'
 const PAGES_EXCLUES = ['/checkout', '/panier', '/confirmation', '/client']
@@ -51,6 +52,8 @@ export default function PopupClubNR() {
       setEtat(data.ok ? 'ok' : 'erreur')
       if (data.ok) {
         try { localStorage.setItem(CLE_VU, '1') } catch {}
+        memoriserContact(email)
+        syncPanierAttente()
         if (marketingAllowed()) pixelLead() // Meta : inscription = prospect (seulement si cookies pub acceptés)
       }
     } catch {
