@@ -222,7 +222,7 @@ export default function ProduitClient({
       const dt = last ? Math.min(now - last, 100) : 0
       last = now
       if (Math.abs(el.scrollTop - pos) > 2) pos = el.scrollTop // scroll manuel
-      if (!hover) pos += dt * 0.06 // 60 px/s
+      if (!hover) pos += dt * 0.09 // 90 px/s
       const loopH = list.offsetHeight
       if (loopH > 0 && pos >= loopH) pos -= loopH
       el.scrollTop = pos
