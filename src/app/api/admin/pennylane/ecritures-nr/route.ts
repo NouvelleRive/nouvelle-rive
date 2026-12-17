@@ -32,6 +32,8 @@ const LIBELLES: { trigramme: string; nom: string }[] = [
 async function requireAdmin(req: NextRequest) {
   const token = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '') || ''
   if (!token) return NextResponse.json({ success: false, error: 'unauthorized' }, { status: 401 })
+  // Le cron quotidien (functions/index.js) passe les écritures le 10 du mois.
+  if (process.env.CRON_SECRET && token === process.env.CRON_SECRET) return null
   try {
     const decoded = await adminAuth.verifyIdToken(token)
     if (decoded.email !== ADMIN_EMAIL) return NextResponse.json({ success: false, error: 'forbidden' }, { status: 403 })

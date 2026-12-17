@@ -504,6 +504,7 @@ exports.onProductDeleted = functions
   });
   exports.checkGmailFactures = functions
   .region("europe-west1")
+  .runWith({ timeoutSeconds: 540 })
   .pubsub.schedule("every day 09:00")
   .timeZone("Europe/Paris")
   .onRun(async (context) => {
@@ -642,6 +643,36 @@ console.log(`✅ checkGmailFactures terminé`)
         console.log(`doublons-ventes ${res.status}: ${(await res.text()).slice(0, 200)}`)
       } catch (err) {
         console.error('doublons-ventes failed:', err)
+      }
+    }
+
+    // Pennylane, mois précédent. Greffé ici pour rester dans les 3 crons gratuits.
+    // - chaque jour : factures chineuses remises en 467 + 706101, puis lettrées
+    //   avec leur virement (idempotent, ne fait rien quand tout est conforme) ;
+    // - le 10 : écritures ventes NR / NR ACH et stock (bouton de la page Paiements).
+    {
+      const fetch = require('node-fetch')
+      const secret = process.env.CRON_SECRET || ''
+      const auth = secret ? { Authorization: `Bearer ${secret}` } : {}
+      try {
+        const res = await fetch('https://www.nouvellerive.eu/api/cron/pennylane-chineuses', { headers: auth })
+        console.log(`pennylane-chineuses ${res.status}: ${(await res.text()).slice(0, 500)}`)
+      } catch (err) {
+        console.error('pennylane-chineuses failed:', err)
+      }
+      if (now.getDate() === 10) {
+        try {
+          const prec = new Date(now.getFullYear(), now.getMonth() - 1, 1)
+          const mois = `${String(prec.getMonth() + 1).padStart(2, '0')}-${prec.getFullYear()}`
+          const res = await fetch('https://www.nouvellerive.eu/api/admin/pennylane/ecritures-nr', {
+            method: 'POST',
+            headers: { ...auth, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ mois }),
+          })
+          console.log(`ecritures-nr ${mois} ${res.status}: ${(await res.text()).slice(0, 500)}`)
+        } catch (err) {
+          console.error('ecritures-nr failed:', err)
+        }
       }
     }
     return null
