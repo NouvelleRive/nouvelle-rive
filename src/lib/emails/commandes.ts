@@ -166,8 +166,8 @@ export async function sendConfirmationEnvoi(params: {
   const contenu = `
     <p style="margin:24px 0;">${pick(lang, `Bonjour ${prenom || ''},`, `Hello ${prenom || ''},`)}<br><br>
       ${pick(lang,
-        "Bonne nouvelle : votre commande vient d'être expédiée. 💙🌊",
-        'Good news: your order has just shipped. 💙🌊')}
+        "Bonne nouvelle : votre commande vient d'être expédiée 💙🌊",
+        'Good news: your order has just shipped 💙🌊')}
     </p>
     <div style="margin:24px 0;">${articlesHtml(articles, lang)}</div>
     <div style="margin:24px 0;padding:16px;border:1px solid #000;">
