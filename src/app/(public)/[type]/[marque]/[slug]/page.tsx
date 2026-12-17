@@ -200,6 +200,37 @@ const getAllAvailableProduits = async () => {
   )
 }
 
+// « Dans la même collection » : même marque + mêmes 2 premiers mots du nom (codes SKU/modèle retirés),
+// ex. « IP159 - IP25_CO27 Collier torque cheval » → « collier torque ». Créatrices (smallBatch) uniquement.
+function collectionKey(nom: string | undefined): string | null {
+  const words = (nom || '')
+    .replace(/^[A-Z]{2,10}\d{1,4}\s*[-–]\s*/i, '')
+    .replace(/\b[A-Z]{2}\d{2}[_\s][A-Z]{2}\d{2}\b/gi, '')
+    .replace(/[-–]/g, ' ')
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+  return words.length >= 3 ? words.slice(0, 2).join(' ') : null
+}
+
+async function getCollectionProduits(produit: ProduitDoc, chineuse: ChineuseInfo | null): Promise<SimilarProduit[]> {
+  if (chineuse?.stockType !== 'smallBatch' || !produit.marque) return []
+  const key = collectionKey(produit.nom)
+  if (!key) return []
+  try {
+    const all = await getAllAvailableProduits()
+    const members = all
+      .filter(({ id, raw }) => id === produit.id || (raw.marque === produit.marque && collectionKey(raw.nom) === key))
+      .sort((a, b) => String(a.raw.nom).localeCompare(String(b.raw.nom)))
+    if (!members.some(({ id }) => id !== produit.id)) return []
+    if (!members.some(({ id }) => id === produit.id)) members.unshift({ id: produit.id, raw: produit } as any)
+    return members.slice(0, 4).map(({ id, raw }) => serializeSimilar(id, raw))
+  } catch (err) {
+    console.error('[(public)/[type]/[marque]/[slug]] getCollectionProduits error:', err)
+    return []
+  }
+}
+
 async function getSimilarProduits(currentId: string, chineuse: ChineuseInfo | null, currentTypeSlug: string): Promise<SimilarProduit[]> {
   try {
     const all = await getAllAvailableProduits()
@@ -292,7 +323,12 @@ export default async function ProduitPage({ params }: { params: Params }) {
   const url = `${BASE_URL}/${canonicalPath}`
   const image = produit.imageUrls?.[0] || produit.photos?.face
   const currentTypeSlug = getTypeSlug(produit.categorie)
-  const similarProduits = await getSimilarProduits(produit.id, chineuseInfo, currentTypeSlug)
+  const [similarAll, collectionProduits] = await Promise.all([
+    getSimilarProduits(produit.id, chineuseInfo, currentTypeSlug),
+    getCollectionProduits(produit, chineuseInfo),
+  ])
+  const collectionIds = new Set(collectionProduits.map(p => p.id))
+  const similarProduits = similarAll.filter(p => !collectionIds.has(p.id))
 
   const jsonLd: Record<string, unknown> = {
     '@context': 'https://schema.org/',
@@ -359,6 +395,7 @@ export default async function ProduitPage({ params }: { params: Params }) {
         produit={produit}
         chineuseInfo={chineuseInfo}
         similarProduits={similarProduits}
+        collectionProduits={collectionProduits}
         currentTypeSlug={currentTypeSlug}
       />
     </>
