@@ -460,7 +460,7 @@ export default function ProduitClient({
           {t('Dans la même collection', 'From the same collection', lang)}
         </h2>
         {/* Une ligne de 4 tuiles, la pièce affichée incluse */}
-        <div className="grid grid-cols-4" style={{ borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
+        <div className="grid" style={{ gridTemplateColumns: `repeat(${collectionProduits.length}, minmax(0, 1fr))`, borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
           {collectionProduits.map((p) => {
             const current = p.id === produit.id
             const inner = (
