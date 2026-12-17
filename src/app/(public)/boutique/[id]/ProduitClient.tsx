@@ -13,6 +13,7 @@ import { getTypeSlug } from '@/lib/produitSlug'
 import { getTypeShortLabel } from '@/lib/typeLabels'
 import { LUXURY_BRANDS } from '@/lib/admin/helpers'
 import { formatPrix } from '@/lib/formatPrix'
+import CollectionRow from '@/components/CollectionRow'
 import { PrixBlackWeekFiche, BandeauBlackWeekFiche } from '@/components/PrixBlackWeek'
 import { OPERATION_EN_COURS, remiseEffective, prixClient } from '@/lib/remiseOperation'
 import { marketingAllowed } from '@/lib/consent'
@@ -455,37 +456,7 @@ export default function ProduitClient({
       </div>
     </div>
     {collectionProduits.length > 1 && (
-      <section style={{ borderTop: '1px solid #000', fontFamily: fontHelvetica, background: '#fff' }}>
-        <h2 className="uppercase px-6 lg:px-12 pt-12 pb-8" style={{ fontSize: 'clamp(20px, 3vw, 32px)', letterSpacing: '0.05em', fontWeight: 700 }}>
-          {t('Dans la même collection', 'From the same collection', lang)}
-        </h2>
-        {/* Une ligne de 4 tuiles, la pièce affichée incluse */}
-        <div className="grid" style={{ gridTemplateColumns: `repeat(${collectionProduits.length}, minmax(0, 1fr))`, borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
-          {collectionProduits.map((p) => {
-            const current = p.id === produit.id
-            const inner = (
-              <>
-                <div className="aspect-square overflow-hidden bg-white">
-                  {p.imageUrl && (
-                    <img src={p.imageUrl} alt={p.nom} loading="lazy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                  )}
-                </div>
-                <div className="py-2 md:py-3 px-1 md:px-2 text-center bg-white">
-                  <h3 className={`uppercase font-semibold line-clamp-2 mb-1 ${current ? 'underline' : ''}`} style={{ fontSize: '11px', letterSpacing: '0.05em' }}>
-                    {p.nom.replace(/^[A-Z]{2,10}\d{1,4}\s*[-–]\s*/i, '').replace(/\b[A-Z]{2}\d{2}[_\s][A-Z]{2}\d{2}\b\s*/gi, '')}
-                  </h3>
-                  <p style={{ fontSize: '11px' }}>{formatPrix(p.prix)} €</p>
-                </div>
-              </>
-            )
-            return current ? (
-              <div key={p.id} className="flex flex-col" style={{ borderRight: '1px solid #000' }}>{inner}</div>
-            ) : (
-              <Link key={p.id} href={`/${p.path}`} className="group flex flex-col" style={{ borderRight: '1px solid #000' }}>{inner}</Link>
-            )
-          })}
-        </div>
-      </section>
+      <CollectionRow title={t('Dans la même collection', 'From the same collection', lang)} produits={collectionProduits} currentId={produit.id} />
     )}
     {similarProduits.length > 0 && (
       <section style={{ borderTop: '1px solid #000', fontFamily: fontHelvetica, background: '#fff' }}>
