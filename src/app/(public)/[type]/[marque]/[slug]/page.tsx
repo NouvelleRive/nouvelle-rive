@@ -210,7 +210,7 @@ function collectionKey(nom: string | undefined): string | null {
     .toLowerCase()
     .split(/\s+/)
     .filter(Boolean)
-  return words.length >= 3 ? words.slice(0, 2).join(' ') : null
+  return words.length >= 2 ? words.slice(0, 2).join(' ') : null
 }
 
 async function getCollectionProduits(produit: ProduitDoc, chineuse: ChineuseInfo | null): Promise<SimilarProduit[]> {
