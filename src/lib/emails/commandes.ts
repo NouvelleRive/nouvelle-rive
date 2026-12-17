@@ -174,6 +174,11 @@ export async function sendConfirmationEnvoi(params: {
       <p style="margin:0 0 8px 0;"><strong>${pick(lang, 'Transporteur', 'Carrier')} :</strong> ${transporteur || '—'}</p>
       <p style="margin:0;"><strong>${pick(lang, 'Numéro de suivi', 'Tracking number')} :</strong> ${numeroSuivi}</p>
     </div>
+    <p style="margin:24px 0 0 0;font-size:14px;line-height:1.8;">
+      ${pick(lang,
+        'Nous sommes une boutique indépendante parisienne, women owned.<br>Nous sélectionnons des créatrices / curateurices vintage, upcycling, régénéré. Chaque pièce est unique et cruelty free.',
+        'We are an independent Parisian boutique, women owned.<br>We select vintage, upcycling and regenerated designers / curators. Every piece is one of a kind and cruelty free.')}
+    </p>
   `
   try {
     await resend.emails.send({
