@@ -12,19 +12,14 @@ export type CollectionRowItem = {
 }
 
 // Une ligne de pièces (autant de cases que de pièces). La pièce `currentId` est soulignée et non cliquable.
-// `compact` : version colonne de droite de la fiche (titre comme les accordéons, cadre complet).
-export default function CollectionRow({ title, produits, currentId, compact = false }: { title: string; produits: CollectionRowItem[]; currentId?: string; compact?: boolean }) {
+export default function CollectionRow({ title, produits, currentId }: { title: string; produits: CollectionRowItem[]; currentId?: string }) {
   if (produits.length === 0) return null
   return (
-    <section style={{ borderTop: compact ? undefined : '1px solid #000', fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif', background: '#fff' }}>
-      {compact ? (
-        <h2 className="uppercase m-0 py-5" style={{ fontSize: '13px', letterSpacing: '0.05em', fontWeight: 400 }}>{title}</h2>
-      ) : (
-        <h2 className="uppercase px-6 lg:px-12 pt-12 pb-8" style={{ fontSize: 'clamp(20px, 3vw, 32px)', letterSpacing: '0.05em', fontWeight: 700 }}>
-          {title}
-        </h2>
-      )}
-      <div className="grid" style={{ gridTemplateColumns: `repeat(${produits.length}, minmax(0, 1fr))`, borderTop: '1px solid #000', borderBottom: '1px solid #000', borderLeft: compact ? '1px solid #000' : undefined }}>
+    <section style={{ borderTop: '1px solid #000', fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif', background: '#fff' }}>
+      <h2 className="uppercase px-6 lg:px-12 pt-12 pb-8" style={{ fontSize: 'clamp(20px, 3vw, 32px)', letterSpacing: '0.05em', fontWeight: 700 }}>
+        {title}
+      </h2>
+      <div className="grid" style={{ gridTemplateColumns: `repeat(${produits.length}, minmax(0, 1fr))`, borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
         {produits.map((p) => {
           const current = p.id === currentId
           const inner = (

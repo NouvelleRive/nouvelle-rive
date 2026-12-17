@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { TEXTES_ECO_CIRCULAIRE, TexteEcoKey } from '@/lib/textesEcoCirculaire'
@@ -200,6 +200,42 @@ export default function ProduitClient({
 
   const dansLePanier = hasItem(produit.id)
 
+  const allImages = getAllImages(produit)
+  const videoUrls = (produit.videos && produit.videos.length > 0 ? produit.videos : (produit.videoUrl ? [produit.videoUrl] : []))
+    .filter(u => /\.mp4(\?|$)/i.test(u))
+  const loopPhotos = allImages.length + videoUrls.length > 1
+  const photosRef = useRef<HTMLDivElement>(null)
+  const photosListRef = useRef<HTMLDivElement>(null)
+
+  // Desktop : les photos défilent verticalement en boucle infinie, même sans scroller
+  // (pause au survol, la molette reste utilisable). La liste est doublée pour boucler sans saut.
+  useEffect(() => {
+    const el = photosRef.current
+    const list = photosListRef.current
+    if (!el || !list || !loopPhotos || !window.matchMedia('(min-width: 1024px)').matches) return
+    let raf = 0, last = 0, pos = el.scrollTop, hover = false
+    const onEnter = () => { hover = true }
+    const onLeave = () => { hover = false }
+    el.addEventListener('mouseenter', onEnter)
+    el.addEventListener('mouseleave', onLeave)
+    const tick = (now: number) => {
+      const dt = last ? Math.min(now - last, 100) : 0
+      last = now
+      if (Math.abs(el.scrollTop - pos) > 2) pos = el.scrollTop // scroll manuel
+      if (!hover) pos += dt * 0.04 // 40 px/s
+      const loopH = list.offsetHeight
+      if (loopH > 0 && pos >= loopH) pos -= loopH
+      el.scrollTop = pos
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => {
+      cancelAnimationFrame(raf)
+      el.removeEventListener('mouseenter', onEnter)
+      el.removeEventListener('mouseleave', onLeave)
+    }
+  }, [loopPhotos])
+
   if (produit.vendu) {
     return (
       <div className="h-screen flex flex-col items-center justify-center bg-white" style={{ fontFamily: fontHelvetica }}>
@@ -216,7 +252,6 @@ export default function ProduitClient({
     )
   }
 
-  const allImages = getAllImages(produit)
   const catRaw = typeof produit.categorie === 'string' ? produit.categorie : (produit.categorie as any)?.label || ''
   const catClean = catRaw.replace(/^[A-Z]{2,5}\s*[-–]\s*/, '').trim()
 
@@ -224,10 +259,11 @@ export default function ProduitClient({
     <>
     <div id="titre" className="flex flex-col lg:flex-row bg-white" style={{ fontFamily: fontHelvetica, minHeight: 'calc(100vh - 80px)' }}>
       {/* LEFT: Photos */}
-      <div className="w-full lg:w-1/2 lg:max-h-screen lg:self-start lg:overflow-y-auto lg:sticky lg:top-0" style={{ borderRight: '1px solid #000' }}>
+      <div ref={photosRef} className="w-full lg:w-1/2 lg:max-h-screen lg:self-start lg:overflow-y-auto lg:sticky lg:top-0" style={{ borderRight: '1px solid #000', scrollbarWidth: 'none' }}>
         {allImages.length > 0 ? (
           <>
-            <div className="flex flex-col">
+            {[0, 1].map(copy => (copy === 1 && !loopPhotos) ? null : (
+            <div key={copy} ref={copy === 0 ? photosListRef : undefined} className={copy === 1 ? 'hidden lg:flex flex-col' : 'flex flex-col'} aria-hidden={copy === 1 || undefined}>
               {/* 1ère photo en premier */}
               {allImages[0] && (
                 <div className="w-full aspect-square overflow-hidden bg-white" style={{ borderBottom: '1px solid #000' }}>
@@ -235,9 +271,7 @@ export default function ProduitClient({
                 </div>
               )}
               {/* Puis toutes les vidéos (mp4) */}
-              {(produit.videos && produit.videos.length > 0 ? produit.videos : (produit.videoUrl ? [produit.videoUrl] : []))
-                .filter(u => /\.mp4(\?|$)/i.test(u))
-                .map((url, i) => (
+              {videoUrls.map((url, i) => (
                   <div key={`vid-${i}`} className="w-full" style={{ borderBottom: '1px solid #000' }}>
                     <LazyAutoplayVideo src={url} className="w-full h-auto" style={{ background: '#000', display: 'block' }} />
                   </div>
@@ -249,8 +283,9 @@ export default function ProduitClient({
                 </div>
               ))}
             </div>
+            ))}
             {produit.photos?.faceOnModel && (
-              <p style={{ fontSize: '10px', color: '#999', fontWeight: '300', padding: '8px 12px', textAlign: 'center', borderTop: '1px solid #000' }}>
+              <p className="lg:sticky lg:bottom-0 bg-white" style={{ fontSize: '10px', color: '#999', fontWeight: '300', padding: '8px 12px', textAlign: 'center', borderTop: '1px solid #000' }}>
                 {t(
                   "Photo d'illustration générée par intelligence artificielle. Non contractuelle.",
                   'AI-generated illustrative photo. For reference only.',
@@ -452,12 +487,12 @@ export default function ProduitClient({
               </div>
             </AccordionSection>
           </div>
-          {collectionProduits.length > 1 && (
-            <CollectionRow compact title={t('Dans la même collection', 'From the same collection', lang)} produits={collectionProduits} currentId={produit.id} />
-          )}
         </div>
       </div>
     </div>
+    {collectionProduits.length > 1 && (
+      <CollectionRow title={t('Dans la même collection', 'From the same collection', lang)} produits={collectionProduits} currentId={produit.id} />
+    )}
     {similarProduits.length > 0 && (
       <section style={{ borderTop: '1px solid #000', fontFamily: fontHelvetica, background: '#fff' }}>
         <h2 className="uppercase px-6 lg:px-12 pt-12 pb-8" style={{ fontSize: 'clamp(20px, 3vw, 32px)', letterSpacing: '0.05em', fontWeight: 700 }}>
