@@ -315,34 +315,6 @@ export default function CreateurPage() {
               {descriptionLocale}
             </p>
           )}
-
-          {/* Liens Site et Instagram */}
-          <div className="flex flex-col gap-3">
-            {creatrice.lien && (
-              <a
-                href={creatrice.lien.startsWith('http') ? creatrice.lien : `https://${creatrice.lien}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="uppercase text-xs tracking-widest hover:opacity-50 transition flex items-center gap-2"
-                style={{ fontFamily: 'Helvetica Neue, sans-serif' }}
-              >
-                <span>{t('Site web', 'Website', lang)}</span>
-                <span>→</span>
-              </a>
-            )}
-            {creatrice.instagram && (
-              <a
-                href={creatrice.instagram.startsWith('http') ? creatrice.instagram : `https://instagram.com/${creatrice.instagram.replace('@', '')}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="uppercase text-xs tracking-widest hover:opacity-50 transition flex items-center gap-2"
-                style={{ fontFamily: 'Helvetica Neue, sans-serif' }}
-              >
-                <span>Instagram</span>
-                <span>→</span>
-              </a>
-            )}
-          </div>
         </div>
 
         {/* Image */}
