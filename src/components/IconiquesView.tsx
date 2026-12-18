@@ -10,6 +10,7 @@ import { useLang, t } from '@/lib/i18n'
 import { getCloudinaryUrl } from '@/lib/cloudinary'
 import InfiniteImageMarquee from '@/components/InfiniteImageMarquee'
 import IconiquesCourbe from '@/components/IconiquesCourbe'
+import IconiquesGrille from '@/components/IconiquesGrille'
 import { getImageTransform, imageTransformStyle, type ImageTransform } from '@/lib/imageTransform'
 
 /**
@@ -74,6 +75,8 @@ export type Iconique = {
   buyLink?: string
   /** URLs Instagram (reels ou posts) à embedder en bas de l'iconique. */
   videos?: string[]
+  /** Vidéo .mp4 affichée dans la case du quadrillage à la place de la photo. */
+  videoCouverture?: string
   nomPluriel?: string
   nomPlurielEn?: string
   /** Label optionnel pour la section vidéos (ex: "POUR EN SAVOIR PLUS"). */
@@ -186,6 +189,7 @@ export default function IconiquesView({
           soldOut: docData.soldOut === true,
           buyLink: docData.buyLink || '',
           videos: Array.isArray(docData.videos) ? docData.videos : [],
+          videoCouverture: docData.videoCouverture || '',
           videosLabel: docData.videosLabel || '',
           videosLabelEn: docData.videosLabelEn || '',
         }))
@@ -440,6 +444,7 @@ export default function IconiquesView({
     return {
       key: item.id,
       image: item.images?.[0],
+      video: item.videoCouverture || undefined,
       position: `${tr.x}% ${tr.y}%`,
       titre: lang === 'en' && item.nomEn ? item.nomEn : item.nom,
       sousTitre: item.marque || '',
@@ -452,18 +457,19 @@ export default function IconiquesView({
   if (showCover) {
     return (
       <main className="bg-white" style={{ fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif' }}>
-        {/* DA « courbe » : panneaux verticaux en défilement horizontal, titre posé au centre
-            (plus de bandeau marquee au-dessus sur la cover ; ancienne grille 4 colonnes : voir git) */}
-        <IconiquesCourbe
-          titre={
-            <h1
-              id="titre"
-              className="titre-courbe"
-              style={{ fontSize: 'clamp(22px, 5.2vw, 110px)', fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 0.9, textTransform: 'uppercase', color: '#fff', whiteSpace: 'nowrap' }}
-            >
-              {lang === 'en' ? titleEn : titleFr}
-            </h1>
-          }
+        {/* Quadrillage 9:16 de toutes les favorites (même template vintage + upcy) ;
+            ancien carrousel courbe : voir IconiquesCourbe, encore utilisé en bas des pages pièce */}
+        <div className="px-6 py-10 md:py-14 text-center">
+          <h1
+            id="titre"
+            className="titre-courbe"
+            style={{ fontSize: 'clamp(22px, 5.2vw, 110px)', fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 0.9, textTransform: 'uppercase', whiteSpace: 'nowrap' }}
+          >
+            {lang === 'en' ? titleEn : titleFr}
+          </h1>
+        </div>
+        <style>{`.titre-courbe br { display: none }`}</style>
+        <IconiquesGrille
           items={itemsCourbe}
           onOpen={(idx) => {
             setSlideDir('forward')

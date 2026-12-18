@@ -39,9 +39,11 @@ export default function IconiquesCourbe({ items, onOpen, titre }: { items: Panne
       for (const p of Array.from(el.children) as HTMLElement[]) {
         const r = p.getBoundingClientRect()
         if (r.right < -100 || r.left > vw + 100) continue
-        const d = Math.max(-1.3, Math.min(1.3, (r.left + r.width / 2 - vw / 2) / (vw / 2)))
         const panneau = p.firstElementChild as HTMLElement | null
-        if (panneau) panneau.style.transform = `perspective(1400px) rotateY(${(-d * 22).toFixed(2)}deg) scale(${(0.9 + 0.1 * d * d).toFixed(3)})`
+        // Mobile : pas de courbe (panneaux droits et jointifs, aucun écart blanc)
+        if (vw < 768) { if (panneau && panneau.style.transform) panneau.style.transform = ''; continue }
+        const d = Math.max(-1.3, Math.min(1.3, (r.left + r.width / 2 - vw / 2) / (vw / 2)))
+        if (panneau) panneau.style.transform =`perspective(1400px) rotateY(${(-d * 22).toFixed(2)}deg) scale(${(0.9 + 0.1 * d * d).toFixed(3)})`
       }
     }
 
@@ -75,9 +77,11 @@ export default function IconiquesCourbe({ items, onOpen, titre }: { items: Panne
 
   return (
     <div className="relative bg-white pb-3 border-t border-black">
-      <style>{`.courbe-piste::-webkit-scrollbar { display: none } .titre-courbe br { display: none }`}</style>
+      <style>{`.courbe-piste::-webkit-scrollbar { display: none } .titre-courbe br { display: none }
+        .courbe-hauteur { height: ${HAUTEUR} } .courbe-panneau { width: min(calc(${HAUTEUR} * 0.56), 60vw) }
+        @media (max-width: 767px) { .courbe-hauteur { height: 75vw } .courbe-panneau { width: 75vw } }`}</style>
       {titre && (
-        <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-center text-center px-6 pointer-events-none" style={{ height: HAUTEUR }}>
+        <div className="courbe-hauteur absolute inset-x-0 top-0 z-10 flex items-center justify-center text-center px-6 pointer-events-none">
           {titre}
         </div>
       )}
@@ -91,13 +95,12 @@ export default function IconiquesCourbe({ items, onOpen, titre }: { items: Panne
             key={`${c}-${it.key}`}
             type="button"
             onClick={() => onOpen(idx)}
-            className="group shrink-0 text-left"
-            style={{ width: `min(calc(${HAUTEUR} * 0.56), 60vw)` }}
+            className="courbe-panneau group shrink-0 text-left"
             aria-hidden={c !== 1 || undefined}
             tabIndex={c !== 1 ? -1 : undefined}
           >
             <div className="will-change-transform" style={{ transformOrigin: 'center center' }}>
-              <div className="relative overflow-hidden bg-gray-100" style={{ height: HAUTEUR }}>
+              <div className="courbe-hauteur relative overflow-hidden bg-gray-100">
                 {it.image && (
                   <img
                     src={it.image}
