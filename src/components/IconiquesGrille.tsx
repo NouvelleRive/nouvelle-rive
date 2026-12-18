@@ -11,7 +11,7 @@ export default function IconiquesGrille({ items, onOpen }: { items: CaseGrille[]
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-0 border-t border-black">
       {items.map((it, idx) => (
-        <button key={it.key} type="button" onClick={() => onOpen(idx)} className="group text-left pb-4">
+        <button key={it.key} type="button" onClick={() => onOpen(idx)} className="group text-left pb-4 flex flex-col justify-start items-stretch w-full">
           <div className="relative overflow-hidden bg-gray-100" style={{ aspectRatio: '9 / 16' }}>
             {it.video ? (
               <LazyAutoplayVideo src={it.video} className="absolute inset-0 w-full h-full object-cover" />
