@@ -186,6 +186,7 @@ function serializeSimilar(id: string, raw: any): SimilarProduit {
 }
 
 import { getAllProduitsCached } from '@/lib/getAllProduitsCached'
+import { collectionCreatrice } from '@/lib/collectionsCreatrices'
 
 const getAllAvailableProduits = async () => {
   const all = await getAllProduitsCached()
@@ -219,23 +220,28 @@ function modelCode(nom: string | undefined): string | null {
   return m ? `${m[1]}_${m[2]}`.toUpperCase() : null
 }
 
-async function getCollectionProduits(produit: ProduitDoc, chineuse: ChineuseInfo | null): Promise<SimilarProduit[]> {
-  if (chineuse?.stockType !== 'smallBatch' || !produit.marque) return []
+// Collection officielle de la créatrice (WATCH IT…) si le code modèle y figure, sinon regroupement automatique par nom/code.
+async function getCollectionProduits(produit: ProduitDoc, chineuse: ChineuseInfo | null): Promise<{ nom: string | null; produits: SimilarProduit[] }> {
+  const none = { nom: null, produits: [] }
+  if (chineuse?.stockType !== 'smallBatch' || !produit.marque) return none
   const key = collectionKey(produit.nom)
   const code = modelCode(produit.nom)
-  if (!key && !code) return []
+  const officielle = collectionCreatrice(produit.marque, code)
+  if (!key && !code) return none
   try {
     const all = await getAllAvailableProduits()
     const members = all
-      .filter(({ id, raw }) => id === produit.id || (raw.marque === produit.marque && ((key && collectionKey(raw.nom) === key) || (code && modelCode(raw.nom) === code))))
+      .filter(({ id, raw }) => id === produit.id || (raw.marque === produit.marque && (officielle
+        ? collectionCreatrice(raw.marque, modelCode(raw.nom)) === officielle
+        : ((key && collectionKey(raw.nom) === key) || (code && modelCode(raw.nom) === code)))))
       .sort((a, b) => String(a.raw.nom).localeCompare(String(b.raw.nom)))
     const others = members.filter(({ id }) => id !== produit.id)
-    if (others.length === 0) return []
+    if (others.length === 0) return none
     // La pièce affichée toujours dans la ligne (en premier), puis 3 autres max
-    return [{ id: produit.id, raw: produit }, ...others].slice(0, 4).map(({ id, raw }) => serializeSimilar(id, raw))
+    return { nom: officielle, produits: [{ id: produit.id, raw: produit }, ...others].slice(0, 4).map(({ id, raw }) => serializeSimilar(id, raw)) }
   } catch (err) {
     console.error('[(public)/[type]/[marque]/[slug]] getCollectionProduits error:', err)
-    return []
+    return none
   }
 }
 
@@ -331,7 +337,7 @@ export default async function ProduitPage({ params }: { params: Params }) {
   const url = `${BASE_URL}/${canonicalPath}`
   const image = produit.imageUrls?.[0] || produit.photos?.face
   const currentTypeSlug = getTypeSlug(produit.categorie)
-  const [similarAll, collectionProduits] = await Promise.all([
+  const [similarAll, { nom: collectionNom, produits: collectionProduits }] = await Promise.all([
     getSimilarProduits(produit.id, chineuseInfo, currentTypeSlug),
     getCollectionProduits(produit, chineuseInfo),
   ])
@@ -404,6 +410,7 @@ export default async function ProduitPage({ params }: { params: Params }) {
         chineuseInfo={chineuseInfo}
         similarProduits={similarProduits}
         collectionProduits={collectionProduits}
+        collectionNom={collectionNom}
         currentTypeSlug={currentTypeSlug}
       />
     </>

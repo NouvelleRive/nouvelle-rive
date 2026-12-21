@@ -131,12 +131,14 @@ export default function ProduitClient({
   chineuseInfo,
   similarProduits = [],
   collectionProduits = [],
+  collectionNom = null,
   currentTypeSlug = '',
 }: {
   produit: Produit
   chineuseInfo: ChineuseInfo | null
   similarProduits?: SimilarProduit[]
   collectionProduits?: SimilarProduit[]
+  collectionNom?: string | null
   currentTypeSlug?: string
 }) {
   const router = useRouter()
@@ -491,7 +493,7 @@ export default function ProduitClient({
       </div>
     </div>
     {collectionProduits.length > 1 && (
-      <CollectionRow title={t('Dans la même collection', 'From the same collection', lang)} produits={collectionProduits} currentId={produit.id} />
+      <CollectionRow title={collectionNom ? t(`Collection ${collectionNom}`, `${collectionNom} collection`, lang) : t('Dans la même collection', 'From the same collection', lang)} produits={collectionProduits} currentId={produit.id} />
     )}
     {similarProduits.length > 0 && (
       <section style={{ borderTop: '1px solid #000', fontFamily: fontHelvetica, background: '#fff' }}>
