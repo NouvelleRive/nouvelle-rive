@@ -459,7 +459,7 @@ export default function IconiquesView({
       <main className="bg-white" style={{ fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif' }}>
         {/* Quadrillage 9:16 de toutes les favorites (même template vintage + upcy) ;
             ancien carrousel courbe : voir IconiquesCourbe, encore utilisé en bas des pages pièce */}
-        <div className="px-6 py-10 md:py-14 text-center">
+        <div className="px-6 py-5 md:py-8 text-center">
           <h1
             id="titre"
             className="titre-courbe"

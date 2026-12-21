@@ -1,7 +1,7 @@
 'use client'
 
 // Quadrillage des favorites (template commun vintage + upcy) : cases verticales 9:16 jointives,
-// 4 colonnes ordi / 2 téléphone, #N + nom centrés dessous. Une case peut porter une vidéo
+// 10 colonnes ordi / 6 tablette / 4 téléphone (petites cases pour tout voir d'un coup), #N + nom centrés dessous. Une case peut porter une vidéo
 // (format Instagram) à la place de la photo.
 import LazyAutoplayVideo from '@/components/LazyAutoplayVideo'
 
@@ -9,25 +9,27 @@ export type CaseGrille = { key: string; image?: string; video?: string; position
 
 export default function IconiquesGrille({ items, onOpen }: { items: CaseGrille[]; onOpen: (idx: number) => void }) {
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-0 border-t border-black">
+    <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-10 gap-0 border-t border-black">
+      {/* Téléphone : cases 3:4 pour voir 4×4 d'un coup ; ordi : 9:16 (format des vidéos IG) */}
+      <style>{`.case-media { aspect-ratio: 3 / 4 } @media (min-width: 768px) { .case-media { aspect-ratio: 9 / 16 } }`}</style>
       {items.map((it, idx) => (
-        <button key={it.key} type="button" onClick={() => onOpen(idx)} className="group text-left pb-4 flex flex-col justify-start items-stretch w-full">
-          <div className="relative overflow-hidden bg-gray-100" style={{ aspectRatio: '9 / 16' }}>
+        <button key={it.key} type="button" onClick={() => onOpen(idx)} className="group relative bg-white text-left pb-1 md:pb-2 flex flex-col justify-start items-stretch w-full transition-transform duration-300 ease-out md:hover:scale-150 md:hover:z-20 md:hover:shadow-2xl">
+          <div className="case-media relative overflow-hidden bg-gray-100">
             {it.video ? (
               <LazyAutoplayVideo src={it.video} className="absolute inset-0 w-full h-full object-cover" />
             ) : it.image ? (
               <img
                 src={it.image}
                 alt={it.titre}
-                loading={idx < 8 ? 'eager' : 'lazy'}
-                className="absolute inset-0 w-full h-full object-cover transition duration-700 group-hover:scale-105"
+                loading={idx < 18 ? 'eager' : 'lazy'}
+                className="absolute inset-0 w-full h-full object-cover"
                 style={{ objectPosition: it.position }}
               />
             ) : null}
           </div>
-          <div className="text-center pt-3 px-2" style={{ fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif' }}>
-            <p className="uppercase font-bold line-clamp-2" style={{ fontSize: '13px', letterSpacing: '0.04em' }}>{it.titre}</p>
-            <p className="uppercase truncate mt-0.5" style={{ fontSize: '11px', color: '#888', letterSpacing: '0.04em' }}>
+          <div className="text-center pt-1 md:pt-1.5 px-1" style={{ fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif' }}>
+            <p className="uppercase font-bold truncate md:whitespace-normal md:line-clamp-2 text-[7px] md:text-[10px]" style={{ lineHeight: 1.2, letterSpacing: '0.04em' }}>{it.titre}</p>
+            <p className="hidden md:block uppercase truncate mt-0.5 text-[9px]" style={{ color: '#888', letterSpacing: '0.04em' }}>
               #{it.numero}{it.sousTitre ? ` — ${it.sousTitre}` : ''}
             </p>
           </div>
