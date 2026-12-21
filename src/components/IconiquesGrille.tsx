@@ -1,7 +1,7 @@
 'use client'
 
 // Quadrillage des favorites (template commun vintage + upcy) : cases verticales 9:16 jointives,
-// 10 colonnes ordi / 6 tablette / 4 téléphone (petites cases pour tout voir d'un coup), #N + nom centrés dessous. Une case peut porter une vidéo
+// 6 colonnes ordi (18 favorites upcy = 3 lignes pleines) / 4 téléphone (petites cases pour tout voir d'un coup), #N + nom centrés dessous. Une case peut porter une vidéo
 // (format Instagram) à la place de la photo.
 import LazyAutoplayVideo from '@/components/LazyAutoplayVideo'
 
@@ -9,7 +9,7 @@ export type CaseGrille = { key: string; image?: string; video?: string; position
 
 export default function IconiquesGrille({ items, onOpen }: { items: CaseGrille[]; onOpen: (idx: number) => void }) {
   return (
-    <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-10 gap-0 border-t border-black">
+    <div className="grid grid-cols-4 md:grid-cols-6 gap-0 border-t border-black">
       {/* Téléphone : cases 3:4 pour voir 4×4 d'un coup ; ordi : 9:16 (format des vidéos IG) */}
       <style>{`.case-media { aspect-ratio: 3 / 4 } @media (min-width: 768px) { .case-media { aspect-ratio: 9 / 16 } }`}</style>
       {items.map((it, idx) => (
