@@ -10,7 +10,7 @@
 export const runtime = 'nodejs'
 
 import { NextRequest, NextResponse } from 'next/server'
-import { HORAIRES_CUTOVER, TOUS_CRENEAUX_RESTOCK } from '@/lib/horairesVendeuses'
+import { HORAIRES_CUTOVER, TOUS_CRENEAUX_RESTOCK, heureAvantCreneau } from '@/lib/horairesVendeuses'
 import { adminDb } from '@/lib/firebaseAdmin'
 import { FieldValue } from 'firebase-admin/firestore'
 import { sendPushToOwner } from '@/lib/webpush'
@@ -313,7 +313,7 @@ export async function GET(req: NextRequest) {
   // 01/10/2026, on balaie donc tous les libellés ayant existé — un créneau non
   // réservé ne déclenche rien).
   const restockTargets = TOUS_CRENEAUX_RESTOCK.map(slot => ({
-    trigH: parseInt(slot, 10) - 1, trigM: 50, slot,
+    ...heureAvantCreneau(slot, 10), slot,
   }))
   for (const r of restockTargets) {
     if (!inWindow(h, m, r.trigH, r.trigM)) continue
@@ -345,7 +345,7 @@ export async function GET(req: NextRequest) {
   // Rappel chineuse — 30 min avant son restock. Push uniquement, à la chineuse
   // elle-même (ownerId = authUid).
   const chineuseRestockTargets = TOUS_CRENEAUX_RESTOCK.map(slot => ({
-    trigH: parseInt(slot, 10) - 1, trigM: 30, slot,
+    ...heureAvantCreneau(slot, 30), slot,
   }))
   for (const r of chineuseRestockTargets) {
     if (!inWindow(h, m, r.trigH, r.trigM)) continue
