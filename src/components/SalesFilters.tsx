@@ -48,6 +48,7 @@ export default function SalesFilters({
   const [recherche, setRecherche] = useState('')
   const [filtreMois, setFiltreMois] = useState('')
   const [filtreChineuse, setFiltreChineuse] = useState('')
+  const [filtreVendeuse, setFiltreVendeuse] = useState('')
   const [filtrePrix, setFiltrePrix] = useState('')
   const [filtreStatut, setFiltreStatut] = useState<'all' | 'attribue' | 'non-attribue'>(() => {
     if (!isAdmin || typeof window === 'undefined') return 'all'
@@ -143,6 +144,13 @@ export default function SalesFilters({
     return Array.from(map.entries()).map(([trigramme, nom]) => ({ trigramme, nom })).sort((a, b) => a.trigramme.localeCompare(b.trigramme))
   }, [chineuses])
 
+  // Vendeuses présentes dans les ventes (page Printemps)
+  const vendeusesDisponibles = useMemo(() => {
+    const set = new Set<string>()
+    ventes.forEach(v => { if (v.vendeuse) set.add(v.vendeuse) })
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'fr'))
+  }, [ventes])
+
   const ventesFiltrées = useMemo(() => {
     let result = [...ventes]
     if (recherche.trim()) {
@@ -161,6 +169,7 @@ export default function SalesFilters({
       })
     }
     if (filtreChineuse) result = result.filter(v => getTrigrammeFromVente(v) === filtreChineuse.toUpperCase())
+    if (filtreVendeuse) result = result.filter(v => filtreVendeuse === '__aucune' ? !v.vendeuse : v.vendeuse === filtreVendeuse)
     if (filtrePrix) {
       const p = parseFloat(filtrePrix.replace(',', '.'))
       if (!isNaN(p)) result = result.filter(v => getPrix(v) === p)
@@ -178,15 +187,15 @@ export default function SalesFilters({
       const dA = getDateFromVente(a).getTime(), dB = getDateFromVente(b).getTime()
       return tri === 'date-asc' ? dA - dB : dB - dA
     })
-  }, [ventes, recherche, filtreMois, filtreChineuse, filtrePrix, filtreStatut, filtreFamilialeOnly, tri, isAdmin])
+  }, [ventes, recherche, filtreMois, filtreChineuse, filtreVendeuse, filtrePrix, filtreStatut, filtreFamilialeOnly, tri, isAdmin])
 
   useEffect(() => { onFiltered(ventesFiltrées) }, [ventesFiltrées])
 
   const resetFilters = () => {
-    setRecherche(''); setFiltreMois(''); setFiltreChineuse('')
+    setRecherche(''); setFiltreMois(''); setFiltreChineuse(''); setFiltreVendeuse('')
     setFiltrePrix(''); setFiltreStatut('all'); setFiltreFamilialeOnly(false); setTri('date-desc')
   }
-  const hasActiveFilters = !!(recherche || filtreMois || (isAdmin && filtreChineuse) || filtrePrix || filtreStatut !== 'all' || (isAdmin && filtreFamilialeOnly))
+  const hasActiveFilters = !!(recherche || filtreMois || (isAdmin && filtreChineuse) || filtreVendeuse || filtrePrix || filtreStatut !== 'all' || (isAdmin && filtreFamilialeOnly))
 
   // =====================
   // EXPORT CSV
@@ -463,6 +472,7 @@ export default function SalesFilters({
             recherche: { value: recherche, onChange: setRecherche, placeholder: 'SKU, nom, remarque...' },
             mois: { value: filtreMois, onChange: setFiltreMois, options: moisDisponibles.map(({ value, label }) => ({ value, label: label.charAt(0).toUpperCase() + label.slice(1) })) },
             ...((isAdmin || avecFiltreChineuse) && { chineuse: { value: filtreChineuse, onChange: setFiltreChineuse, options: chineusesDisponibles.map(c => ({ value: c.trigramme, label: c.nom === c.trigramme ? c.nom : `${c.trigramme} - ${c.nom}` })) } }),
+            ...(vendeusesDisponibles.length > 0 && { vendeuse: { value: filtreVendeuse, onChange: setFiltreVendeuse, options: [...vendeusesDisponibles.map(n => ({ value: n, label: n })), { value: '__aucune', label: 'Non renseignée' }] } }),
             prix: { value: filtrePrix, onChange: setFiltrePrix },
             tri: { value: tri, onChange: (v) => setTri(v as any) },
             ...(isAdmin && { statut: { value: filtreStatut, onChange: (v) => setFiltreStatut(v as any), options: [{ value: 'all', label: 'Tous statuts' }, { value: 'attribue', label: 'Attribuées' }, { value: 'non-attribue', label: 'Non attribuées' }] } }),

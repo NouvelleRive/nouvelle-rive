@@ -33,6 +33,11 @@ export interface FilterConfig {
     onChange: (value: string) => void
     options: FilterOption[]
   }
+  vendeuse?: {
+    value: string
+    onChange: (value: string) => void
+    options: FilterOption[]
+  }
   categorie?: {
     value: string
     onChange: (value: string) => void
@@ -92,6 +97,7 @@ export default function FilterBox({
   const activeFilterCount = [
     filters.mois,
     filters.chineuse,
+    filters.vendeuse,
     filters.categorie,
     filters.prix,
     filters.tri,
@@ -185,6 +191,25 @@ export default function FilterBox({
               >
                 <option value="">Toutes</option>
                 {filters.chineuse.options.map(({ value, label }) => (
+                  <option key={value} value={value}>{label}</option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {/* Vendeuse (Printemps) */}
+          {filters.vendeuse && (
+            <div onClick={stopPropagation} onTouchStart={stopPropagation}>
+              <label className="block text-sm font-medium mb-1">Vendeuse</label>
+              <select
+                value={filters.vendeuse.value}
+                onChange={(e) => filters.vendeuse!.onChange(e.target.value)}
+                onClick={stopPropagation}
+                onTouchStart={stopPropagation}
+                className="w-full border rounded-lg px-3 py-2 text-sm"
+              >
+                <option value="">Toutes</option>
+                {filters.vendeuse.options.map(({ value, label }) => (
                   <option key={value} value={value}>{label}</option>
                 ))}
               </select>
