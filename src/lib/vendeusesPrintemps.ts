@@ -14,6 +14,7 @@ export const OPERATEURS_PRINTEMPS: Array<{ code: string; nom: string }> = [
   { code: '118762', nom: 'Maxence' },
   { code: '122978', nom: 'Lydia' },
   { code: '123711', nom: 'Wynton' },
+  { code: '100928', nom: 'Jeanette' },
 ]
 
 // Vendeuses sans code caisse : seulement dans la liste déroulante.
