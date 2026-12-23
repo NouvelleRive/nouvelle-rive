@@ -76,7 +76,7 @@ interface SalesListProps {
   sousFiltres?: React.ReactNode // affiché sous les filtres (ex. relecture des ventes Printemps)
   kpisParChineuse?: Array<{ trigramme: string; label: string }> // KPI ventes par chineuse (ex. Printemps)
   ongletBis?: { label: string; contenu: React.ReactNode } // 2e onglet sous les KPI (ex. vendeuses Printemps)
-  kpisSupplementaires?: Array<{ label: string; ca: number; nb: number }> // KPI déjà calculés (ex. ventes par vendeuse Printemps)
+  kpisParVendeuse?: boolean // KPI ventes par vendeuse (Printemps), calculés sur les ventes filtrées
   loading?: boolean
   // Callbacks admin
   onAttribuer?: (vente: Vente) => void
@@ -107,7 +107,7 @@ export default function SalesList({
   sousFiltres,
   kpisParChineuse,
   ongletBis,
-  kpisSupplementaires = [],
+  kpisParVendeuse = false,
   loading = false,
   onAttribuer,
   onModifierPrix, 
@@ -139,11 +139,6 @@ export default function SalesList({
   // HELPERS
   // =====================
 
-  // KPI par chineuse : ventes du mois en cours
-  const estDuMois = (v: Vente): boolean => {
-    const d = getDateFromVente(v), n = new Date()
-    return d.getMonth() === n.getMonth() && d.getFullYear() === n.getFullYear()
-  }
   const getDateFromVente = (v: Vente): Date => {
     if (v.dateVente && typeof (v.dateVente as any).toDate === 'function') {
       return (v.dateVente as any).toDate()
@@ -168,6 +163,16 @@ export default function SalesList({
     const ca = ventesFiltrées.reduce((s, v) => s + getPrix(v), 0)
     return { nb, ca }
   }, [ventesFiltrées])
+
+  // KPI par vendeuse : suivent les filtres (mois, chineuse…)
+  const kpisSupplementaires = useMemo(() => {
+    if (!kpisParVendeuse) return []
+    const noms = Array.from(new Set(ventesFiltrées.map(v => v.vendeuse).filter(Boolean))) as string[]
+    return noms.map(nom => {
+      const siennes = ventesFiltrées.filter(v => v.vendeuse === nom)
+      return { label: nom, ca: siennes.reduce((s, v) => s + getPrix(v), 0), nb: siennes.length }
+    }).sort((a, b) => b.ca - a.ca)
+  }, [ventesFiltrées, kpisParVendeuse])
 
   // =====================
   // SÉLECTION (ADMIN)
@@ -252,7 +257,7 @@ export default function SalesList({
             <span className="font-bold text-blue-600">{formatPrix(stats.ca)}€</span>
           </div>
           {kpisParChineuse?.map(k => {
-            const vs = ventes.filter(v => v.trigramme === k.trigramme && estDuMois(v))
+            const vs = ventesFiltrées.filter(v => v.trigramme === k.trigramme)
             return (
               <div key={k.trigramme} className="bg-white border rounded-lg px-3 py-2 flex items-center gap-2">
                 <span className="text-xs text-gray-500">{k.label}</span>
@@ -279,7 +284,7 @@ export default function SalesList({
         {((kpisParChineuse && kpisParChineuse.length > 0) || kpisSupplementaires.length > 0) && (
           <div className="lg:hidden w-full grid grid-cols-2 gap-2">
             {kpisParChineuse?.map(k => {
-              const vs = ventes.filter(v => v.trigramme === k.trigramme && estDuMois(v))
+              const vs = ventesFiltrées.filter(v => v.trigramme === k.trigramme)
               return (
                 <div key={k.trigramme} className="bg-white border rounded-lg px-3 py-2">
                   <div className="text-xs text-gray-500 truncate">{k.label}</div>
