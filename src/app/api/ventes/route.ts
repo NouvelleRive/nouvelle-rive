@@ -7,8 +7,20 @@ import { FieldValue, Timestamp } from 'firebase-admin/firestore'
 import { removeFromAllChannels } from '@/lib/syncRemoveFromAllChannels'
 import { resolveTrigrammeFromSku } from '@/lib/resolveTrigramme'
 import { logFirestoreScan } from '@/lib/logFirestoreScan'
+import { patchBlobCache } from '@/lib/blobCache'
 
 const ADMIN_EMAIL = 'nouvelleriveparis@gmail.com'
+
+// Répercute l'attribution dans le blob produits (liste admin) : 0 read Firestore.
+async function patchProduitInBlob(id: string, data: Record<string, unknown>) {
+  try {
+    await patchBlobCache<{ id: string; raw: any }[]>('produits-all', items =>
+      items.map(it => (it.id === id ? { id, raw: { ...it.raw, ...data } } : it)),
+    )
+  } catch (e: any) {
+    console.error('⚠️ Patch blob produits KO:', e?.message)
+  }
+}
 
 // Vérifier si l'utilisateur est admin
 async function isAdmin(req: NextRequest): Promise<boolean> {
@@ -209,6 +221,7 @@ export async function POST(req: NextRequest) {
       }
     }
     await produitRef.update(updateData)
+    await patchProduitInBlob(produitId, updateData)
 
     if (newQty === 0) {
       await removeFromAllChannels({
@@ -390,6 +403,7 @@ export async function PUT(req: NextRequest) {
       }
     }
     await produitRef.update(updateData)
+    await patchProduitInBlob(produitId, updateData)
 
     if (newQty === 0) {
       await removeFromAllChannels({
