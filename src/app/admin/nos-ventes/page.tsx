@@ -81,7 +81,7 @@ export default function AdminNosVentesPage() {
   // Charger tous les produits pour l'attribution
   const loadAllProduits = async () => {
     try {
-      const res = await fetch('/api/produits/all')
+      const res = await fetch('/api/produits/all', { cache: 'no-store' })
       const data = await res.json()
       if (data.success && data.produits) {
         setAllProduits(data.produits)

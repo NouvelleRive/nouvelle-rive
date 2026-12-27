@@ -2,7 +2,9 @@
 // Route admin (nos-ventes). On passe par le cache serveur mutualisé
 // getAllProduitsCached (unstable_cache 1h) au lieu d'un scan Firestore par appel.
 export const runtime = 'nodejs'
-export const revalidate = 3600
+// force-dynamic : lit le blob (0 read Firestore) à chaque appel, sinon la
+// réponse restait figée 1h et une pièce tout juste reçue n'était pas attribuable.
+export const dynamic = 'force-dynamic'
 
 import { NextResponse } from 'next/server'
 import { getAllProduitsCached } from '@/lib/getAllProduitsCached'
