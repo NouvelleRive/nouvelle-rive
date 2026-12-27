@@ -11,11 +11,15 @@ import { patchBlobCache } from '@/lib/blobCache'
 
 const ADMIN_EMAIL = 'nouvelleriveparis@gmail.com'
 
-// Répercute l'attribution dans le blob produits (liste admin) : 0 read Firestore.
-async function patchProduitInBlob(id: string, data: Record<string, unknown>) {
+// Répercute un changement de pièce dans le blob produits (liste admin) :
+// relit la fiche (1 read) et la remplace dans le cache.
+async function patchProduitInBlob(id: string) {
   try {
+    const snap = await adminDb.collection('produits').doc(id).get()
+    if (!snap.exists) return
+    const raw = snap.data()
     await patchBlobCache<{ id: string; raw: any }[]>('produits-all', items =>
-      items.map(it => (it.id === id ? { id, raw: { ...it.raw, ...data } } : it)),
+      items.map(it => (it.id === id ? { id, raw } : it)),
     )
   } catch (e: any) {
     console.error('⚠️ Patch blob produits KO:', e?.message)
@@ -175,6 +179,7 @@ export async function POST(req: NextRequest) {
         }
         if (a.statut === 'outOfStock') restoreData.statut = FieldValue.delete()
         await ancienRef.update(restoreData)
+        await patchProduitInBlob(ancienProduitId)
         console.log(`↩️  Ancien produit ${ancienProduitId} restauré (réattribution)`)
       }
     }
@@ -221,7 +226,7 @@ export async function POST(req: NextRequest) {
       }
     }
     await produitRef.update(updateData)
-    await patchProduitInBlob(produitId, updateData)
+    await patchProduitInBlob(produitId)
 
     if (newQty === 0) {
       await removeFromAllChannels({
@@ -298,6 +303,7 @@ export async function DELETE(req: NextRequest) {
             dateVente: null,
             prixVenteReel: null,
           })
+          await patchProduitInBlob(venteData.produitId)
         }
       }
 
@@ -357,6 +363,7 @@ export async function PUT(req: NextRequest) {
         }
         if (a.statut === 'outOfStock') restoreData.statut = FieldValue.delete()
         await ancienRef.update(restoreData)
+        await patchProduitInBlob(ancienProduitId)
         console.log(`↩️  Ancien produit ${ancienProduitId} restauré (réattribution PUT)`)
       }
     }
@@ -403,7 +410,7 @@ export async function PUT(req: NextRequest) {
       }
     }
     await produitRef.update(updateData)
-    await patchProduitInBlob(produitId, updateData)
+    await patchProduitInBlob(produitId)
 
     if (newQty === 0) {
       await removeFromAllChannels({
