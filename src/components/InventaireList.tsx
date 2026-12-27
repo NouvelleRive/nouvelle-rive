@@ -540,6 +540,11 @@
           recuPar: vendeusePrenom,
         }
         await updateDoc(doc(db, 'produits', p.id), update)
+        fetch('/api/cache/refresh-produits', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ productIds: [p.id], patchOnly: true }),
+        }).catch(() => {})
         fetch('/api/ebay/publish-if-luxe', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -597,6 +602,11 @@
         if (receptionDefautUrls.length > 0) update.photosDefautsReception = receptionDefautUrls
         await updateDoc(doc(db, 'produits', receptionTarget.id), update)
 
+        fetch('/api/cache/refresh-produits', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ productIds: [receptionTarget.id], patchOnly: true }),
+        }).catch(() => {})
         fetch('/api/ebay/publish-if-luxe', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

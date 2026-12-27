@@ -89,6 +89,12 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    // patchOnly : réception pièce par pièce → on met juste à jour le blob (liste
+    // admin), la purge du site public reste à l'étape cache du restock.
+    if (body?.patchOnly === true) {
+      return NextResponse.json({ success: true, patched, count: ids.length, revalidated: 0 })
+    }
+
     // 2. Purge de l'edge : routes/pages produits + fiches des pièces + page chineuse.
     const paths = [...STATIC_PATHS]
     for (const id of ids) paths.push(`/boutique/${id}`)
