@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react'
 import { auth } from '@/lib/firebaseConfig'
 import { PlusCircle, ListChecks } from 'lucide-react'
-import { TYPES_DEMANDE, TAILLES_DEMANDE, POINTURES_DEMANDE } from '@/lib/demandesClients'
+import { TYPES_DEMANDE, taillesPourType, estVetement } from '@/lib/demandesClients'
 import { formatPrix } from '@/lib/formatPrix'
 
 type Tab = 'creer' | 'liste'
@@ -32,8 +32,8 @@ export default function DemandesClientsPanel() {
   const [demandes, setDemandes] = useState<any[]>([])
   const [loading, setLoading] = useState(false)
 
-  const type = TYPES_DEMANDE.find(t => t.slug === form.type)
-  const choixTailles = form.type === 'chaussures' ? POINTURES_DEMANDE : type?.vetement ? TAILLES_DEMANDE : []
+  const vetement = estVetement(form.type)
+  const choixTailles = taillesPourType(form.type)
   const actives = demandes.filter(d => d.statut === 'active').length
 
   async function charger() {
@@ -48,7 +48,7 @@ export default function DemandesClientsPanel() {
   async function creer(e: React.FormEvent) {
     e.preventDefault()
     setErreur('')
-    if (type?.vetement && !form.tailles.length) { setErreur('Taille obligatoire pour un vêtement'); return }
+    if (vetement && !form.tailles.length) { setErreur('Taille obligatoire pour un vêtement'); return }
     setBusy(true)
     try {
       const data = await api('POST', { ...form, budgetMax: Number(form.budgetMax) || null })
@@ -130,12 +130,12 @@ export default function DemandesClientsPanel() {
             {choixTailles.length > 0 && (
               <div>
                 <label className="text-xs text-gray-500">
-                  {form.type === 'chaussures' ? 'Pointure' : 'Taille'}{type?.vetement ? ' *' : ''} <span className="text-gray-400">(plusieurs possibles)</span>
+                  {form.type === 'chaussures' ? 'Pointure' : 'Taille'}{vetement ? ' *' : ''} <span className="text-gray-400">(plusieurs possibles)</span>
                 </label>
                 <div className="flex flex-wrap gap-2 mt-1">
                   {choixTailles.map(t => (
                     <button type="button" key={t} onClick={() => toggleTaille(t)}
-                      className={`w-12 py-1.5 rounded-lg text-sm border ${form.tailles.includes(t) ? 'bg-[#22209C] text-white border-[#22209C]' : 'border-gray-200 text-gray-700'}`}>
+                      className={`min-w-12 px-2 py-1.5 rounded-lg text-sm border ${form.tailles.includes(t) ? 'bg-[#22209C] text-white border-[#22209C]' : 'border-gray-200 text-gray-700'}`}>
                       {t}
                     </button>
                   ))}

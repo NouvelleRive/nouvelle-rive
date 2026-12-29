@@ -4,22 +4,44 @@
 // correspondante arrive en stock, on lui envoie un mail (avec lien « je ne recherche plus »).
 // Le matching tourne sur le blob produits (0 lecture Firestore). Mail : lib/emails/demandeCliente.ts
 
-export const TYPES_DEMANDE: { slug: string; label: string; vetement: boolean; motsCles: string[] }[] = [
-  { slug: 'haut', label: 'Haut', vetement: true, motsCles: ['haut', 'top', 'chemise', 'blouse', 't-shirt', 'debardeur'] },
-  { slug: 'pull-gilet', label: 'Pull / Gilet', vetement: true, motsCles: ['pull', 'gilet', 'cardigan', 'sweat'] },
-  { slug: 'veste-manteau', label: 'Veste / Manteau', vetement: true, motsCles: ['veste', 'manteau', 'blazer', 'blouson', 'trench', 'perfecto'] },
-  { slug: 'robe', label: 'Robe', vetement: true, motsCles: ['robe'] },
-  { slug: 'pantalon', label: 'Pantalon', vetement: true, motsCles: ['pantalon', 'jean'] },
-  { slug: 'jupe-short', label: 'Jupe / Short', vetement: true, motsCles: ['jupe', 'short'] },
-  { slug: 'ensemble', label: 'Ensemble / Combinaison', vetement: true, motsCles: ['ensemble', 'combinaison'] },
-  { slug: 'sac', label: 'Sac', vetement: false, motsCles: ['sac', 'pochette', 'cabas'] },
-  { slug: 'chaussures', label: 'Chaussures', vetement: false, motsCles: ['chaussure', 'botte', 'bottine', 'escarpin', 'sandale', 'basket', 'mocassin'] },
-  { slug: 'bijou', label: 'Bijou', vetement: false, motsCles: ['bague', 'collier', 'bracelet', 'boucles', 'broche', 'earcuff', 'piercing', 'charms'] },
-  { slug: 'accessoire', label: 'Accessoire', vetement: false, motsCles: ['ceinture', 'chapeau', 'casquette', 'echarpe', 'foulard', 'gants', 'lunettes', 'portefeuille'] },
+import { getTaillesPourCategorie, detectTypeTaille } from '@/lib/tailles'
+
+// `categorie` = libellé de catégorie produit → tailles proposées via lib/tailles (comme la création produit).
+export const TYPES_DEMANDE: { slug: string; label: string; categorie: string; motsCles: string[] }[] = [
+  { slug: 'haut', label: 'Haut', categorie: 'Haut', motsCles: ['haut', 'top', 'blouse', 't-shirt', 'debardeur', 'corset', 'bustier'] },
+  { slug: 'chemise', label: 'Chemise', categorie: 'Chemise', motsCles: ['chemise'] },
+  { slug: 'pull-gilet', label: 'Pull / Gilet', categorie: 'Pull / Gilet', motsCles: ['pull', 'gilet', 'cardigan', 'sweat'] },
+  { slug: 'veste-manteau', label: 'Veste / Manteau', categorie: 'Veste / Manteau', motsCles: ['veste', 'manteau', 'blazer', 'blouson', 'trench', 'perfecto'] },
+  { slug: 'robe', label: 'Robe', categorie: 'Robe', motsCles: ['robe'] },
+  { slug: 'pantalon', label: 'Pantalon', categorie: 'Pantalon', motsCles: ['pantalon', 'jean'] },
+  { slug: 'jupe-short', label: 'Jupe / Short', categorie: 'Jupe / Short', motsCles: ['jupe', 'short'] },
+  { slug: 'ensemble', label: 'Ensemble', categorie: 'Ensemble', motsCles: ['ensemble'] },
+  { slug: 'combinaison', label: 'Combinaison', categorie: 'Combinaison', motsCles: ['combinaison'] },
+  { slug: 'sac', label: 'Sac', categorie: 'Sac', motsCles: ['sac', 'pochette', 'cabas'] },
+  { slug: 'chaussures', label: 'Chaussures', categorie: 'Chaussures', motsCles: ['chaussure', 'botte', 'bottine', 'escarpin', 'sandale', 'basket', 'mocassin'] },
+  { slug: 'ceinture', label: 'Ceinture', categorie: 'Ceinture', motsCles: ['ceinture'] },
+  { slug: 'chapeau', label: 'Chapeau / Casquette', categorie: 'Chapeau', motsCles: ['chapeau', 'casquette'] },
+  { slug: 'lunettes', label: 'Lunettes', categorie: 'Lunettes', motsCles: ['lunettes'] },
+  { slug: 'echarpe-foulard', label: 'Écharpe / Foulard', categorie: 'Accessoires', motsCles: ['echarpe', 'foulard', 'carre'] },
+  { slug: 'bague', label: 'Bague', categorie: 'Bague', motsCles: ['bague'] },
+  { slug: 'collier', label: 'Collier', categorie: 'Collier', motsCles: ['collier'] },
+  { slug: 'bracelet', label: 'Bracelet', categorie: 'Bracelet', motsCles: ['bracelet'] },
+  { slug: 'boucles', label: 'Boucles d’oreilles', categorie: "Boucles d'oreilles", motsCles: ['boucles', 'earcuff'] },
+  { slug: 'broche', label: 'Broche', categorie: 'Broche', motsCles: ['broche'] },
 ]
 
-export const TAILLES_DEMANDE = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL']
-export const POINTURES_DEMANDE = ['35', '36', '37', '38', '39', '40', '41', '42']
+// Tailles proposées pour un type (vide = taille unique / pas de taille → pas de sélecteur)
+export function taillesPourType(slug: string): string[] {
+  const t = TYPES_DEMANDE.find(x => x.slug === slug)
+  if (!t) return []
+  return getTaillesPourCategorie(t.categorie).filter(x => x !== 'Taille unique')
+}
+
+// Taille obligatoire uniquement pour les vêtements
+export function estVetement(slug: string): boolean {
+  const t = TYPES_DEMANDE.find(x => x.slug === slug)
+  return !!t && detectTypeTaille(t.categorie) === 'adulte' && t.slug !== 'ceinture'
+}
 
 export type DemandeCliente = {
   id: string

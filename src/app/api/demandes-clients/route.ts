@@ -11,7 +11,7 @@ import { randomBytes } from 'crypto'
 import { Timestamp } from 'firebase-admin/firestore'
 import { adminAuth, adminDb } from '@/lib/firebaseAdmin'
 import { getAllProduitsCached } from '@/lib/getAllProduitsCached'
-import { TYPES_DEMANDE, produitCorrespond } from '@/lib/demandesClients'
+import { TYPES_DEMANDE, produitCorrespond, estVetement } from '@/lib/demandesClients'
 
 const STAFF_EMAILS = new Set([
   'nouvelleriveparis@gmail.com',
@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
   const tailles: string[] = Array.isArray(b.tailles) ? b.tailles.map(String).filter(Boolean) : []
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return NextResponse.json({ success: false, error: 'Email invalide' }, { status: 400 })
   if (!type) return NextResponse.json({ success: false, error: 'Type de pièce requis' }, { status: 400 })
-  if (type.vetement && !tailles.length) return NextResponse.json({ success: false, error: 'Taille obligatoire pour un vêtement' }, { status: 400 })
+  if (estVetement(type.slug) && !tailles.length) return NextResponse.json({ success: false, error: 'Taille obligatoire pour un vêtement' }, { status: 400 })
 
   const budget = Number(b.budgetMax)
   const demande = {
