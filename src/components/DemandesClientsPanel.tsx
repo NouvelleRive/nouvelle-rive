@@ -106,8 +106,8 @@ export default function DemandesClientsPanel() {
                 <input type="email" required value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} className={input} />
               </div>
               <div>
-                <label className="text-xs text-gray-500">Prénom</label>
-                <input value={form.prenom} onChange={e => setForm({ ...form, prenom: e.target.value })} className={input} />
+                <label className="text-xs text-gray-500">Prénom *</label>
+                <input required value={form.prenom} onChange={e => setForm({ ...form, prenom: e.target.value })} className={input} />
               </div>
               <div>
                 <label className="text-xs text-gray-500">Téléphone</label>
@@ -182,7 +182,7 @@ export default function DemandesClientsPanel() {
             </div>
 
             {erreur && <p className="text-sm text-red-600">{erreur}</p>}
-            <button type="submit" disabled={busy || !form.email || !form.type}
+            <button type="submit" disabled={busy || !form.email || !form.prenom.trim() || !form.type}
               className="w-full py-3 bg-[#22209C] text-white rounded-xl text-sm font-medium disabled:opacity-40">
               {busy ? 'Enregistrement…' : 'Enregistrer la demande'}
             </button>
