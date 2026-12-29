@@ -68,6 +68,7 @@ export async function POST(req: NextRequest) {
     marque: String(b.marque || '').trim(),
     couleur: String(b.couleur || '').trim(),
     budgetMax: budget > 0 ? budget : null,
+    lang: b.lang === 'en' ? 'en' : 'fr',
     notes: String(b.notes || '').trim(),
     statut: 'active',
     token: randomBytes(16).toString('hex'),

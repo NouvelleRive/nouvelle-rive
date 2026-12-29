@@ -10,27 +10,27 @@ import { getTaillesPourCategorie, detectTypeTaille } from '@/lib/tailles'
 export type GroupeDemande = 'PAP' | 'Bijoux' | 'Accessoires'
 export const GROUPES_DEMANDE: GroupeDemande[] = ['PAP', 'Bijoux', 'Accessoires']
 
-export const TYPES_DEMANDE: { slug: string; groupe: GroupeDemande; label: string; categorie: string; motsCles: string[] }[] = [
-  { slug: 'haut', groupe: 'PAP', label: 'Haut', categorie: 'Haut', motsCles: ['haut', 'top', 'blouse', 't-shirt', 'debardeur', 'corset', 'bustier'] },
-  { slug: 'chemise', groupe: 'PAP', label: 'Chemise', categorie: 'Chemise', motsCles: ['chemise'] },
-  { slug: 'pull-gilet', groupe: 'PAP', label: 'Pull / Gilet', categorie: 'Pull / Gilet', motsCles: ['pull', 'gilet', 'cardigan', 'sweat'] },
-  { slug: 'veste-manteau', groupe: 'PAP', label: 'Veste / Manteau', categorie: 'Veste / Manteau', motsCles: ['veste', 'manteau', 'blazer', 'blouson', 'trench', 'perfecto'] },
-  { slug: 'robe', groupe: 'PAP', label: 'Robe', categorie: 'Robe', motsCles: ['robe'] },
-  { slug: 'pantalon', groupe: 'PAP', label: 'Pantalon', categorie: 'Pantalon', motsCles: ['pantalon', 'jean'] },
-  { slug: 'jupe-short', groupe: 'PAP', label: 'Jupe / Short', categorie: 'Jupe / Short', motsCles: ['jupe', 'short'] },
-  { slug: 'ensemble', groupe: 'PAP', label: 'Ensemble', categorie: 'Ensemble', motsCles: ['ensemble'] },
-  { slug: 'combinaison', groupe: 'PAP', label: 'Combinaison', categorie: 'Combinaison', motsCles: ['combinaison'] },
-  { slug: 'sac', groupe: 'Accessoires', label: 'Sac', categorie: 'Sac', motsCles: ['sac', 'pochette', 'cabas'] },
-  { slug: 'chaussures', groupe: 'Accessoires', label: 'Chaussures', categorie: 'Chaussures', motsCles: ['chaussure', 'botte', 'bottine', 'escarpin', 'sandale', 'basket', 'mocassin'] },
-  { slug: 'ceinture', groupe: 'Accessoires', label: 'Ceinture', categorie: 'Ceinture', motsCles: ['ceinture'] },
-  { slug: 'chapeau', groupe: 'Accessoires', label: 'Chapeau / Casquette', categorie: 'Chapeau', motsCles: ['chapeau', 'casquette'] },
-  { slug: 'lunettes', groupe: 'Accessoires', label: 'Lunettes', categorie: 'Lunettes', motsCles: ['lunettes'] },
-  { slug: 'echarpe-foulard', groupe: 'Accessoires', label: 'Écharpe / Foulard', categorie: 'Accessoires', motsCles: ['echarpe', 'foulard', 'carre'] },
-  { slug: 'bague', groupe: 'Bijoux', label: 'Bague', categorie: 'Bague', motsCles: ['bague'] },
-  { slug: 'collier', groupe: 'Bijoux', label: 'Collier', categorie: 'Collier', motsCles: ['collier'] },
-  { slug: 'bracelet', groupe: 'Bijoux', label: 'Bracelet', categorie: 'Bracelet', motsCles: ['bracelet'] },
-  { slug: 'boucles', groupe: 'Bijoux', label: 'Boucles d’oreilles', categorie: "Boucles d'oreilles", motsCles: ['boucles', 'earcuff'] },
-  { slug: 'broche', groupe: 'Bijoux', label: 'Broche', categorie: 'Broche', motsCles: ['broche'] },
+export const TYPES_DEMANDE: { slug: string; groupe: GroupeDemande; label: string; labelEn: string; categorie: string; motsCles: string[] }[] = [
+  { slug: 'haut', groupe: 'PAP', label: 'Haut', labelEn: 'top', categorie: 'Haut', motsCles: ['haut', 'top', 'blouse', 't-shirt', 'debardeur', 'corset', 'bustier'] },
+  { slug: 'chemise', groupe: 'PAP', label: 'Chemise', labelEn: 'shirt', categorie: 'Chemise', motsCles: ['chemise'] },
+  { slug: 'pull-gilet', groupe: 'PAP', label: 'Pull / Gilet', labelEn: 'sweater / cardigan', categorie: 'Pull / Gilet', motsCles: ['pull', 'gilet', 'cardigan', 'sweat'] },
+  { slug: 'veste-manteau', groupe: 'PAP', label: 'Veste / Manteau', labelEn: 'jacket / coat', categorie: 'Veste / Manteau', motsCles: ['veste', 'manteau', 'blazer', 'blouson', 'trench', 'perfecto'] },
+  { slug: 'robe', groupe: 'PAP', label: 'Robe', labelEn: 'dress', categorie: 'Robe', motsCles: ['robe'] },
+  { slug: 'pantalon', groupe: 'PAP', label: 'Pantalon', labelEn: 'trousers', categorie: 'Pantalon', motsCles: ['pantalon', 'jean'] },
+  { slug: 'jupe-short', groupe: 'PAP', label: 'Jupe / Short', labelEn: 'skirt / shorts', categorie: 'Jupe / Short', motsCles: ['jupe', 'short'] },
+  { slug: 'ensemble', groupe: 'PAP', label: 'Ensemble', labelEn: 'set', categorie: 'Ensemble', motsCles: ['ensemble'] },
+  { slug: 'combinaison', groupe: 'PAP', label: 'Combinaison', labelEn: 'jumpsuit', categorie: 'Combinaison', motsCles: ['combinaison'] },
+  { slug: 'sac', groupe: 'Accessoires', label: 'Sac', labelEn: 'bag', categorie: 'Sac', motsCles: ['sac', 'pochette', 'cabas'] },
+  { slug: 'chaussures', groupe: 'Accessoires', label: 'Chaussures', labelEn: 'shoes', categorie: 'Chaussures', motsCles: ['chaussure', 'botte', 'bottine', 'escarpin', 'sandale', 'basket', 'mocassin'] },
+  { slug: 'ceinture', groupe: 'Accessoires', label: 'Ceinture', labelEn: 'belt', categorie: 'Ceinture', motsCles: ['ceinture'] },
+  { slug: 'chapeau', groupe: 'Accessoires', label: 'Chapeau / Casquette', labelEn: 'hat / cap', categorie: 'Chapeau', motsCles: ['chapeau', 'casquette'] },
+  { slug: 'lunettes', groupe: 'Accessoires', label: 'Lunettes', labelEn: 'sunglasses', categorie: 'Lunettes', motsCles: ['lunettes'] },
+  { slug: 'echarpe-foulard', groupe: 'Accessoires', label: 'Écharpe / Foulard', labelEn: 'scarf', categorie: 'Accessoires', motsCles: ['echarpe', 'foulard', 'carre'] },
+  { slug: 'bague', groupe: 'Bijoux', label: 'Bague', labelEn: 'ring', categorie: 'Bague', motsCles: ['bague'] },
+  { slug: 'collier', groupe: 'Bijoux', label: 'Collier', labelEn: 'necklace', categorie: 'Collier', motsCles: ['collier'] },
+  { slug: 'bracelet', groupe: 'Bijoux', label: 'Bracelet', labelEn: 'bracelet', categorie: 'Bracelet', motsCles: ['bracelet'] },
+  { slug: 'boucles', groupe: 'Bijoux', label: 'Boucles d’oreilles', labelEn: 'earrings', categorie: "Boucles d'oreilles", motsCles: ['boucles', 'earcuff'] },
+  { slug: 'broche', groupe: 'Bijoux', label: 'Broche', labelEn: 'brooch', categorie: 'Broche', motsCles: ['broche'] },
 ]
 
 // Tailles proposées pour un type (vide = taille unique / pas de taille → pas de sélecteur)
@@ -56,6 +56,7 @@ export type DemandeCliente = {
   marque?: string
   couleur?: string
   budgetMax?: number | null
+  lang?: 'fr' | 'en'      // langue de la cliente → langue du mail
   notes?: string
   statut: 'active' | 'stop'
   token: string           // pour le lien « je ne recherche plus »

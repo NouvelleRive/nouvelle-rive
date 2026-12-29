@@ -21,7 +21,7 @@ async function api(method: string, body?: any) {
   return res.json()
 }
 
-const VIDE = { email: '', telephone: '', prenom: '', type: '', tailles: [] as string[], marque: '', couleur: '', budgetMax: '', notes: '' }
+const VIDE = { email: '', telephone: '', prenom: '', type: '', tailles: [] as string[], marque: '', couleur: '', budgetMax: '', notes: '', lang: 'fr' as 'fr' | 'en' }
 
 export default function DemandesClientsPanel() {
   const [activeTab, setActiveTab] = useState<Tab>('creer')
@@ -112,6 +112,18 @@ export default function DemandesClientsPanel() {
               <div>
                 <label className="text-xs text-gray-500">Téléphone</label>
                 <input type="tel" value={form.telephone} onChange={e => setForm({ ...form, telephone: e.target.value })} className={input} />
+              </div>
+            </div>
+
+            <div>
+              <label className="text-xs text-gray-500">Langue de la cliente (langue du mail)</label>
+              <div className="flex gap-2 mt-1">
+                {(['fr', 'en'] as const).map(l => (
+                  <button type="button" key={l} onClick={() => setForm({ ...form, lang: l })}
+                    className={`px-4 py-1.5 rounded-lg text-sm border ${form.lang === l ? 'bg-[#22209C] text-white border-[#22209C]' : 'border-gray-200 text-gray-700'}`}>
+                    {l === 'fr' ? 'Français' : 'English'}
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -209,7 +221,7 @@ export default function DemandesClientsPanel() {
                   {d.budgetMax ? <span className="text-gray-500"> · ≤ {formatPrix(d.budgetMax)} €</span> : null}
                 </p>
                 <p className="text-xs text-gray-500 truncate">
-                  {d.prenom} {d.email} {d.telephone} {d.createdAt ? `· ${new Date(d.createdAt).toLocaleDateString('fr-FR')}` : ''}
+                  {d.lang === 'en' ? 'EN · ' : ''}{d.prenom} {d.email} {d.telephone} {d.createdAt ? `· ${new Date(d.createdAt).toLocaleDateString('fr-FR')}` : ''}
                   {d.envoyes?.length ? ` · ${d.envoyes.length} pièce(s) envoyée(s)` : ''}
                   {d.stopParCliente ? ' · arrêtée par la cliente' : ''}
                 </p>

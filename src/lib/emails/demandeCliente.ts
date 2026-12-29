@@ -8,15 +8,19 @@ import { formatPrix } from '@/lib/formatPrix'
 import { type DemandeCliente, TYPES_DEMANDE } from '@/lib/demandesClients'
 
 const BASE_URL = 'https://www.nouvellerive.eu'
+const pick = (lang: 'fr' | 'en', fr: string, en: string) => (lang === 'en' ? en : fr)
 
 export type PieceMail = { id: string; nom?: string; marque?: string; prix?: number; taille?: string; color?: string; categorie?: unknown; image?: string }
 
-export function demandeLibelle(d: Pick<DemandeCliente, 'type' | 'marque' | 'couleur'>): string {
-  const type = TYPES_DEMANDE.find(t => t.slug === d.type)?.label.toLowerCase() || 'pièce'
+export function demandeLibelle(d: Pick<DemandeCliente, 'type' | 'marque' | 'couleur' | 'lang'>): string {
+  const t = TYPES_DEMANDE.find(x => x.slug === d.type)
+  const type = d.lang === 'en' ? (t?.labelEn || 'piece') : (t?.label.toLowerCase() || 'pièce')
   return [type, d.marque, d.couleur].filter(Boolean).join(' ')
 }
 
-export function mailDemandeHtml(demande: Pick<DemandeCliente, 'id' | 'token' | 'prenom' | 'type' | 'marque' | 'couleur'>, pieces: PieceMail[]): string {
+export function mailDemandeHtml(demande: Pick<DemandeCliente, 'id' | 'token' | 'prenom' | 'type' | 'marque' | 'couleur' | 'lang'>, pieces: PieceMail[]): string {
+  const lang = demande.lang === 'en' ? 'en' : 'fr'
+  const plusieurs = pieces.length > 1
   const stopUrl = `${BASE_URL}/api/demandes-clients/stop?id=${encodeURIComponent(demande.id)}&t=${encodeURIComponent(demande.token)}`
   const cartes = pieces.map(p => {
     const url = `${BASE_URL}/${buildProduitPath(p as any)}`
@@ -35,23 +39,25 @@ export function mailDemandeHtml(demande: Pick<DemandeCliente, 'id' | 'token' | '
         <a href="${BASE_URL}" style="text-decoration:none;color:#000;font-size:26px;font-weight:700;letter-spacing:-0.5px;">NOUVELLE RIVE</a>
         <div style="border-top:1px solid #000;margin:24px 0 0 0;"></div>
         <p style="margin:32px 0 0 0;font-size:15px;line-height:1.8;">
-          ${demande.prenom ? `Bonjour ${demande.prenom},` : 'Bonjour,'}
+          ${demande.prenom ? pick(lang, `Bonjour ${demande.prenom},`, `Hello ${demande.prenom},`) : pick(lang, 'Bonjour,', 'Hello,')}
         </p>
         <p style="margin:12px 0 0 0;font-size:14px;line-height:1.8;">
-          Tu nous avais dit chercher : <b>${demandeLibelle(demande)}</b>.<br>
-          ${pieces.length > 1 ? 'Ces pièces viennent d’arriver' : 'Cette pièce vient d’arriver'} chez NOUVELLE RIVE. Pièce unique : premier arrivé, premier servi 💙
+          ${pick(lang, 'Tu nous avais dit chercher', 'You told us you were looking for')} : <b>${demandeLibelle(demande)}</b>.<br>
+          ${pick(lang,
+            `${plusieurs ? 'Ces pièces viennent d’arriver' : 'Cette pièce vient d’arriver'} chez NOUVELLE RIVE. Pièce unique : premier arrivé, premier servi 💙`,
+            `${plusieurs ? 'These pieces have just arrived' : 'This piece has just arrived'} at NOUVELLE RIVE. One of a kind: first come, first served 💙`)}
         </p>
         ${cartes}
         <a href="${pieces[0] ? `${BASE_URL}/${buildProduitPath(pieces[0] as any)}` : BASE_URL}" style="display:inline-block;margin-top:28px;background:#000;color:#fff;padding:16px 28px;border-radius:10px;text-decoration:none;font-size:14px;letter-spacing:1px;">
-          Voir la pièce
+          ${pick(lang, 'Voir la pièce', 'See the piece')}
         </a>
         <p style="margin:16px 0 0 0;font-size:13px;line-height:1.7;">
-          Disponible sur le site ou en boutique, 8 rue des Écouffes.
+          ${pick(lang, 'Disponible sur le site ou en boutique, 8 rue des Écouffes.', 'Available online or in our shop, 8 rue des Écouffes, Paris.')}
         </p>
         <div style="text-align:left;">${SIGNATURE}</div>
         <p style="margin:24px 0 0 0;font-size:11px;line-height:1.6;color:#999;">
-          Tu reçois ce mail parce que tu nous as confié ta recherche.
-          <a href="${stopUrl}" style="color:#999;text-decoration:underline;">Je ne recherche plus cette pièce</a>
+          ${pick(lang, 'Tu reçois ce mail parce que tu nous as confié ta recherche.', 'You are receiving this email because you shared your search with us.')}
+          <a href="${stopUrl}" style="color:#999;text-decoration:underline;">${pick(lang, 'Je ne recherche plus cette pièce', 'I am no longer looking for this piece')}</a>
         </p>
       </div>
     </div>
@@ -64,7 +70,9 @@ export async function sendMailDemande(demande: DemandeCliente, pieces: PieceMail
     await resend.emails.send({
       from: 'Nouvelle Rive <noreply@nouvellerive.eu>',
       to: demande.email,
-      subject: `🌊 Ta recherche : ${demandeLibelle(demande)} vient d’arriver`,
+      subject: demande.lang === 'en'
+        ? `🌊 Your search: ${demandeLibelle(demande)} just arrived`
+        : `🌊 Ta recherche : ${demandeLibelle(demande)} vient d’arriver`,
       html: mailDemandeHtml(demande, pieces),
     })
     return { success: true }
