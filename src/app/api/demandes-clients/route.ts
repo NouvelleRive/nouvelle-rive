@@ -11,7 +11,7 @@ import { randomBytes } from 'crypto'
 import { Timestamp } from 'firebase-admin/firestore'
 import { adminAuth, adminDb } from '@/lib/firebaseAdmin'
 import { getAllProduitsCached } from '@/lib/getAllProduitsCached'
-import { TYPES_DEMANDE, produitCorrespond, estVetement, normaliserTelephone } from '@/lib/demandesClients'
+import { TYPES_DEMANDE, produitCorrespond, estVetement, normaliserTelephone, parseMotsCles } from '@/lib/demandesClients'
 import { buildProduitPath } from '@/lib/produitSlug'
 
 const STAFF_EMAILS = new Set([
@@ -76,6 +76,7 @@ export async function POST(req: NextRequest) {
     couleur: String(b.couleur || '').trim(),
     budgetMax: budget > 0 ? budget : null,
     lang: b.lang === 'en' ? 'en' : 'fr',
+    motsCles: parseMotsCles(b.motsCles),
     notes: String(b.notes || '').trim(),
     statut: 'active',
     token: randomBytes(16).toString('hex'),

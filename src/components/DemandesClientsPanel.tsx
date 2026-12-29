@@ -21,7 +21,7 @@ async function api(method: string, body?: any) {
   return res.json()
 }
 
-const VIDE = { email: '', indicatif: '+33', telephone: '', prenom: '', type: '', tailles: [] as string[], marque: '', couleur: '', budgetMax: '', notes: '', lang: 'fr' as 'fr' | 'en' }
+const VIDE = { email: '', indicatif: '+33', telephone: '', prenom: '', type: '', tailles: [] as string[], marque: '', couleur: '', budgetMax: '', motsCles: '', notes: '', lang: 'fr' as 'fr' | 'en' }
 
 export default function DemandesClientsPanel() {
   const [activeTab, setActiveTab] = useState<Tab>('creer')
@@ -182,9 +182,13 @@ export default function DemandesClientsPanel() {
                 <label className="text-xs text-gray-500">Budget max (€)</label>
                 <input type="number" min="0" value={form.budgetMax} onChange={e => setForm({ ...form, budgetMax: e.target.value })} className={input} />
               </div>
+              <div className="col-span-2">
+                <label className="text-xs text-gray-500">Mots-clés <span className="text-gray-400">(séparés par des virgules, tous doivent être dans la fiche)</span></label>
+                <input value={form.motsCles} onChange={e => setForm({ ...form, motsCles: e.target.value })} placeholder="ex. fourrure, sans manches" className={input} />
+              </div>
               <div>
                 <label className="text-xs text-gray-500">Note</label>
-                <input value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="ex. taille haute" className={input} />
+                <input value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="commentaire libre (pas utilisé pour la recherche)" className={input} />
               </div>
             </div>
 
@@ -233,6 +237,7 @@ export default function DemandesClientsPanel() {
                   {d.envoyes?.length ? ` · ${d.envoyes.length} pièce(s) envoyée(s)` : ''}
                   {d.stopParCliente ? ' · arrêtée par la cliente' : ''}
                 </p>
+                {d.motsCles?.length > 0 && <p className="text-xs text-gray-600 truncate">Mots-clés : {d.motsCles.join(', ')}</p>}
                 {d.notes && <p className="text-xs text-gray-400 italic truncate">{d.notes}</p>}
               </div>
               {d.nbMatches > 0 && (

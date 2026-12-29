@@ -57,6 +57,7 @@ export type DemandeCliente = {
   couleur?: string
   budgetMax?: number | null
   lang?: 'fr' | 'en'      // langue de la cliente → langue du mail
+  motsCles?: string[]     // TOUS doivent apparaître dans la fiche (nom, description, matière…)
   notes?: string
   statut: 'active' | 'stop'
   token: string           // pour le lien « je ne recherche plus »
@@ -80,7 +81,14 @@ export function produitEnVente(d: any): boolean {
   return !d.vendu && (d.quantite ?? 1) > 0 && !['supprime', 'retour', 'vendu', 'outOfStock'].includes(d.statut) && !d.statutRecuperation
 }
 
-export function produitCorrespond(demande: Pick<DemandeCliente, 'type' | 'tailles' | 'marque' | 'couleur' | 'budgetMax'>, d: any): boolean {
+// Texte de la fiche produit pour les mots-clés (accents/pluriels neutralisés : « manches » = « manche »)
+const sansPluriel = (s: string) => s.replace(/([a-z])[sx]\b/g, '$1')
+function texteFiche(d: any): string {
+  return sansPluriel([d.nom, d.description, d.material, d.motif, d.modele, d.sleeveLength, d.collarType, d.garmentLength, d.closureType, d.shoeType, d.color]
+    .map(norm).join(' '))
+}
+
+export function produitCorrespond(demande: Pick<DemandeCliente, 'type' | 'tailles' | 'marque' | 'couleur' | 'budgetMax' | 'motsCles'>, d: any): boolean {
   if (!produitEnVente(d)) return false
   const type = TYPES_DEMANDE.find(t => t.slug === demande.type)
   if (!type) return false
@@ -96,6 +104,10 @@ export function produitCorrespond(demande: Pick<DemandeCliente, 'type' | 'taille
     if (!demande.tailles.some(x => t.split(/[\s/,-]+/).includes(x.toUpperCase()))) return false
   }
   if (demande.budgetMax && Number(d.prix) > demande.budgetMax) return false
+  if (demande.motsCles?.length) {
+    const texte = texteFiche(d)
+    if (!demande.motsCles.every(m => texte.includes(sansPluriel(norm(m))))) return false
+  }
   return true
 }
 
@@ -128,4 +140,9 @@ export function lienWhatsApp(demande: Pick<DemandeCliente, 'telephone' | 'prenom
     ? `Hello ${demande.prenom || ''}! Remember us? Your favourite blue vintage shop 💙\nYou asked us to hunt down this gem for you: ${demandeLibelle(demande)}.\nWell, your wish is our command.\n${plusieurs ? 'Here are the treasures that just came in' : 'Here is the treasure that just came in'}${taille}\n\n${urls.join('\n')}\n\nYou can order online right away, or come and see us in the shop, 8 rue des Écouffes, Paris 💙\nCareful: these are one-of-a-kind pieces, so better not wait!`
     : `Coucou ${demande.prenom || ''} ! Tu te souviens de nous ? Ton vintage shop bleu préféré 💙\nTu nous avais dit de chercher cette pépite pour toi : ${demandeLibelle(demande)}.\nEh bien madame / monsieur est servi/e.\n${plusieurs ? 'Voici les trésors qui viennent d’entrer' : 'Voici le trésor qui vient d’entrer'}${taille}\n\n${urls.join('\n')}\n\nTu peux commander en ligne directement, ou bien venir nous voir en boutique, 8 rue des Écouffes 💙\nAttention, comme tu le sais ce sont des pièces uniques, il vaut mieux ne pas traîner !`
   return `https://wa.me/${tel}?text=${encodeURIComponent(texte)}`
+}
+
+// « fourrure, sans manches » → ['fourrure', 'sans manches']
+export function parseMotsCles(v: unknown): string[] {
+  return String(v ?? '').split(/[,;\n]+/).map(x => x.trim()).filter(Boolean).slice(0, 10)
 }
