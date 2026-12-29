@@ -49,8 +49,8 @@ export function mailDemandeHtml(demande: Pick<DemandeCliente, 'id' | 'token' | '
         </p>
         <p style="margin:12px 0 0 0;font-size:14px;line-height:1.8;">
           ${pick(lang,
-            `Eh bien madame / monsieur est servi/e ! ${plusieurs ? 'Voici les trésors qui viennent d’entrer' : 'Voici le trésor qui vient d’entrer'}${taille}`,
-            `Well, your wish is our command! ${plusieurs ? 'Here are the treasures that just came in' : 'Here is the treasure that just came in'}${taille}`)}
+            `Eh bien madame / monsieur est servi/e !<br>${plusieurs ? 'Voici les trésors qui viennent d’entrer' : 'Voici le trésor qui vient d’entrer'}${taille}`,
+            `Well, your wish is our command!<br>${plusieurs ? 'Here are the treasures that just came in' : 'Here is the treasure that just came in'}${taille}`)}
         </p>
         ${cartes}
         <a href="${pieces[0] ? `${BASE_URL}/${buildProduitPath(pieces[0] as any)}` : BASE_URL}" style="display:inline-block;margin-top:28px;background:#000;color:#fff;padding:16px 28px;border-radius:10px;text-decoration:none;font-size:14px;letter-spacing:1px;">
