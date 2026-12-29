@@ -62,6 +62,10 @@ export function mailDemandeHtml(demande: Pick<DemandeCliente, 'id' | 'token' | '
         </p>
         <div style="text-align:left;">${SIGNATURE}</div>
         <p style="margin:24px 0 0 0;font-size:11px;line-height:1.6;color:#999;">
+          ${pick(lang, 'Ce mail est envoyé par une adresse noreply : pour toute question, écris-nous en DM sur', 'This email comes from a noreply address: for any question, DM us on')}
+          <a href="https://instagram.com/nouvellerive" style="color:#999;text-decoration:underline;">IG @nouvellerive</a>.
+        </p>
+        <p style="margin:8px 0 0 0;font-size:11px;line-height:1.6;color:#999;">
           ${pick(lang, 'Tu reçois ce mail parce que tu nous as confié ta recherche.', 'You are receiving this email because you shared your search with us.')}
           <a href="${stopUrl}" style="color:#999;text-decoration:underline;">${pick(lang, 'Je ne recherche plus cette pièce', 'I am no longer looking for this piece')}</a>
         </p>
