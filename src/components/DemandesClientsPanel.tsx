@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react'
 import { auth } from '@/lib/firebaseConfig'
 import { PlusCircle, ListChecks } from 'lucide-react'
-import { TYPES_DEMANDE, taillesPourType, estVetement } from '@/lib/demandesClients'
+import { TYPES_DEMANDE, GROUPES_DEMANDE, taillesPourType, estVetement } from '@/lib/demandesClients'
 import { formatPrix } from '@/lib/formatPrix'
 
 type Tab = 'creer' | 'liste'
@@ -117,12 +117,19 @@ export default function DemandesClientsPanel() {
 
             <div>
               <label className="text-xs text-gray-500">Type de pièce *</label>
-              <div className="flex flex-wrap gap-2 mt-1">
-                {TYPES_DEMANDE.map(t => (
-                  <button type="button" key={t.slug} onClick={() => setForm({ ...form, type: t.slug, tailles: [] })}
-                    className={`px-3 py-1.5 rounded-full text-sm border ${form.type === t.slug ? 'bg-[#22209C] text-white border-[#22209C]' : 'border-gray-200 text-gray-700'}`}>
-                    {t.label}
-                  </button>
+              <div className="grid grid-cols-3 gap-2 mt-1">
+                {GROUPES_DEMANDE.map(g => (
+                  <div key={g} className="flex flex-col gap-1.5">
+                    <p className="text-xs font-semibold text-gray-700 uppercase tracking-wide">{g}</p>
+                    {TYPES_DEMANDE.filter(t => t.groupe === g)
+                      .sort((a, b) => a.label.localeCompare(b.label, 'fr'))
+                      .map(t => (
+                        <button type="button" key={t.slug} onClick={() => setForm({ ...form, type: t.slug, tailles: [] })}
+                          className={`px-2 py-1.5 rounded-lg text-sm border text-left ${form.type === t.slug ? 'bg-[#22209C] text-white border-[#22209C]' : 'border-gray-200 text-gray-700'}`}>
+                          {t.label}
+                        </button>
+                      ))}
+                  </div>
                 ))}
               </div>
             </div>

@@ -7,27 +7,30 @@
 import { getTaillesPourCategorie, detectTypeTaille } from '@/lib/tailles'
 
 // `categorie` = libellé de catégorie produit → tailles proposées via lib/tailles (comme la création produit).
-export const TYPES_DEMANDE: { slug: string; label: string; categorie: string; motsCles: string[] }[] = [
-  { slug: 'haut', label: 'Haut', categorie: 'Haut', motsCles: ['haut', 'top', 'blouse', 't-shirt', 'debardeur', 'corset', 'bustier'] },
-  { slug: 'chemise', label: 'Chemise', categorie: 'Chemise', motsCles: ['chemise'] },
-  { slug: 'pull-gilet', label: 'Pull / Gilet', categorie: 'Pull / Gilet', motsCles: ['pull', 'gilet', 'cardigan', 'sweat'] },
-  { slug: 'veste-manteau', label: 'Veste / Manteau', categorie: 'Veste / Manteau', motsCles: ['veste', 'manteau', 'blazer', 'blouson', 'trench', 'perfecto'] },
-  { slug: 'robe', label: 'Robe', categorie: 'Robe', motsCles: ['robe'] },
-  { slug: 'pantalon', label: 'Pantalon', categorie: 'Pantalon', motsCles: ['pantalon', 'jean'] },
-  { slug: 'jupe-short', label: 'Jupe / Short', categorie: 'Jupe / Short', motsCles: ['jupe', 'short'] },
-  { slug: 'ensemble', label: 'Ensemble', categorie: 'Ensemble', motsCles: ['ensemble'] },
-  { slug: 'combinaison', label: 'Combinaison', categorie: 'Combinaison', motsCles: ['combinaison'] },
-  { slug: 'sac', label: 'Sac', categorie: 'Sac', motsCles: ['sac', 'pochette', 'cabas'] },
-  { slug: 'chaussures', label: 'Chaussures', categorie: 'Chaussures', motsCles: ['chaussure', 'botte', 'bottine', 'escarpin', 'sandale', 'basket', 'mocassin'] },
-  { slug: 'ceinture', label: 'Ceinture', categorie: 'Ceinture', motsCles: ['ceinture'] },
-  { slug: 'chapeau', label: 'Chapeau / Casquette', categorie: 'Chapeau', motsCles: ['chapeau', 'casquette'] },
-  { slug: 'lunettes', label: 'Lunettes', categorie: 'Lunettes', motsCles: ['lunettes'] },
-  { slug: 'echarpe-foulard', label: 'Écharpe / Foulard', categorie: 'Accessoires', motsCles: ['echarpe', 'foulard', 'carre'] },
-  { slug: 'bague', label: 'Bague', categorie: 'Bague', motsCles: ['bague'] },
-  { slug: 'collier', label: 'Collier', categorie: 'Collier', motsCles: ['collier'] },
-  { slug: 'bracelet', label: 'Bracelet', categorie: 'Bracelet', motsCles: ['bracelet'] },
-  { slug: 'boucles', label: 'Boucles d’oreilles', categorie: "Boucles d'oreilles", motsCles: ['boucles', 'earcuff'] },
-  { slug: 'broche', label: 'Broche', categorie: 'Broche', motsCles: ['broche'] },
+export type GroupeDemande = 'PAP' | 'Bijoux' | 'Accessoires'
+export const GROUPES_DEMANDE: GroupeDemande[] = ['PAP', 'Bijoux', 'Accessoires']
+
+export const TYPES_DEMANDE: { slug: string; groupe: GroupeDemande; label: string; categorie: string; motsCles: string[] }[] = [
+  { slug: 'haut', groupe: 'PAP', label: 'Haut', categorie: 'Haut', motsCles: ['haut', 'top', 'blouse', 't-shirt', 'debardeur', 'corset', 'bustier'] },
+  { slug: 'chemise', groupe: 'PAP', label: 'Chemise', categorie: 'Chemise', motsCles: ['chemise'] },
+  { slug: 'pull-gilet', groupe: 'PAP', label: 'Pull / Gilet', categorie: 'Pull / Gilet', motsCles: ['pull', 'gilet', 'cardigan', 'sweat'] },
+  { slug: 'veste-manteau', groupe: 'PAP', label: 'Veste / Manteau', categorie: 'Veste / Manteau', motsCles: ['veste', 'manteau', 'blazer', 'blouson', 'trench', 'perfecto'] },
+  { slug: 'robe', groupe: 'PAP', label: 'Robe', categorie: 'Robe', motsCles: ['robe'] },
+  { slug: 'pantalon', groupe: 'PAP', label: 'Pantalon', categorie: 'Pantalon', motsCles: ['pantalon', 'jean'] },
+  { slug: 'jupe-short', groupe: 'PAP', label: 'Jupe / Short', categorie: 'Jupe / Short', motsCles: ['jupe', 'short'] },
+  { slug: 'ensemble', groupe: 'PAP', label: 'Ensemble', categorie: 'Ensemble', motsCles: ['ensemble'] },
+  { slug: 'combinaison', groupe: 'PAP', label: 'Combinaison', categorie: 'Combinaison', motsCles: ['combinaison'] },
+  { slug: 'sac', groupe: 'Accessoires', label: 'Sac', categorie: 'Sac', motsCles: ['sac', 'pochette', 'cabas'] },
+  { slug: 'chaussures', groupe: 'Accessoires', label: 'Chaussures', categorie: 'Chaussures', motsCles: ['chaussure', 'botte', 'bottine', 'escarpin', 'sandale', 'basket', 'mocassin'] },
+  { slug: 'ceinture', groupe: 'Accessoires', label: 'Ceinture', categorie: 'Ceinture', motsCles: ['ceinture'] },
+  { slug: 'chapeau', groupe: 'Accessoires', label: 'Chapeau / Casquette', categorie: 'Chapeau', motsCles: ['chapeau', 'casquette'] },
+  { slug: 'lunettes', groupe: 'Accessoires', label: 'Lunettes', categorie: 'Lunettes', motsCles: ['lunettes'] },
+  { slug: 'echarpe-foulard', groupe: 'Accessoires', label: 'Écharpe / Foulard', categorie: 'Accessoires', motsCles: ['echarpe', 'foulard', 'carre'] },
+  { slug: 'bague', groupe: 'Bijoux', label: 'Bague', categorie: 'Bague', motsCles: ['bague'] },
+  { slug: 'collier', groupe: 'Bijoux', label: 'Collier', categorie: 'Collier', motsCles: ['collier'] },
+  { slug: 'bracelet', groupe: 'Bijoux', label: 'Bracelet', categorie: 'Bracelet', motsCles: ['bracelet'] },
+  { slug: 'boucles', groupe: 'Bijoux', label: 'Boucles d’oreilles', categorie: "Boucles d'oreilles", motsCles: ['boucles', 'earcuff'] },
+  { slug: 'broche', groupe: 'Bijoux', label: 'Broche', categorie: 'Broche', motsCles: ['broche'] },
 ]
 
 // Tailles proposées pour un type (vide = taille unique / pas de taille → pas de sélecteur)
