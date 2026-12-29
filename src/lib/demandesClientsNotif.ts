@@ -37,6 +37,7 @@ export async function notifierDemandesClients(pieces: Item[]): Promise<number> {
   let envoyes = 0
   for (const doc of snap.docs) {
     const demande = { ...(doc.data() as any), id: doc.id } as DemandeCliente & { dernierEnvoiAt?: any }
+    if (!demande.email) continue // demande sans email (téléphone seul) → WhatsApp uniquement
     if (now - ms(demande.dernierEnvoiAt) < DELAI_MS) continue
     const creee = ms(demande.createdAt)
     const deja = new Set(demande.envoyes || [])

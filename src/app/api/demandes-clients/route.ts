@@ -59,7 +59,8 @@ export async function POST(req: NextRequest) {
   const email = String(b.email || '').trim().toLowerCase()
   const type = TYPES_DEMANDE.find(t => t.slug === b.type)
   const tailles: string[] = Array.isArray(b.tailles) ? b.tailles.map(String).filter(Boolean) : []
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return NextResponse.json({ success: false, error: 'Email invalide' }, { status: 400 })
+  if (!email && !String(b.telephone || '').trim()) return NextResponse.json({ success: false, error: 'Email ou téléphone obligatoire' }, { status: 400 })
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return NextResponse.json({ success: false, error: 'Email invalide' }, { status: 400 })
   if (!String(b.prenom || '').trim()) return NextResponse.json({ success: false, error: 'Prénom requis' }, { status: 400 })
   if (!type) return NextResponse.json({ success: false, error: 'Type de pièce requis' }, { status: 400 })
   if (estVetement(type.slug) && !tailles.length) return NextResponse.json({ success: false, error: 'Taille obligatoire pour un vêtement' }, { status: 400 })
