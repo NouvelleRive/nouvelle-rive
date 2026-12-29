@@ -19,9 +19,11 @@ export function demandeLibelle(d: Pick<DemandeCliente, 'type' | 'marque' | 'coul
   return (d.lang === 'en' ? [d.couleur, d.marque, type] : [type, d.marque, d.couleur]).filter(Boolean).join(' ')
 }
 
-export function mailDemandeHtml(demande: Pick<DemandeCliente, 'id' | 'token' | 'prenom' | 'type' | 'marque' | 'couleur' | 'lang'>, pieces: PieceMail[]): string {
+export function mailDemandeHtml(demande: Pick<DemandeCliente, 'id' | 'token' | 'prenom' | 'type' | 'marque' | 'couleur' | 'lang'> & { tailles?: string[] }, pieces: PieceMail[]): string {
   const lang = demande.lang === 'en' ? 'en' : 'fr'
   const plusieurs = pieces.length > 1
+  // « pile ta taille » seulement si la cliente a donné une taille (pas pour un sac, un collier…)
+  const taille = demande.tailles?.length ? pick(lang, ', et pile ta taille !', ', and in your size!') : '.'
   const stopUrl = `${BASE_URL}/api/demandes-clients/stop?id=${encodeURIComponent(demande.id)}&t=${encodeURIComponent(demande.token)}`
   const cartes = pieces.map(p => {
     const url = `${BASE_URL}/${buildProduitPath(p as any)}`
@@ -47,8 +49,8 @@ export function mailDemandeHtml(demande: Pick<DemandeCliente, 'id' | 'token' | '
         </p>
         <p style="margin:12px 0 0 0;font-size:14px;line-height:1.8;">
           ${pick(lang,
-            `Eh bien madame / monsieur est servi/e ! ${plusieurs ? 'Voici les trésors qui viennent d’entrer.' : 'Voici le trésor qui vient d’entrer.'}`,
-            `Well, your wish is our command! ${plusieurs ? 'Here are the treasures that just came in.' : 'Here is the treasure that just came in.'}`)}
+            `Eh bien madame / monsieur est servi/e ! ${plusieurs ? 'Voici les trésors qui viennent d’entrer' : 'Voici le trésor qui vient d’entrer'}${taille}`,
+            `Well, your wish is our command! ${plusieurs ? 'Here are the treasures that just came in' : 'Here is the treasure that just came in'}${taille}`)}
         </p>
         ${cartes}
         <a href="${pieces[0] ? `${BASE_URL}/${buildProduitPath(pieces[0] as any)}` : BASE_URL}" style="display:inline-block;margin-top:28px;background:#000;color:#fff;padding:16px 28px;border-radius:10px;text-decoration:none;font-size:14px;letter-spacing:1px;">
