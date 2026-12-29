@@ -15,7 +15,8 @@ export type PieceMail = { id: string; nom?: string; marque?: string; prix?: numb
 export function demandeLibelle(d: Pick<DemandeCliente, 'type' | 'marque' | 'couleur' | 'lang'>): string {
   const t = TYPES_DEMANDE.find(x => x.slug === d.type)
   const type = d.lang === 'en' ? (t?.labelEn || 'piece') : (t?.label.toLowerCase() || 'pièce')
-  return [type, d.marque, d.couleur].filter(Boolean).join(' ')
+  // FR : « pantalon Cavalli noir » / EN : « black Cavalli trousers »
+  return (d.lang === 'en' ? [d.couleur, d.marque, type] : [type, d.marque, d.couleur]).filter(Boolean).join(' ')
 }
 
 export function mailDemandeHtml(demande: Pick<DemandeCliente, 'id' | 'token' | 'prenom' | 'type' | 'marque' | 'couleur' | 'lang'>, pieces: PieceMail[]): string {
@@ -39,20 +40,23 @@ export function mailDemandeHtml(demande: Pick<DemandeCliente, 'id' | 'token' | '
         <a href="${BASE_URL}" style="text-decoration:none;color:#000;font-size:26px;font-weight:700;letter-spacing:-0.5px;">NOUVELLE RIVE</a>
         <div style="border-top:1px solid #000;margin:24px 0 0 0;"></div>
         <p style="margin:32px 0 0 0;font-size:15px;line-height:1.8;">
-          ${demande.prenom ? pick(lang, `Bonjour ${demande.prenom},`, `Hello ${demande.prenom},`) : pick(lang, 'Bonjour,', 'Hello,')}
+          ${pick(lang, 'Tu te souviens de nous ? Ton vintage shop bleu préféré.', 'Remember us? Your favourite blue vintage shop.')}
         </p>
         <p style="margin:12px 0 0 0;font-size:14px;line-height:1.8;">
-          ${pick(lang, 'Tu nous avais dit chercher', 'You told us you were looking for')} : <b>${demandeLibelle(demande)}</b>.<br>
+          ${pick(lang, 'Tu nous avais dit de chercher une pépite pour toi', 'You asked us to hunt down a gem for you')} : <b>${demandeLibelle(demande)}</b>.
+        </p>
+        <p style="margin:12px 0 0 0;font-size:14px;line-height:1.8;">
           ${pick(lang,
-            `${plusieurs ? 'Ces pièces viennent d’arriver' : 'Cette pièce vient d’arriver'} chez NOUVELLE RIVE. Pièce unique : premier arrivé, premier servi 💙`,
-            `${plusieurs ? 'These pieces have just arrived' : 'This piece has just arrived'} at NOUVELLE RIVE. One of a kind: first come, first served 💙`)}
+            `Eh bien madame / monsieur est servi/e ! ${plusieurs ? 'Voici les trésors qui viennent d’entrer.' : 'Voici le trésor qui vient d’entrer.'}`,
+            `Well, your wish is our command! ${plusieurs ? 'Here are the treasures that just came in.' : 'Here is the treasure that just came in.'}`)}
         </p>
         ${cartes}
         <a href="${pieces[0] ? `${BASE_URL}/${buildProduitPath(pieces[0] as any)}` : BASE_URL}" style="display:inline-block;margin-top:28px;background:#000;color:#fff;padding:16px 28px;border-radius:10px;text-decoration:none;font-size:14px;letter-spacing:1px;">
           ${pick(lang, 'Voir la pièce', 'See the piece')}
         </a>
-        <p style="margin:16px 0 0 0;font-size:13px;line-height:1.7;">
-          ${pick(lang, 'Disponible sur le site ou en boutique, 8 rue des Écouffes.', 'Available online or in our shop, 8 rue des Écouffes, Paris.')}
+        <p style="margin:24px 0 0 0;font-size:14px;line-height:1.8;">
+          ${pick(lang, 'Tu peux commander en ligne directement, ou bien venir nous voir en boutique 💙', 'You can order online right away, or come and see us in the shop 💙')}<br>
+          ${pick(lang, 'Attention, comme tu le sais ce sont des pièces uniques, il vaut mieux ne pas traîner !', 'Careful: as you know, these are one-of-a-kind pieces, so better not wait!')}
         </p>
         <div style="text-align:left;">${SIGNATURE}</div>
         <p style="margin:24px 0 0 0;font-size:11px;line-height:1.6;color:#999;">
