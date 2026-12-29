@@ -7,7 +7,7 @@ import { User, onAuthStateChanged } from 'firebase/auth'
 import { auth, db } from '@/lib/firebaseConfig'
 import { collection, onSnapshot, query, where, getDocs } from 'firebase/firestore'
 import Link from 'next/link'
-import { ClipboardList, Package, ShoppingBag, Shirt, Calendar, Inbox, Share2 } from 'lucide-react'
+import { ClipboardList, Package, ShoppingBag, Shirt, Calendar, Inbox, Share2, Search } from 'lucide-react'
 import NotifsAutoSubscribe from '@/components/NotifsAutoSubscribe'
 import LogoutButton from '@/components/LogoutButton'
 
@@ -90,6 +90,7 @@ function VendeuseNavbar() {
     { href: '/vendeuse/calendrier', label: 'Calendrier', icon: Calendar, badge: 0 },
     { href: '/vendeuse/restock', label: 'RE/DEstock', icon: Package, badge: 0 },
     { href: '/vendeuse/demandes-depot', label: 'Dépôt', icon: Inbox, badge: depotCount },
+    { href: '/vendeuse/demandes-clients', label: 'Demandes', icon: Search, badge: 0 },
     { href: '/vendeuse/reseaux', label: 'Réseaux', icon: Share2, badge: 0 },
   ], [commandesCount, depotCount, produitsCount])
 

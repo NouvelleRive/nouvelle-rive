@@ -1,0 +1,221 @@
+// components/DemandesClientsPanel.tsx
+// Page « Demandes clientes » (vendeuse + admin). Onglets calqués sur RE/DEstock.
+'use client'
+
+import { useEffect, useState } from 'react'
+import { auth } from '@/lib/firebaseConfig'
+import { PlusCircle, ListChecks } from 'lucide-react'
+import { TYPES_DEMANDE, TAILLES_DEMANDE, POINTURES_DEMANDE } from '@/lib/demandesClients'
+import { formatPrix } from '@/lib/formatPrix'
+
+type Tab = 'creer' | 'liste'
+type Match = { id: string; sku: string; nom: string; marque: string; taille: string; prix: number; image: string }
+
+async function api(method: string, body?: any) {
+  const token = await auth.currentUser?.getIdToken()
+  const res = await fetch('/api/demandes-clients', {
+    method,
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: body ? JSON.stringify(body) : undefined,
+  })
+  return res.json()
+}
+
+const VIDE = { email: '', telephone: '', prenom: '', type: '', tailles: [] as string[], marque: '', couleur: '', budgetMax: '', notes: '' }
+
+export default function DemandesClientsPanel() {
+  const [activeTab, setActiveTab] = useState<Tab>('creer')
+  const [form, setForm] = useState(VIDE)
+  const [busy, setBusy] = useState(false)
+  const [erreur, setErreur] = useState('')
+  const [matches, setMatches] = useState<Match[] | null>(null)
+  const [demandes, setDemandes] = useState<any[]>([])
+  const [loading, setLoading] = useState(false)
+
+  const type = TYPES_DEMANDE.find(t => t.slug === form.type)
+  const choixTailles = form.type === 'chaussures' ? POINTURES_DEMANDE : type?.vetement ? TAILLES_DEMANDE : []
+  const actives = demandes.filter(d => d.statut === 'active').length
+
+  async function charger() {
+    setLoading(true)
+    try {
+      const data = await api('GET')
+      if (data.success) setDemandes(data.demandes)
+    } finally { setLoading(false) }
+  }
+  useEffect(() => { charger() }, [])
+
+  async function creer(e: React.FormEvent) {
+    e.preventDefault()
+    setErreur('')
+    if (type?.vetement && !form.tailles.length) { setErreur('Taille obligatoire pour un vêtement'); return }
+    setBusy(true)
+    try {
+      const data = await api('POST', { ...form, budgetMax: Number(form.budgetMax) || null })
+      if (!data.success) { setErreur(data.error || 'Erreur'); return }
+      setMatches(data.matches || [])
+      setForm(VIDE)
+      charger()
+    } finally { setBusy(false) }
+  }
+
+  async function changerStatut(id: string, statut: 'active' | 'stop') {
+    await api('PATCH', { id, statut })
+    setDemandes(ds => ds.map(d => (d.id === id ? { ...d, statut } : d)))
+  }
+
+  const toggleTaille = (t: string) =>
+    setForm(f => ({ ...f, tailles: f.tailles.includes(t) ? f.tailles.filter(x => x !== t) : [...f.tailles, t] }))
+
+  const input = 'w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#22209C]'
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <div className="bg-white border-b border-gray-200 sticky top-0 z-30">
+        <div className="max-w-4xl mx-auto px-4">
+          <div className="flex">
+            <button
+              onClick={() => setActiveTab('creer')}
+              className={`flex-1 py-4 text-sm font-medium border-b-2 transition-colors flex items-center justify-center gap-2 ${
+                activeTab === 'creer' ? 'border-[#22209C] text-[#22209C]' : 'border-transparent text-gray-500 hover:text-gray-700'
+              }`}
+            >
+              <PlusCircle size={18} />
+              <span>Créer demande</span>
+            </button>
+            <button
+              onClick={() => setActiveTab('liste')}
+              className={`flex-1 py-4 text-sm font-medium border-b-2 transition-colors flex items-center justify-center gap-2 ${
+                activeTab === 'liste' ? 'border-amber-600 text-amber-600' : 'border-transparent text-gray-500 hover:text-gray-700'
+              }`}
+            >
+              <ListChecks size={18} />
+              <span>Demandes en cours</span>
+              {actives > 0 && <span className="ml-1 px-2 py-0.5 bg-amber-600 text-white text-xs rounded-full">{actives}</span>}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {activeTab === 'creer' && (
+        <div className="max-w-xl mx-auto px-4 py-6">
+          <form onSubmit={creer} className="bg-white rounded-xl border border-gray-200 p-5 space-y-4">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="col-span-2">
+                <label className="text-xs text-gray-500">Email *</label>
+                <input type="email" required value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} className={input} />
+              </div>
+              <div>
+                <label className="text-xs text-gray-500">Prénom</label>
+                <input value={form.prenom} onChange={e => setForm({ ...form, prenom: e.target.value })} className={input} />
+              </div>
+              <div>
+                <label className="text-xs text-gray-500">Téléphone</label>
+                <input type="tel" value={form.telephone} onChange={e => setForm({ ...form, telephone: e.target.value })} className={input} />
+              </div>
+            </div>
+
+            <div>
+              <label className="text-xs text-gray-500">Type de pièce *</label>
+              <div className="flex flex-wrap gap-2 mt-1">
+                {TYPES_DEMANDE.map(t => (
+                  <button type="button" key={t.slug} onClick={() => setForm({ ...form, type: t.slug, tailles: [] })}
+                    className={`px-3 py-1.5 rounded-full text-sm border ${form.type === t.slug ? 'bg-[#22209C] text-white border-[#22209C]' : 'border-gray-200 text-gray-700'}`}>
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {choixTailles.length > 0 && (
+              <div>
+                <label className="text-xs text-gray-500">
+                  {form.type === 'chaussures' ? 'Pointure' : 'Taille'}{type?.vetement ? ' *' : ''} <span className="text-gray-400">(plusieurs possibles)</span>
+                </label>
+                <div className="flex flex-wrap gap-2 mt-1">
+                  {choixTailles.map(t => (
+                    <button type="button" key={t} onClick={() => toggleTaille(t)}
+                      className={`w-12 py-1.5 rounded-lg text-sm border ${form.tailles.includes(t) ? 'bg-[#22209C] text-white border-[#22209C]' : 'border-gray-200 text-gray-700'}`}>
+                      {t}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs text-gray-500">Marque</label>
+                <input value={form.marque} onChange={e => setForm({ ...form, marque: e.target.value })} placeholder="ex. Cavalli" className={input} />
+              </div>
+              <div>
+                <label className="text-xs text-gray-500">Couleur</label>
+                <input value={form.couleur} onChange={e => setForm({ ...form, couleur: e.target.value })} placeholder="ex. noir" className={input} />
+              </div>
+              <div>
+                <label className="text-xs text-gray-500">Budget max (€)</label>
+                <input type="number" min="0" value={form.budgetMax} onChange={e => setForm({ ...form, budgetMax: e.target.value })} className={input} />
+              </div>
+              <div>
+                <label className="text-xs text-gray-500">Note</label>
+                <input value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="ex. taille haute" className={input} />
+              </div>
+            </div>
+
+            {erreur && <p className="text-sm text-red-600">{erreur}</p>}
+            <button type="submit" disabled={busy || !form.email || !form.type}
+              className="w-full py-3 bg-[#22209C] text-white rounded-xl text-sm font-medium disabled:opacity-40">
+              {busy ? 'Enregistrement…' : 'Enregistrer la demande'}
+            </button>
+          </form>
+
+          {matches && (
+            <div className="mt-6">
+              <p className="text-sm font-medium text-gray-700">
+                {matches.length ? `Déjà en stock (${matches.length}) — à montrer à la cliente :` : 'Demande enregistrée. Rien en stock pour l’instant.'}
+              </p>
+              <div className="grid grid-cols-3 gap-3 mt-3">
+                {matches.map(m => (
+                  <div key={m.id} className="bg-white rounded-lg border border-gray-200 p-2 text-xs">
+                    {m.image && <img src={m.image} alt="" className="w-full aspect-square object-cover rounded" />}
+                    <p className="mt-1 font-medium truncate">{m.marque}</p>
+                    <p className="truncate text-gray-500">{m.sku} · {m.taille}</p>
+                    <p className="font-medium">{formatPrix(m.prix)} €</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {activeTab === 'liste' && (
+        <div className="max-w-4xl mx-auto px-4 py-6 space-y-2">
+          {loading && <p className="text-sm text-gray-500">Chargement…</p>}
+          {!loading && !demandes.length && <p className="text-sm text-gray-500">Aucune demande.</p>}
+          {demandes.map(d => (
+            <div key={d.id} className={`bg-white rounded-xl border border-gray-200 p-4 flex items-center gap-3 ${d.statut === 'stop' ? 'opacity-50' : ''}`}>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium text-gray-900">
+                  {TYPES_DEMANDE.find(t => t.slug === d.type)?.label} {d.marque} {d.couleur}
+                  {d.tailles?.length ? <span className="text-gray-500"> · {d.tailles.join('/')}</span> : null}
+                  {d.budgetMax ? <span className="text-gray-500"> · ≤ {formatPrix(d.budgetMax)} €</span> : null}
+                </p>
+                <p className="text-xs text-gray-500 truncate">
+                  {d.prenom} {d.email} {d.telephone} {d.createdAt ? `· ${new Date(d.createdAt).toLocaleDateString('fr-FR')}` : ''}
+                  {d.envoyes?.length ? ` · ${d.envoyes.length} pièce(s) envoyée(s)` : ''}
+                  {d.stopParCliente ? ' · arrêtée par la cliente' : ''}
+                </p>
+                {d.notes && <p className="text-xs text-gray-400 italic truncate">{d.notes}</p>}
+              </div>
+              <button onClick={() => changerStatut(d.id, d.statut === 'stop' ? 'active' : 'stop')}
+                className="text-xs border border-gray-200 rounded-lg px-3 py-1.5 text-gray-600 hover:border-[#22209C]">
+                {d.statut === 'stop' ? 'Réactiver' : 'Arrêter'}
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}

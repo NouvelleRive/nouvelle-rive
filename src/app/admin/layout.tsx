@@ -48,10 +48,11 @@
         label: 'Commandes',
         href: '/admin/nos-commandes',
         adminOnly: true,
-        matches: ['/admin/nos-commandes', '/admin/clientes'],
+        matches: ['/admin/nos-commandes', '/admin/clientes', '/admin/demandes-clients'],
         dropdown: [
           { label: 'Commandes', href: '/admin/nos-commandes' },
           { label: 'Clientes', href: '/admin/clientes' },
+          { label: 'Demandes clientes', href: '/admin/demandes-clients' },
         ],
       },
       { key: 'ebay', label: 'eBay', href: '/admin/ebay', adminOnly: true },
