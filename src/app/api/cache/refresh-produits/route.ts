@@ -21,6 +21,7 @@ import { revalidatePath } from 'next/cache'
 import { adminDb } from '@/lib/firebaseAdmin'
 import { patchBlobCache } from '@/lib/blobCache'
 import { forceRefreshProduitsBlob } from '@/lib/getAllProduitsCached'
+import { notifierDemandesClients } from '@/lib/demandesClientsNotif'
 
 type Item = { id: string; raw: any }
 
@@ -64,11 +65,11 @@ export async function POST(req: NextRequest) {
     // 1. Patch du blob avec l'état frais des pièces reçues (upsert par id).
     //    Ne rescanne pas la collection : 1 read par pièce + 1 download/upload blob.
     let patched = false
+    let fresh: Item[] = []
     if (ids.length) {
       const snaps = await Promise.all(
         ids.map(id => adminDb.collection('produits').doc(id).get()),
       )
-      const fresh: Item[] = []
       for (const snap of snaps) {
         if (!snap.exists) continue
         fresh.push({ id: snap.id, raw: snap.data() as any })
@@ -104,7 +105,11 @@ export async function POST(req: NextRequest) {
     }
     try { revalidatePath('/cadeaux-noel/[idee]', 'page') } catch { /* best effort */ }
 
-    return NextResponse.json({ success: true, patched, count: ids.length, revalidated: paths.length })
+    // 3. Fin de restock (pièces live) → mails aux clientes dont la demande correspond.
+    let mailsDemandes = 0
+    try { mailsDemandes = await notifierDemandesClients(fresh) } catch (e) { console.error('[DEMANDES CLIENTS] notif KO', e) }
+
+    return NextResponse.json({ success: true, patched, count: ids.length, revalidated: paths.length, mailsDemandes })
   } catch (e: any) {
     console.error('[API CACHE REFRESH-PRODUITS]', e)
     return NextResponse.json({ success: false, error: e?.message || 'error' }, { status: 500 })
