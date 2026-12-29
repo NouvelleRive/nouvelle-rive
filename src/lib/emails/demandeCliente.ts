@@ -43,7 +43,7 @@ export function mailDemandeHtml(demande: Pick<DemandeCliente, 'id' | 'token' | '
           ${pick(lang, 'Tu te souviens de nous ? Ton vintage shop bleu préféré.', 'Remember us? Your favourite blue vintage shop.')}
         </p>
         <p style="margin:12px 0 0 0;font-size:14px;line-height:1.8;">
-          ${pick(lang, 'Tu nous avais dit de chercher une pépite pour toi', 'You asked us to hunt down a gem for you')} : <b>${demandeLibelle(demande)}</b>.
+          ${pick(lang, 'Tu nous avais dit de chercher cette pépite pour toi', 'You asked us to hunt down this gem for you')} : <b>${demandeLibelle(demande)}</b>.
         </p>
         <p style="margin:12px 0 0 0;font-size:14px;line-height:1.8;">
           ${pick(lang,
