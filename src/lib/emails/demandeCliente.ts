@@ -55,7 +55,7 @@ export function mailDemandeHtml(demande: Pick<DemandeCliente, 'id' | 'token' | '
           ${pick(lang, 'Voir la pièce', 'See the piece')}
         </a>
         <p style="margin:24px 0 0 0;font-size:14px;line-height:1.8;">
-          ${pick(lang, 'Tu peux commander en ligne directement, ou bien venir nous voir en boutique 💙', 'You can order online right away, or come and see us in the shop 💙')}<br>
+          ${pick(lang, 'Tu peux commander en ligne directement, ou bien venir nous voir en boutique, 8 rue des Écouffes 💙', 'You can order online right away, or come and see us in the shop, 8 rue des Écouffes, Paris 💙')}<br>
           ${pick(lang, 'Attention, comme tu le sais ce sont des pièces uniques, il vaut mieux ne pas traîner !', 'Careful: as you know, these are one-of-a-kind pieces, so better not wait!')}
         </p>
         <div style="text-align:left;">${SIGNATURE}</div>
