@@ -5,19 +5,14 @@ import { Resend } from 'resend'
 import { SIGNATURE } from '@/lib/emails/commandes'
 import { buildProduitPath } from '@/lib/produitSlug'
 import { formatPrix } from '@/lib/formatPrix'
-import { type DemandeCliente, TYPES_DEMANDE } from '@/lib/demandesClients'
+import { type DemandeCliente, demandeLibelle } from '@/lib/demandesClients'
+
+export { demandeLibelle }
 
 const BASE_URL = 'https://www.nouvellerive.eu'
 const pick = (lang: 'fr' | 'en', fr: string, en: string) => (lang === 'en' ? en : fr)
 
 export type PieceMail = { id: string; nom?: string; marque?: string; prix?: number; taille?: string; color?: string; categorie?: unknown; image?: string }
-
-export function demandeLibelle(d: Pick<DemandeCliente, 'type' | 'marque' | 'couleur' | 'lang'>): string {
-  const t = TYPES_DEMANDE.find(x => x.slug === d.type)
-  const type = d.lang === 'en' ? (t?.labelEn || 'piece') : (t?.label.toLowerCase() || 'pièce')
-  // FR : « pantalon Cavalli noir » / EN : « black Cavalli trousers »
-  return (d.lang === 'en' ? [d.couleur, d.marque, type] : [type, d.marque, d.couleur]).filter(Boolean).join(' ')
-}
 
 export function mailDemandeHtml(demande: Pick<DemandeCliente, 'id' | 'token' | 'prenom' | 'type' | 'marque' | 'couleur' | 'lang'> & { tailles?: string[] }, pieces: PieceMail[]): string {
   const lang = demande.lang === 'en' ? 'en' : 'fr'

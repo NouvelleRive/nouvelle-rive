@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react'
 import { auth } from '@/lib/firebaseConfig'
 import { PlusCircle, ListChecks } from 'lucide-react'
-import { TYPES_DEMANDE, GROUPES_DEMANDE, taillesPourType, estVetement } from '@/lib/demandesClients'
+import { TYPES_DEMANDE, GROUPES_DEMANDE, taillesPourType, estVetement, INDICATIFS, lienWhatsApp } from '@/lib/demandesClients'
 import { formatPrix } from '@/lib/formatPrix'
 
 type Tab = 'creer' | 'liste'
@@ -21,7 +21,7 @@ async function api(method: string, body?: any) {
   return res.json()
 }
 
-const VIDE = { email: '', telephone: '', prenom: '', type: '', tailles: [] as string[], marque: '', couleur: '', budgetMax: '', notes: '', lang: 'fr' as 'fr' | 'en' }
+const VIDE = { email: '', indicatif: '+33', telephone: '', prenom: '', type: '', tailles: [] as string[], marque: '', couleur: '', budgetMax: '', notes: '', lang: 'fr' as 'fr' | 'en' }
 
 export default function DemandesClientsPanel() {
   const [activeTab, setActiveTab] = useState<Tab>('creer')
@@ -31,6 +31,7 @@ export default function DemandesClientsPanel() {
   const [matches, setMatches] = useState<Match[] | null>(null)
   const [demandes, setDemandes] = useState<any[]>([])
   const [loading, setLoading] = useState(false)
+  const [ouverte, setOuverte] = useState('')
 
   const vetement = estVetement(form.type)
   const choixTailles = taillesPourType(form.type)
@@ -111,7 +112,13 @@ export default function DemandesClientsPanel() {
               </div>
               <div>
                 <label className="text-xs text-gray-500">Téléphone</label>
-                <input type="tel" value={form.telephone} onChange={e => setForm({ ...form, telephone: e.target.value })} className={input} />
+                <div className="flex gap-1">
+                  <select value={form.indicatif} onChange={e => setForm({ ...form, indicatif: e.target.value })}
+                    className="border border-gray-200 rounded-lg px-1 py-2 text-sm focus:outline-none focus:border-[#22209C]">
+                    {INDICATIFS.map(i => <option key={i} value={i}>{i}</option>)}
+                  </select>
+                  <input type="tel" value={form.telephone} onChange={e => setForm({ ...form, telephone: e.target.value })} placeholder="6 12 34 56 78" className={input} />
+                </div>
               </div>
             </div>
 
@@ -213,7 +220,8 @@ export default function DemandesClientsPanel() {
           {loading && <p className="text-sm text-gray-500">Chargement…</p>}
           {!loading && !demandes.length && <p className="text-sm text-gray-500">Aucune demande.</p>}
           {demandes.map(d => (
-            <div key={d.id} className={`bg-white rounded-xl border border-gray-200 p-4 flex items-center gap-3 ${d.statut === 'stop' ? 'opacity-50' : ''}`}>
+            <div key={d.id} className={`bg-white rounded-xl border border-gray-200 p-4 ${d.statut === 'stop' ? 'opacity-50' : ''}`}>
+            <div className="flex items-center gap-3">
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-gray-900">
                   {TYPES_DEMANDE.find(t => t.slug === d.type)?.label} {d.marque} {d.couleur}
@@ -227,10 +235,35 @@ export default function DemandesClientsPanel() {
                 </p>
                 {d.notes && <p className="text-xs text-gray-400 italic truncate">{d.notes}</p>}
               </div>
+              {d.nbMatches > 0 && (
+                <button onClick={() => setOuverte(o => (o === d.id ? '' : d.id))}
+                  className="text-xs bg-[#22209C] text-white rounded-full px-3 py-1.5 whitespace-nowrap">
+                  {d.nbMatches} en stock
+                </button>
+              )}
+              {d.telephone && d.matches?.length > 0 && (
+                <a href={lienWhatsApp(d, d.matches.slice(0, 5).map((p: any) => p.url))} target="_blank" rel="noopener noreferrer"
+                  className="text-xs bg-[#25D366] text-white rounded-lg px-3 py-1.5 whitespace-nowrap">
+                  WhatsApp
+                </a>
+              )}
               <button onClick={() => changerStatut(d.id, d.statut === 'stop' ? 'active' : 'stop')}
                 className="text-xs border border-gray-200 rounded-lg px-3 py-1.5 text-gray-600 hover:border-[#22209C]">
                 {d.statut === 'stop' ? 'Réactiver' : 'Arrêter'}
               </button>
+            </div>
+            {ouverte === d.id && d.matches?.length > 0 && (
+              <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 mt-3">
+                {d.matches.map((m: any) => (
+                  <a key={m.id} href={m.url} target="_blank" rel="noopener noreferrer" className="text-xs">
+                    {m.image && <img src={m.image} alt="" className="w-full aspect-square object-cover rounded" />}
+                    <p className="mt-1 truncate font-medium">{m.marque}</p>
+                    <p className="truncate text-gray-500">{m.sku} · {m.taille}</p>
+                    <p className="font-medium">{formatPrix(m.prix)} €</p>
+                  </a>
+                ))}
+              </div>
+            )}
             </div>
           ))}
         </div>

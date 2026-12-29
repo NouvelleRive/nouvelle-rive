@@ -11,7 +11,8 @@ import { randomBytes } from 'crypto'
 import { Timestamp } from 'firebase-admin/firestore'
 import { adminAuth, adminDb } from '@/lib/firebaseAdmin'
 import { getAllProduitsCached } from '@/lib/getAllProduitsCached'
-import { TYPES_DEMANDE, produitCorrespond, estVetement } from '@/lib/demandesClients'
+import { TYPES_DEMANDE, produitCorrespond, estVetement, normaliserTelephone } from '@/lib/demandesClients'
+import { buildProduitPath } from '@/lib/produitSlug'
 
 const STAFF_EMAILS = new Set([
   'nouvelleriveparis@gmail.com',
@@ -29,20 +30,24 @@ async function staff(req: NextRequest) {
 
 const deny = () => NextResponse.json({ success: false, error: 'Réservé au staff' }, { status: 403 })
 
-async function matchesEnStock(demande: any) {
-  const all = await getAllProduitsCached()
+// Pièces en vente qui correspondent à une demande (blob produits, 0 read Firestore)
+function matchesEnStock(all: { id: string; raw: any }[], demande: any) {
   return all
     .filter(({ raw }) => produitCorrespond(demande, raw))
-    .slice(0, 30)
-    .map(({ id, raw }) => ({ id, sku: raw.sku || '', nom: raw.nom || '', marque: raw.marque || '', taille: raw.taille || '', prix: raw.prix || 0, image: raw.imageUrls?.[0] || '' }))
+    .map(({ id, raw }) => ({
+      id, sku: raw.sku || '', nom: raw.nom || '', marque: raw.marque || '', taille: raw.taille || '', prix: raw.prix || 0,
+      image: raw.imageUrls?.[0] || '', url: `https://www.nouvellerive.eu/${buildProduitPath({ ...raw, id })}`,
+    }))
 }
 
 export async function GET(req: NextRequest) {
   if (!(await staff(req))) return deny()
   const snap = await adminDb.collection('demandesClients').orderBy('createdAt', 'desc').limit(300).get()
+  const all = await getAllProduitsCached()
   const demandes = snap.docs.map(d => {
     const x = d.data()
-    return { ...x, id: d.id, token: undefined, createdAt: x.createdAt?.toMillis?.() || null }
+    const matches = x.statut === 'active' ? matchesEnStock(all, x) : []
+    return { ...x, id: d.id, token: undefined, createdAt: x.createdAt?.toMillis?.() || null, nbMatches: matches.length, matches: matches.slice(0, 12) }
   })
   return NextResponse.json({ success: true, demandes })
 }
@@ -62,7 +67,7 @@ export async function POST(req: NextRequest) {
   const budget = Number(b.budgetMax)
   const demande = {
     email,
-    telephone: String(b.telephone || '').trim(),
+    telephone: normaliserTelephone(String(b.indicatif || '+33'), String(b.telephone || '')),
     prenom: String(b.prenom || '').trim(),
     type: type.slug,
     tailles,
@@ -79,7 +84,7 @@ export async function POST(req: NextRequest) {
     createdAt: Timestamp.now(),
   }
   const ref = await adminDb.collection('demandesClients').add(demande)
-  const matches = await matchesEnStock(demande)
+  const matches = matchesEnStock(await getAllProduitsCached(), demande).slice(0, 30)
   return NextResponse.json({ success: true, id: ref.id, matches })
 }
 

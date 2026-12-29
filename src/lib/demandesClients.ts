@@ -99,3 +99,33 @@ export function produitCorrespond(demande: Pick<DemandeCliente, 'type' | 'taille
   return true
 }
 
+
+// « pantalon Cavalli noir » (FR) / « black Cavalli trousers » (EN)
+export function demandeLibelle(d: Pick<DemandeCliente, 'type' | 'marque' | 'couleur' | 'lang'>): string {
+  const t = TYPES_DEMANDE.find(x => x.slug === d.type)
+  const type = d.lang === 'en' ? (t?.labelEn || 'piece') : (t?.label.toLowerCase() || 'pièce')
+  return (d.lang === 'en' ? [d.couleur, d.marque, type] : [type, d.marque, d.couleur]).filter(Boolean).join(' ')
+}
+
+// ─── Téléphone / WhatsApp ────────────────────────────────────────────────────
+export const INDICATIFS = ['+33', '+32', '+41', '+352', '+44', '+39', '+34', '+49', '+1', '+971']
+
+// Numéro international « +33612345678 » (indicatif + numéro sans le 0 initial)
+export function normaliserTelephone(indicatif: string, numero: string): string {
+  const brut = String(numero || '').trim()
+  if (!brut) return ''
+  if (brut.startsWith('+') || brut.startsWith('00')) return '+' + brut.replace(/^00/, '').replace(/\D/g, '')
+  return (indicatif || '+33') + brut.replace(/\D/g, '').replace(/^0+/, '')
+}
+
+// Lien wa.me avec le message déjà écrit (la vendeuse n'a plus qu'à appuyer sur Envoyer)
+export function lienWhatsApp(demande: Pick<DemandeCliente, 'telephone' | 'prenom' | 'type' | 'marque' | 'couleur' | 'lang' | 'tailles'>, urls: string[]): string {
+  const tel = String(demande.telephone || '').replace(/\D/g, '')
+  const en = demande.lang === 'en'
+  const plusieurs = urls.length > 1
+  const taille = demande.tailles?.length ? (en ? ', and in your size!' : ', et pile ta taille !') : '.'
+  const texte = en
+    ? `Hello ${demande.prenom || ''}! Remember us? Your favourite blue vintage shop 💙\nYou asked us to hunt down this gem for you: ${demandeLibelle(demande)}.\nWell, your wish is our command.\n${plusieurs ? 'Here are the treasures that just came in' : 'Here is the treasure that just came in'}${taille}\n\n${urls.join('\n')}\n\nYou can order online right away, or come and see us in the shop, 8 rue des Écouffes, Paris 💙\nCareful: these are one-of-a-kind pieces, so better not wait!`
+    : `Coucou ${demande.prenom || ''} ! Tu te souviens de nous ? Ton vintage shop bleu préféré 💙\nTu nous avais dit de chercher cette pépite pour toi : ${demandeLibelle(demande)}.\nEh bien madame / monsieur est servi/e.\n${plusieurs ? 'Voici les trésors qui viennent d’entrer' : 'Voici le trésor qui vient d’entrer'}${taille}\n\n${urls.join('\n')}\n\nTu peux commander en ligne directement, ou bien venir nous voir en boutique, 8 rue des Écouffes 💙\nAttention, comme tu le sais ce sont des pièces uniques, il vaut mieux ne pas traîner !`
+  return `https://wa.me/${tel}?text=${encodeURIComponent(texte)}`
+}
