@@ -100,7 +100,7 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ success: true, matches: matchesEnStock(await getAllProduitsCached(), v.champs) })
   }
   if (!['active', 'stop'].includes(b.statut)) return NextResponse.json({ success: false, error: 'Paramètres invalides' }, { status: 400 })
-  await ref.update({ statut: b.statut, majAt: Timestamp.now() })
+  await ref.update({ statut: b.statut, majAt: Timestamp.now(), ...(b.statut === 'active' ? { stopParCliente: false } : {}) })
   return NextResponse.json({ success: true })
 }
 

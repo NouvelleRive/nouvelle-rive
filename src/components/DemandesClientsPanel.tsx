@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from 'react'
 import { auth } from '@/lib/firebaseConfig'
-import { PlusCircle, ListChecks, Pencil, Trash2, X } from 'lucide-react'
+import { PlusCircle, ListChecks, Pencil, Trash2, X, RotateCcw } from 'lucide-react'
 import { TYPES_DEMANDE, GROUPES_DEMANDE, taillesPourType, estVetement, INDICATIFS, lienWhatsApp } from '@/lib/demandesClients'
 import { formatPrix } from '@/lib/formatPrix'
 import { getColorsPrioritized } from '@/lib/couleurs'
@@ -50,6 +50,8 @@ export default function DemandesClientsPanel() {
   const matieresDispo = categorie ? getMatieresForCategorie(categorie) : [...ALL_MATIERES].sort((a, b) => a.localeCompare(b, 'fr'))
   const modelesDispo = categorie ? getModelesForCategorie(categorie) : []
   const actives = demandes.filter(d => d.statut === 'active').length
+  const archivees = demandes.filter(d => d.statut === 'stop')
+  const [voirArchives, setVoirArchives] = useState(false)
 
   async function charger() {
     setLoading(true)
@@ -80,6 +82,12 @@ export default function DemandesClientsPanel() {
     if (!confirm(`Supprimer la demande de ${d.prenom || 'cette cliente'} ?`)) return
     const data = await api('DELETE', { id: d.id })
     if (data.success) setDemandes(ds => ds.filter(x => x.id !== d.id))
+    else alert('Erreur : ' + (data.error || 'inconnue'))
+  }
+
+  async function reactiver(d: any) {
+    const data = await api('PATCH', { id: d.id, statut: 'active' })
+    if (data.success) charger()
     else alert('Erreur : ' + (data.error || 'inconnue'))
   }
 
@@ -321,8 +329,23 @@ export default function DemandesClientsPanel() {
         <div className="pt-3 space-y-3">
           {loading && <p className="text-sm text-gray-500">Chargement…</p>}
           {!loading && !demandes.length && <p className="text-sm text-gray-500">Aucune demande.</p>}
-          {demandes.map(d => (
-            <div key={d.id} className={`bg-white rounded-xl border border-gray-200 p-3 relative ${d.statut === 'stop' ? 'opacity-50' : ''}`}>
+          {demandes.filter(d => d.statut !== 'stop').map(d => carte(d))}
+          {archivees.length > 0 && (
+            <div className="pt-4">
+              <button onClick={() => setVoirArchives(v => !v)} className="text-xs text-gray-500 underline">
+                {voirArchives ? 'Masquer' : 'Voir'} les demandes archivées ({archivees.length})
+              </button>
+              {voirArchives && <div className="space-y-3 mt-3">{archivees.map(d => carte(d))}</div>}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+
+  function carte(d: any) {
+    return (
+            <div key={d.id} className={`bg-white rounded-xl border border-gray-200 p-3 relative ${d.statut === 'stop' ? 'opacity-60' : ''}`}>
             <div className="flex items-start gap-2">
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-gray-900">
@@ -342,6 +365,9 @@ export default function DemandesClientsPanel() {
                 {d.notes && <p className="text-xs text-gray-400 italic truncate">{d.notes}</p>}
               </div>
               <div className="flex gap-1.5 shrink-0">
+                {d.statut === 'stop' && (
+                  <button onClick={() => reactiver(d)} title="Réactiver" className="p-2 bg-green-100 text-green-700 rounded-lg"><RotateCcw size={16} /></button>
+                )}
                 <button onClick={() => modifier(d)} title="Modifier" className="p-2 bg-blue-100 text-blue-600 rounded-lg"><Pencil size={16} /></button>
                 <button onClick={() => supprimer(d)} title="Supprimer" className="p-2 bg-red-100 text-red-600 rounded-lg"><Trash2 size={16} /></button>
               </div>
@@ -375,9 +401,6 @@ export default function DemandesClientsPanel() {
               </div>
             )}
             </div>
-          ))}
-        </div>
-      )}
-    </div>
-  )
+    )
+  }
 }
