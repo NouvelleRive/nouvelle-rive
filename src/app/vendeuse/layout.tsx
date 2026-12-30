@@ -88,10 +88,10 @@ function VendeuseNavbar() {
     { href: '/vendeuse/commandes', label: 'Commandes', icon: ShoppingBag, badge: commandesCount },
     { href: '/vendeuse/produits', label: 'Produits', icon: Shirt, badge: produitsCount },
     { href: '/vendeuse/calendrier', label: 'Calendrier', icon: Calendar, badge: 0 },
+    { href: '/vendeuse/reseaux', label: 'Réseaux', icon: Share2, badge: 0 },
     { href: '/vendeuse/restock', label: 'RE/DEstock', icon: Package, badge: 0 },
     { href: '/vendeuse/demandes-depot', label: 'Dépôt', icon: Inbox, badge: depotCount },
     { href: '/vendeuse/demandes-clients', label: 'Demandes', icon: Search, badge: 0 },
-    { href: '/vendeuse/reseaux', label: 'Réseaux', icon: Share2, badge: 0 },
   ], [commandesCount, depotCount, produitsCount])
 
   const isActive = (href: string) => pathname === href
