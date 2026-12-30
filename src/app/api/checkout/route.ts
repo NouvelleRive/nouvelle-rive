@@ -306,7 +306,8 @@ export async function POST(request: Request) {
       },
       checkoutOptions: {
         redirectUrl: `${process.env.NEXT_PUBLIC_BASE_URL}/confirmation?orderId=${orderId}&productIds=${encodeURIComponent(productIds)}&ref=${nrRef}`,
-        askForShippingAddress: modeLivraison === 'livraison'
+        askForShippingAddress: modeLivraison === 'livraison',
+        acceptedPaymentMethods: { applePay: true, googlePay: true }
       },
       prePopulatedData
     })
