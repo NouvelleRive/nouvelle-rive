@@ -309,7 +309,8 @@ export default function CreateurPage() {
                 fontFamily: 'Helvetica Neue, sans-serif',
                 fontSize: '14px',
                 lineHeight: '1.9',
-                color: '#333'
+                color: '#333',
+                whiteSpace: 'pre-line'
               }}
             >
               {descriptionLocale}
