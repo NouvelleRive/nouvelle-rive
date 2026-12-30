@@ -8,7 +8,7 @@ import { PlusCircle, ListChecks, Pencil, Trash2 } from 'lucide-react'
 import { TYPES_DEMANDE, GROUPES_DEMANDE, taillesPourType, estVetement, INDICATIFS, lienWhatsApp } from '@/lib/demandesClients'
 import { formatPrix } from '@/lib/formatPrix'
 import { getColorsPrioritized } from '@/lib/couleurs'
-import { getMatieresForCategorie } from '@/lib/matieres'
+import { getMatieresForCategorie, ALL_MATIERES } from '@/lib/matieres'
 import { getModelesForCategorie } from '@/lib/modeles'
 import { MOTIF_OPTIONS } from '@/lib/motifs'
 
@@ -47,7 +47,7 @@ export default function DemandesClientsPanel() {
   const categorie = TYPES_DEMANDE.find(t => t.slug === form.type)?.categorie || ''
   const { priority: couleursPrio, others: couleursAutres } = getColorsPrioritized(categorie)
   const couleursAffichees = toutesCouleurs ? [...couleursPrio, ...couleursAutres] : couleursPrio
-  const matieresDispo = categorie ? getMatieresForCategorie(categorie) : []
+  const matieresDispo = categorie ? getMatieresForCategorie(categorie) : [...ALL_MATIERES].sort((a, b) => a.localeCompare(b, 'fr'))
   const modelesDispo = categorie ? getModelesForCategorie(categorie) : []
   const actives = demandes.filter(d => d.statut === 'active').length
 
@@ -220,7 +220,7 @@ export default function DemandesClientsPanel() {
               </div>
             )}
 
-            {form.type && (
+            {(
               <div>
                 <label className="text-xs text-gray-500">Couleur <span className="text-gray-400">(plusieurs possibles)</span></label>
                 <div className="flex flex-wrap gap-1.5 mt-1">
@@ -261,7 +261,7 @@ export default function DemandesClientsPanel() {
             </div>
             {choixMultiple('Matière', 'matieres', matieresDispo)}
             {choixMultiple('Modèle', 'modeles', modelesDispo)}
-            {form.type && choixMultiple('Motif', 'motifs', MOTIF_OPTIONS)}
+            {choixMultiple('Motif', 'motifs', MOTIF_OPTIONS)}
 
             <div className="grid grid-cols-2 gap-3">
               <div>
