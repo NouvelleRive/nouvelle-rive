@@ -82,7 +82,7 @@ export async function POST(req: NextRequest) {
     createdAt: Timestamp.now(),
   }
   const ref = await adminDb.collection('demandesClients').add(demande)
-  const matches = matchesEnStock(await getAllProduitsCached(), demande).slice(0, 30)
+  const matches = matchesEnStock(await getAllProduitsCached(), demande)
   return NextResponse.json({ success: true, id: ref.id, matches })
 }
 
@@ -97,7 +97,7 @@ export async function PATCH(req: NextRequest) {
     const v = valider(b)
     if ('erreur' in v) return NextResponse.json({ success: false, error: v.erreur }, { status: 400 })
     await ref.update({ ...v.champs, majAt: Timestamp.now() })
-    return NextResponse.json({ success: true, matches: matchesEnStock(await getAllProduitsCached(), v.champs).slice(0, 30) })
+    return NextResponse.json({ success: true, matches: matchesEnStock(await getAllProduitsCached(), v.champs) })
   }
   if (!['active', 'stop'].includes(b.statut)) return NextResponse.json({ success: false, error: 'Paramètres invalides' }, { status: 400 })
   await ref.update({ statut: b.statut, majAt: Timestamp.now() })

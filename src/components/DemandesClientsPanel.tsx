@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from 'react'
 import { auth } from '@/lib/firebaseConfig'
-import { PlusCircle, ListChecks, Pencil, Trash2 } from 'lucide-react'
+import { PlusCircle, ListChecks, Pencil, Trash2, X } from 'lucide-react'
 import { TYPES_DEMANDE, GROUPES_DEMANDE, taillesPourType, estVetement, INDICATIFS, lienWhatsApp } from '@/lib/demandesClients'
 import { formatPrix } from '@/lib/formatPrix'
 import { getColorsPrioritized } from '@/lib/couleurs'
@@ -291,19 +291,26 @@ export default function DemandesClientsPanel() {
           </form>
 
           {matches && (
-            <div className="mt-6">
-              <p className="text-sm font-medium text-gray-700">
-                {matches.length ? `Déjà en stock (${matches.length}) — à montrer à la cliente :` : 'Demande enregistrée. Rien en stock pour l’instant.'}
-              </p>
-              <div className="grid grid-cols-3 gap-3 mt-3">
-                {matches.map(m => (
-                  <div key={m.id} className="bg-white rounded-lg border border-gray-200 p-2 text-xs">
-                    {m.image && <img src={m.image} alt="" className="w-full aspect-square object-cover rounded" />}
-                    <p className="mt-1 font-medium truncate">{m.marque}</p>
-                    <p className="truncate text-gray-500">{m.sku} · {m.taille}</p>
-                    <p className="font-medium">{formatPrix(m.prix)} €</p>
+            <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" onClick={() => setMatches(null)}>
+              <div className="bg-white rounded-2xl w-full max-w-lg max-h-[85vh] flex flex-col" onClick={e => e.stopPropagation()}>
+                <div className="flex items-center justify-between p-4 border-b border-gray-100">
+                  <p className="text-sm font-medium text-gray-900">
+                    {matches.length ? `Déjà en stock (${matches.length}) — à montrer à la cliente` : 'Demande enregistrée. Rien en stock pour l’instant.'}
+                  </p>
+                  <button type="button" onClick={() => setMatches(null)} className="p-1 text-gray-400"><X size={20} /></button>
+                </div>
+                {matches.length > 0 && (
+                  <div className="grid grid-cols-3 gap-3 p-4 overflow-y-auto">
+                    {matches.map(m => (
+                      <div key={m.id} className="text-xs">
+                        {m.image && <img src={m.image} alt="" className="w-full aspect-square object-cover rounded" />}
+                        <p className="mt-1 font-medium truncate">{m.sku}</p>
+                        <p className="font-medium">{formatPrix(m.prix)} €</p>
+                      </div>
+                    ))}
                   </div>
-                ))}
+                )}
+                <button type="button" onClick={() => setMatches(null)} className="m-4 mt-0 py-2.5 bg-[#22209C] text-white rounded-xl text-sm font-medium">OK</button>
               </div>
             </div>
           )}
