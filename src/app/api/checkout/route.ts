@@ -296,7 +296,7 @@ export async function POST(request: Request) {
       }
     }
 
-    const creerLien = (idem: string) => client.checkoutApi.createPaymentLink({
+    const creerLien = (idem: string, prePopulatedData?: any, walletsForces = true) => client.checkoutApi.createPaymentLink({
       idempotencyKey: idem,
       order: {
         locationId: process.env.SQUARE_LOCATION_ID!,
@@ -307,15 +307,16 @@ export async function POST(request: Request) {
       checkoutOptions: {
         redirectUrl: `${process.env.NEXT_PUBLIC_BASE_URL}/confirmation?orderId=${orderId}&productIds=${encodeURIComponent(productIds)}&ref=${nrRef}`,
         askForShippingAddress: modeLivraison === 'livraison',
-        acceptedPaymentMethods: { applePay: true, googlePay: true }
+        ...(walletsForces ? { acceptedPaymentMethods: { applePay: true, googlePay: true } } : {})
       },
-      prePopulatedData
+      ...(prePopulatedData ? { prePopulatedData } : {})
     })
-    // Numéro encore refusé par Square → on relance sans lui, plutôt que de bloquer la vente.
-    const checkoutResponse = await creerLien(`checkout-${idempotencyKey}`).catch(async (e: any) => {
-      if (!prePopulatedData.buyerPhoneNumber || !JSON.stringify(e?.errors || '').includes('INVALID_PHONE_NUMBER')) throw e
-      delete prePopulatedData.buyerPhoneNumber
-      return creerLien(`checkout-${idempotencyKey}-sanstel`)
+    // Le pré-remplissage (tél, adresse, État, code postal…) n'est qu'un confort : si Square
+    // refuse quoi que ce soit dedans, on relance sans, et c'est la page Square qui fait
+    // saisir et valider les coordonnées. Jamais une vente bloquée par un champ.
+    const checkoutResponse = await creerLien(`checkout-${idempotencyKey}`, prePopulatedData).catch((e: any) => {
+      console.error('⚠️ Lien refusé avec pré-remplissage, relance sans:', JSON.stringify(e?.errors || e?.message))
+      return creerLien(`checkout-${idempotencyKey}-brut`, undefined, false)
     })
 
     const checkoutUrl = checkoutResponse.result.paymentLink?.url
