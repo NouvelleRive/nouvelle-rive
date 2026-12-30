@@ -311,11 +311,11 @@ export default function DemandesClientsPanel() {
       )}
 
       {activeTab === 'liste' && (
-        <div className="pt-3 space-y-2">
+        <div className="pt-3 space-y-3">
           {loading && <p className="text-sm text-gray-500">Chargement…</p>}
           {!loading && !demandes.length && <p className="text-sm text-gray-500">Aucune demande.</p>}
           {demandes.map(d => (
-            <div key={d.id} className={`bg-white rounded-xl border border-gray-200 p-3 ${d.statut === 'stop' ? 'opacity-50' : ''}`}>
+            <div key={d.id} className={`bg-white rounded-xl border border-gray-200 p-3 relative ${d.statut === 'stop' ? 'opacity-50' : ''}`}>
             <div className="flex items-start gap-2">
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-gray-900">
@@ -339,13 +339,15 @@ export default function DemandesClientsPanel() {
                 <button onClick={() => supprimer(d)} title="Supprimer" className="p-2 bg-red-100 text-red-600 rounded-lg"><Trash2 size={16} /></button>
               </div>
             </div>
-            {(d.nbMatches > 0) && (
+            {d.nbMatches > 0 && (
+              <button onClick={() => setOuverte(o => (o === d.id ? '' : d.id))} title={`${d.nbMatches} en stock`}
+                className="absolute -top-2 -right-2 min-w-[22px] h-[22px] px-1.5 bg-[#22209C] text-white text-[11px] font-semibold rounded-full flex items-center justify-center shadow">
+                {d.nbMatches}
+              </button>
+            )}
+            {(d.nbMatches > 0 && d.telephone && d.matches?.length > 0) && (
               <div className="flex gap-2 mt-2">
-                <button onClick={() => setOuverte(o => (o === d.id ? '' : d.id))}
-                  className="text-xs bg-[#22209C] text-white rounded-full px-3 py-1 whitespace-nowrap">
-                  {d.nbMatches} en stock
-                </button>
-                {d.telephone && d.matches?.length > 0 && (
+                {(
                   <a href={lienWhatsApp(d, d.matches.slice(0, 5).map((p: any) => p.url))} target="_blank" rel="noopener noreferrer"
                     className="text-xs bg-[#25D366] text-white rounded-full px-3 py-1 whitespace-nowrap">
                     WhatsApp
