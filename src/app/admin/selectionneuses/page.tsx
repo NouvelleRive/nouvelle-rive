@@ -1017,8 +1017,8 @@
                       value={formData.description}
                       onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                       placeholder="Présentation de la marque..."
-                      rows={3}
-                      className="w-full border rounded px-3 py-2"
+                      rows={12}
+                      className="w-full border rounded px-3 py-2 resize-y"
                     />
                   </div>
 
