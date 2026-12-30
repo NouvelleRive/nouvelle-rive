@@ -11,7 +11,7 @@ import { randomBytes } from 'crypto'
 import { Timestamp } from 'firebase-admin/firestore'
 import { adminAuth, adminDb } from '@/lib/firebaseAdmin'
 import { getAllProduitsCached } from '@/lib/getAllProduitsCached'
-import { TYPES_DEMANDE, produitCorrespond, estVetement, normaliserTelephone, parseMotsCles } from '@/lib/demandesClients'
+import { TYPES_DEMANDE, produitCorrespond, estVetement, normaliserTelephone, champsDemande } from '@/lib/demandesClients'
 import { buildProduitPath } from '@/lib/produitSlug'
 
 const STAFF_EMAILS = new Set([
@@ -52,32 +52,27 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({ success: true, demandes })
 }
 
+// Validation commune création / modification → champs à écrire, ou message d'erreur
+function valider(b: any): { erreur: string } | { champs: Record<string, any> } {
+  const email = String(b.email || '').trim().toLowerCase()
+  const type = TYPES_DEMANDE.find(t => t.slug === b.type)
+  const champs = { email, telephone: normaliserTelephone(String(b.indicatif || '+33'), String(b.telephone || '')), type: type?.slug || '', couleur: '', ...champsDemande(b) }
+  if (!email && !champs.telephone) return { erreur: 'Email ou téléphone obligatoire' }
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { erreur: 'Email invalide' }
+  if (!champs.prenom) return { erreur: 'Prénom requis' }
+  if (!type) return { erreur: 'Type de pièce requis' }
+  if (estVetement(type.slug) && !champs.tailles.length) return { erreur: 'Taille obligatoire pour un vêtement' }
+  return { champs }
+}
+
 export async function POST(req: NextRequest) {
   const user = await staff(req)
   if (!user) return deny()
   const b = await req.json()
-  const email = String(b.email || '').trim().toLowerCase()
-  const type = TYPES_DEMANDE.find(t => t.slug === b.type)
-  const tailles: string[] = Array.isArray(b.tailles) ? b.tailles.map(String).filter(Boolean) : []
-  if (!email && !String(b.telephone || '').trim()) return NextResponse.json({ success: false, error: 'Email ou téléphone obligatoire' }, { status: 400 })
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return NextResponse.json({ success: false, error: 'Email invalide' }, { status: 400 })
-  if (!String(b.prenom || '').trim()) return NextResponse.json({ success: false, error: 'Prénom requis' }, { status: 400 })
-  if (!type) return NextResponse.json({ success: false, error: 'Type de pièce requis' }, { status: 400 })
-  if (estVetement(type.slug) && !tailles.length) return NextResponse.json({ success: false, error: 'Taille obligatoire pour un vêtement' }, { status: 400 })
-
-  const budget = Number(b.budgetMax)
+  const v = valider(b)
+  if ('erreur' in v) return NextResponse.json({ success: false, error: v.erreur }, { status: 400 })
   const demande = {
-    email,
-    telephone: normaliserTelephone(String(b.indicatif || '+33'), String(b.telephone || '')),
-    prenom: String(b.prenom || '').trim(),
-    type: type.slug,
-    tailles,
-    marque: String(b.marque || '').trim(),
-    couleur: String(b.couleur || '').trim(),
-    budgetMax: budget > 0 ? budget : null,
-    lang: b.lang === 'en' ? 'en' : 'fr',
-    motsCles: parseMotsCles(b.motsCles),
-    notes: String(b.notes || '').trim(),
+    ...v.champs,
     statut: 'active',
     token: randomBytes(16).toString('hex'),
     envoyes: [] as string[],
@@ -90,10 +85,20 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({ success: true, id: ref.id, matches })
 }
 
+// PATCH { id, statut } → arrêter / réactiver ; PATCH { id, edit: true, ...champs } → modifier la demande
 export async function PATCH(req: NextRequest) {
   if (!(await staff(req))) return deny()
-  const { id, statut } = await req.json()
-  if (!id || !['active', 'stop'].includes(statut)) return NextResponse.json({ success: false, error: 'Paramètres invalides' }, { status: 400 })
-  await adminDb.collection('demandesClients').doc(String(id)).update({ statut, majAt: Timestamp.now() })
+  const b = await req.json()
+  const id = String(b.id || '')
+  if (!id) return NextResponse.json({ success: false, error: 'Paramètres invalides' }, { status: 400 })
+  const ref = adminDb.collection('demandesClients').doc(id)
+  if (b.edit) {
+    const v = valider(b)
+    if ('erreur' in v) return NextResponse.json({ success: false, error: v.erreur }, { status: 400 })
+    await ref.update({ ...v.champs, majAt: Timestamp.now() })
+    return NextResponse.json({ success: true, matches: matchesEnStock(await getAllProduitsCached(), v.champs).slice(0, 30) })
+  }
+  if (!['active', 'stop'].includes(b.statut)) return NextResponse.json({ success: false, error: 'Paramètres invalides' }, { status: 400 })
+  await ref.update({ statut: b.statut, majAt: Timestamp.now() })
   return NextResponse.json({ success: true })
 }

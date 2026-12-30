@@ -58,6 +58,10 @@ export type DemandeCliente = {
   budgetMax?: number | null
   lang?: 'fr' | 'en'      // langue de la cliente → langue du mail
   motsCles?: string[]     // TOUS doivent apparaître dans la fiche (nom, description, matière…)
+  couleurs?: string[]     // champs produit (mêmes listes que la création produit) :
+  matieres?: string[]     //   au moins une valeur par champ rempli doit correspondre
+  modeles?: string[]
+  motifs?: string[]
   notes?: string
   statut: 'active' | 'stop'
   token: string           // pour le lien « je ne recherche plus »
@@ -88,7 +92,15 @@ function texteFiche(d: any): string {
     .map(norm).join(' '))
 }
 
-export function produitCorrespond(demande: Pick<DemandeCliente, 'type' | 'tailles' | 'marque' | 'couleur' | 'budgetMax' | 'motsCles'>, d: any): boolean {
+// Un champ produit (« Noir, Blanc ») contient-il au moins une des valeurs demandées ?
+// Repli sur le texte de la fiche pour les pièces anciennes sans le champ rempli.
+function champCorrespond(valeurs: string[] | undefined, champ: unknown, fiche: string): boolean {
+  if (!valeurs?.length) return true
+  const c = norm(champ)
+  return valeurs.some(v => { const n = norm(v); return c.includes(n) || fiche.includes(sansPluriel(n)) })
+}
+
+export function produitCorrespond(demande: Pick<DemandeCliente, 'type' | 'tailles' | 'marque' | 'couleur' | 'budgetMax' | 'motsCles' | 'couleurs' | 'matieres' | 'modeles' | 'motifs'>, d: any): boolean {
   if (!produitEnVente(d)) return false
   const type = TYPES_DEMANDE.find(t => t.slug === demande.type)
   if (!type) return false
@@ -104,19 +116,23 @@ export function produitCorrespond(demande: Pick<DemandeCliente, 'type' | 'taille
     if (!demande.tailles.some(x => t.split(/[\s/,-]+/).includes(x.toUpperCase()))) return false
   }
   if (demande.budgetMax && Number(d.prix) > demande.budgetMax) return false
-  if (demande.motsCles?.length) {
-    const texte = texteFiche(d)
-    if (!demande.motsCles.every(m => texte.includes(sansPluriel(norm(m))))) return false
-  }
+  const texte = texteFiche(d)
+  if (demande.motsCles?.length && !demande.motsCles.every(m => texte.includes(sansPluriel(norm(m))))) return false
+  if (!champCorrespond(demande.couleurs, d.color, texte)) return false
+  if (!champCorrespond(demande.matieres, d.material, texte)) return false
+  if (!champCorrespond(demande.modeles, d.modele, texte)) return false
+  if (!champCorrespond(demande.motifs, d.motif, texte)) return false
   return true
 }
 
 
 // « pantalon Cavalli noir » (FR) / « black Cavalli trousers » (EN)
-export function demandeLibelle(d: Pick<DemandeCliente, 'type' | 'marque' | 'couleur' | 'lang'>): string {
+export function demandeLibelle(d: Pick<DemandeCliente, 'type' | 'marque' | 'couleur' | 'lang' | 'couleurs' | 'matieres' | 'modeles' | 'motifs' | 'motsCles'>): string {
   const t = TYPES_DEMANDE.find(x => x.slug === d.type)
   const type = d.lang === 'en' ? (t?.labelEn || 'piece') : (t?.label.toLowerCase() || 'pièce')
-  return (d.lang === 'en' ? [d.couleur, d.marque, type] : [type, d.marque, d.couleur]).filter(Boolean).join(' ')
+  const couleur = d.couleurs?.length ? d.couleurs.join(' / ').toLowerCase() : d.couleur
+  const details = [...(d.modeles || []), ...(d.matieres || []), ...(d.motifs || []), ...(d.motsCles || [])].map(x => x.toLowerCase())
+  return (d.lang === 'en' ? [couleur, d.marque, type, ...details] : [type, d.marque, ...details, couleur]).filter(Boolean).join(' ')
 }
 
 // ─── Téléphone / WhatsApp ────────────────────────────────────────────────────
@@ -145,4 +161,23 @@ export function lienWhatsApp(demande: Pick<DemandeCliente, 'telephone' | 'prenom
 // « fourrure, sans manches » → ['fourrure', 'sans manches']
 export function parseMotsCles(v: unknown): string[] {
   return String(v ?? '').split(/[,;\n]+/).map(x => x.trim()).filter(Boolean).slice(0, 10)
+}
+
+// Champs demande communs création / modification (API)
+export function champsDemande(b: any) {
+  const liste = (v: unknown) => (Array.isArray(v) ? v.map(String).map(x => x.trim()).filter(Boolean).slice(0, 20) : [])
+  const budget = Number(b.budgetMax)
+  return {
+    prenom: String(b.prenom || '').trim(),
+    tailles: liste(b.tailles),
+    marque: String(b.marque || '').trim(),
+    couleurs: liste(b.couleurs),
+    matieres: liste(b.matieres),
+    modeles: liste(b.modeles),
+    motifs: liste(b.motifs),
+    motsCles: parseMotsCles(b.motsCles),
+    budgetMax: budget > 0 ? budget : null,
+    notes: String(b.notes || '').trim(),
+    lang: (b.lang === 'en' ? 'en' : 'fr') as 'fr' | 'en',
+  }
 }
