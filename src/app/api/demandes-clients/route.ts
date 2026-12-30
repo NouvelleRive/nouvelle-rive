@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic'
 
 import { NextRequest, NextResponse } from 'next/server'
 import { randomBytes } from 'crypto'
-import { Timestamp } from 'firebase-admin/firestore'
+import { FieldValue, Timestamp } from 'firebase-admin/firestore'
 import { adminAuth, adminDb } from '@/lib/firebaseAdmin'
 import { getAllProduitsCached } from '@/lib/getAllProduitsCached'
 import { TYPES_DEMANDE, produitCorrespond, estVetement, normaliserTelephone, champsDemande, marquesExistantes } from '@/lib/demandesClients'
@@ -41,15 +41,31 @@ function matchesEnStock(all: { id: string; raw: any }[], demande: any) {
     }))
 }
 
+// GET ?count=1 → nb de demandes actives avec des pièces en stock pas encore vues (badge nav vendeuse)
+// GET (liste)  → toutes les demandes ; les pièces affichées passent en « vues » (la notif s'éteint)
 export async function GET(req: NextRequest) {
   if (!(await staff(req))) return deny()
-  const snap = await adminDb.collection('demandesClients').orderBy('createdAt', 'desc').limit(300).get()
   const all = await getAllProduitsCached()
+  const pasVues = (x: any, matches: { id: string }[]) => {
+    const vus = new Set([...(x.vus || []), ...(x.envoyes || [])])
+    return matches.filter(m => !vus.has(m.id))
+  }
+  if (req.nextUrl.searchParams.get('count')) {
+    const snap = await adminDb.collection('demandesClients').where('statut', '==', 'active').limit(500).get()
+    const count = snap.docs.filter(d => pasVues(d.data(), matchesEnStock(all, d.data())).length > 0).length
+    return NextResponse.json({ success: true, count })
+  }
+  const snap = await adminDb.collection('demandesClients').orderBy('createdAt', 'desc').limit(300).get()
+  const batch = adminDb.batch()
+  let aMarquer = 0
   const demandes = snap.docs.map(d => {
     const x = d.data()
     const matches = x.statut === 'active' ? matchesEnStock(all, x) : []
-    return { ...x, id: d.id, token: undefined, createdAt: x.createdAt?.toMillis?.() || null, nbMatches: matches.length, matches: matches.slice(0, 12) }
+    const nouveaux = pasVues(x, matches)
+    if (nouveaux.length) { batch.update(d.ref, { vus: FieldValue.arrayUnion(...nouveaux.map(m => m.id)) }); aMarquer++ }
+    return { ...x, id: d.id, token: undefined, vus: undefined, createdAt: x.createdAt?.toMillis?.() || null, nbMatches: matches.length, nbNouveaux: nouveaux.length, matches: matches.slice(0, 12) }
   })
+  if (aMarquer) await batch.commit()
   return NextResponse.json({ success: true, demandes, marques: marquesExistantes(all) })
 }
 

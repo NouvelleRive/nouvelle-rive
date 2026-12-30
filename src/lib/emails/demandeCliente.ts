@@ -75,6 +75,7 @@ export async function sendMailDemande(demande: DemandeCliente, pieces: PieceMail
     await resend.emails.send({
       from: 'Nouvelle Rive <noreply@nouvellerive.eu>',
       to: demande.email,
+      bcc: 'nouvelleriveparis@gmail.com', // copie cachée boutique
       subject: demande.lang === 'en'
         ? `🌊 Your search: ${demandeLibelle(demande)} just arrived`
         : `🌊 Ta recherche : ${demandeLibelle(demande)} vient d’arriver`,

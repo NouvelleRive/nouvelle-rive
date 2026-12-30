@@ -21,6 +21,22 @@ function VendeuseNavbar() {
   const [depotCount, setDepotCount] = useState(0)
   const [commandesCount, setCommandesCount] = useState(0)
   const [produitsCount, setProduitsCount] = useState(0)
+  const [demandesCount, setDemandesCount] = useState(0)
+
+  // Demandes clientes avec de nouvelles pièces en stock (API serveur, blob produits : pas de scan Firestore).
+  // Ouvrir la page Demandes marque les pièces comme vues → la notif s'éteint.
+  useEffect(() => {
+    if (pathname === '/vendeuse/demandes-clients') { setDemandesCount(0); return }
+    const unsub = onAuthStateChanged(auth, async (u) => {
+      if (!u) return
+      try {
+        const res = await fetch('/api/demandes-clients?count=1', { headers: { Authorization: `Bearer ${await u.getIdToken()}` } })
+        const data = await res.json()
+        if (data.success) setDemandesCount(data.count)
+      } catch { /* badge best effort */ }
+    })
+    return () => unsub()
+  }, [pathname === '/vendeuse/demandes-clients'])
 
   // Déposantes en attente de validation profil + RDV en attente (3 mois courants).
   // Fetch one-shot au montage (au lieu de 2 listeners temps réel sur collections
@@ -91,8 +107,8 @@ function VendeuseNavbar() {
     { href: '/vendeuse/reseaux', label: 'Réseaux', icon: Share2, badge: 0 },
     { href: '/vendeuse/restock', label: 'RE/DEstock', icon: Package, badge: 0 },
     { href: '/vendeuse/demandes-depot', label: 'Dépôt', icon: Inbox, badge: depotCount },
-    { href: '/vendeuse/demandes-clients', label: 'Demandes', icon: Search, badge: 0 },
-  ], [commandesCount, depotCount, produitsCount])
+    { href: '/vendeuse/demandes-clients', label: 'Demandes', icon: Search, badge: demandesCount },
+  ], [commandesCount, depotCount, produitsCount, demandesCount])
 
   const isActive = (href: string) => pathname === href
 

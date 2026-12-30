@@ -381,6 +381,9 @@ export default function DemandesClientsPanel() {
                 {d.nbMatches}
               </button>
             )}
+            {d.nbNouveaux > 0 && (
+              <p className="text-xs font-semibold text-[#22209C] mt-1">🔔 {d.nbNouveaux} nouvelle{d.nbNouveaux > 1 ? 's' : ''} pièce{d.nbNouveaux > 1 ? 's' : ''} qui matche{d.nbNouveaux > 1 ? 'nt' : ''}</p>
+            )}
             {(d.nbMatches > 0 && d.telephone && d.matches?.length > 0) && (
               <div className="flex gap-2 mt-2">
                 {(
