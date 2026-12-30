@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react'
 import { auth } from '@/lib/firebaseConfig'
 import { PlusCircle, ListChecks, Pencil, Trash2, X, RotateCcw } from 'lucide-react'
-import { TYPES_DEMANDE, GROUPES_DEMANDE, taillesPourType, estVetement, INDICATIFS, lienWhatsApp } from '@/lib/demandesClients'
+import { TYPES_DEMANDE, GROUPES_DEMANDE, taillesPourType, estVetement, INDICATIFS, lienWhatsApp, MANCHES_OPTIONS } from '@/lib/demandesClients'
 import { formatPrix } from '@/lib/formatPrix'
 import { getColorsPrioritized } from '@/lib/couleurs'
 import { getMatieresForCategorie, ALL_MATIERES } from '@/lib/matieres'
@@ -25,7 +25,7 @@ async function api(method: string, body?: any) {
   return res.json()
 }
 
-const VIDE = { email: '', indicatif: '+33', telephone: '', prenom: '', type: '', tailles: [] as string[], marques: [] as string[], couleurs: [] as string[], matieres: [] as string[], modeles: [] as string[], motifs: [] as string[], budgetMax: '', motsCles: '', notes: '', lang: 'fr' as 'fr' | 'en' }
+const VIDE = { email: '', indicatif: '+33', telephone: '', prenom: '', type: '', tailles: [] as string[], marques: [] as string[], couleurs: [] as string[], matieres: [] as string[], modeles: [] as string[], motifs: [] as string[], manches: [] as string[], budgetMax: '', motsCles: '', notes: '', lang: 'fr' as 'fr' | 'en' }
 
 export default function DemandesClientsPanel() {
   const [activeTab, setActiveTab] = useState<Tab>('creer')
@@ -45,8 +45,10 @@ export default function DemandesClientsPanel() {
   const choixTailles = taillesPourType(form.type)
   // Mêmes listes que la création produit, selon la catégorie choisie
   const categorie = TYPES_DEMANDE.find(t => t.slug === form.type)?.categorie || ''
+  const groupe = TYPES_DEMANDE.find(t => t.slug === form.type)?.groupe
   const { priority: couleursPrio, others: couleursAutres } = getColorsPrioritized(categorie)
-  const couleursAffichees = toutesCouleurs ? [...couleursPrio, ...couleursAutres] : couleursPrio
+  const couleursBase = toutesCouleurs ? [...couleursPrio, ...couleursAutres] : couleursPrio
+  const couleursAffichees = [...couleursBase, ...form.couleurs.filter(c => !couleursBase.some(x => x.name === c)).map(c => ({ name: c, hex: [...couleursPrio, ...couleursAutres].find(x => x.name === c)?.hex || '#fff' }))]
   const matieresDispo = categorie ? getMatieresForCategorie(categorie) : [...ALL_MATIERES].sort((a, b) => a.localeCompare(b, 'fr'))
   const modelesDispo = categorie ? getModelesForCategorie(categorie) : []
   const actives = demandes.filter(d => d.statut === 'active').length
@@ -94,7 +96,7 @@ export default function DemandesClientsPanel() {
   const toggleTaille = (t: string) =>
     setForm(f => ({ ...f, tailles: f.tailles.includes(t) ? f.tailles.filter(x => x !== t) : [...f.tailles, t] }))
 
-  type Liste = 'marques' | 'couleurs' | 'matieres' | 'modeles' | 'motifs'
+  type Liste = 'marques' | 'couleurs' | 'matieres' | 'modeles' | 'motifs' | 'manches'
   const toggle = (champ: Liste, v: string) =>
     setForm(f => ({ ...f, [champ]: f[champ].includes(v) ? f[champ].filter(x => x !== v) : [...f[champ], v] }))
 
@@ -105,7 +107,7 @@ export default function DemandesClientsPanel() {
       email: d.email || '', telephone: d.telephone || '', prenom: d.prenom || '', type: d.type || '',
       tailles: d.tailles || [], marques: d.marques?.length ? d.marques : (d.marque ? [d.marque] : []),
       couleurs: d.couleurs?.length ? d.couleurs : (d.couleur ? [d.couleur] : []),
-      matieres: d.matieres || [], modeles: d.modeles || [], motifs: d.motifs || [],
+      matieres: d.matieres || [], modeles: d.modeles || [], motifs: d.motifs || [], manches: d.manches || [],
       budgetMax: d.budgetMax ? String(d.budgetMax) : '', motsCles: (d.motsCles || []).join(', '),
       notes: d.notes || '', lang: d.lang === 'en' ? 'en' : 'fr',
     })
@@ -202,7 +204,7 @@ export default function DemandesClientsPanel() {
                     {TYPES_DEMANDE.filter(t => t.groupe === g)
                       .sort((a, b) => a.label.localeCompare(b.label, 'fr'))
                       .map(t => (
-                        <button type="button" key={t.slug} onClick={() => setForm({ ...form, type: t.slug, tailles: [], matieres: [], modeles: [] })}
+                        <button type="button" key={t.slug} onClick={() => setForm({ ...form, type: t.slug, tailles: [], matieres: [], modeles: [], manches: [] })}
                           className={`px-2 py-1.5 rounded-lg text-sm border text-left ${form.type === t.slug ? 'bg-[#22209C] text-white border-[#22209C]' : 'border-gray-200 text-gray-700'}`}>
                           {t.label}
                         </button>
@@ -269,6 +271,7 @@ export default function DemandesClientsPanel() {
             </div>
             {choixMultiple('Matière', 'matieres', matieresDispo)}
             {choixMultiple('Modèle', 'modeles', modelesDispo)}
+            {groupe === 'PAP' && choixMultiple('Manches', 'manches', MANCHES_OPTIONS)}
             {choixMultiple('Motif', 'motifs', MOTIF_OPTIONS)}
 
             <div className="grid grid-cols-2 gap-3">
@@ -349,12 +352,12 @@ export default function DemandesClientsPanel() {
             <div className="flex items-start gap-2">
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-gray-900">
-                  {[TYPES_DEMANDE.find(t => t.slug === d.type)?.label, d.marques?.length ? d.marques.join(' / ') : d.marque, ...(d.modeles || []), ...(d.matieres || []), ...(d.motifs || []), d.couleurs?.length ? d.couleurs.join('/') : d.couleur].filter(Boolean).join(' ')}
+                  {[TYPES_DEMANDE.find(t => t.slug === d.type)?.label, d.marques?.length ? d.marques.join(' / ') : d.marque, ...(d.modeles || []), ...(d.manches || []), ...(d.matieres || []), ...(d.motifs || []), d.couleurs?.length ? d.couleurs.join('/') : d.couleur].filter(Boolean).join(' ')}
                   {d.tailles?.length ? <span className="text-gray-500"> · {d.tailles.join('/')}</span> : null}
                   {d.budgetMax ? <span className="text-gray-500"> · ≤ {formatPrix(d.budgetMax)} €</span> : null}
                 </p>
                 <p className="text-xs text-gray-500 truncate">
-                  {d.lang === 'en' ? 'EN · ' : ''}{[d.prenom, d.email, d.telephone].filter(Boolean).join(' · ')}{d.createdAt ? ` · ${new Date(d.createdAt).toLocaleDateString('fr-FR')}` : ''}
+                  {d.prenom && <b className="text-gray-800">{d.prenom}</b>}{d.prenom && (d.email || d.telephone) ? ' · ' : ''}{d.lang === 'en' ? 'EN · ' : ''}{[d.email, d.telephone].filter(Boolean).join(' · ')}{d.createdAt ? ` · ${new Date(d.createdAt).toLocaleDateString('fr-FR')}` : ''}
                 </p>
                 {(d.envoyes?.length > 0 || d.stopParCliente) && (
                   <p className="text-xs text-gray-500">

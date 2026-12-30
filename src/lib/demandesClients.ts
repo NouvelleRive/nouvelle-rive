@@ -63,6 +63,7 @@ export type DemandeCliente = {
   matieres?: string[]     //   au moins une valeur par champ rempli doit correspondre
   modeles?: string[]
   motifs?: string[]
+  manches?: string[]
   notes?: string
   statut: 'active' | 'stop'
   token: string           // pour le lien « je ne recherche plus »
@@ -82,6 +83,9 @@ function categorieLabel(c: unknown): string {
 }
 
 // Pièce réellement en vente (même filtre que /api/produits/all)
+// Longueur de manches : mêmes valeurs que le champ sleeveLength de la fiche produit
+export const MANCHES_OPTIONS = ['Sans manches', 'Manches courtes', 'Manches longues']
+
 export function produitEnVente(d: any): boolean {
   return !d.vendu && (d.quantite ?? 1) > 0 && !['supprime', 'retour', 'vendu', 'outOfStock'].includes(d.statut) && !d.statutRecuperation
 }
@@ -101,7 +105,7 @@ function champCorrespond(valeurs: string[] | undefined, champ: unknown, fiche: s
   return valeurs.some(v => { const n = norm(v); return c.includes(n) || fiche.includes(sansPluriel(n)) })
 }
 
-export function produitCorrespond(demande: Pick<DemandeCliente, 'type' | 'tailles' | 'marque' | 'couleur' | 'budgetMax' | 'motsCles' | 'marques' | 'couleurs' | 'matieres' | 'modeles' | 'motifs'>, d: any): boolean {
+export function produitCorrespond(demande: Pick<DemandeCliente, 'type' | 'tailles' | 'marque' | 'couleur' | 'budgetMax' | 'motsCles' | 'marques' | 'couleurs' | 'matieres' | 'modeles' | 'motifs' | 'manches'>, d: any): boolean {
   if (!produitEnVente(d)) return false
   const type = TYPES_DEMANDE.find(t => t.slug === demande.type)
   if (!type) return false
@@ -125,17 +129,18 @@ export function produitCorrespond(demande: Pick<DemandeCliente, 'type' | 'taille
   if (!champCorrespond(demande.matieres, d.material, texte)) return false
   if (!champCorrespond(demande.modeles, d.modele, texte)) return false
   if (!champCorrespond(demande.motifs, d.motif, texte)) return false
+  if (!champCorrespond(demande.manches, d.sleeveLength, texte)) return false
   return true
 }
 
 
 // « pantalon Cavalli noir » (FR) / « black Cavalli trousers » (EN)
-export function demandeLibelle(d: Pick<DemandeCliente, 'type' | 'marque' | 'couleur' | 'lang' | 'marques' | 'couleurs' | 'matieres' | 'modeles' | 'motifs' | 'motsCles'>): string {
+export function demandeLibelle(d: Pick<DemandeCliente, 'type' | 'marque' | 'couleur' | 'lang' | 'marques' | 'couleurs' | 'matieres' | 'modeles' | 'motifs' | 'motsCles' | 'manches'>): string {
   const t = TYPES_DEMANDE.find(x => x.slug === d.type)
   const type = d.lang === 'en' ? (t?.labelEn || 'piece') : (t?.label.toLowerCase() || 'pièce')
   const couleur = d.couleurs?.length ? d.couleurs.join(' / ').toLowerCase() : d.couleur
   const marque = d.marques?.length ? d.marques.join(' / ') : d.marque
-  const details = [...(d.modeles || []), ...(d.matieres || []), ...(d.motifs || []), ...(d.motsCles || [])].map(x => x.toLowerCase())
+  const details = [...(d.modeles || []), ...(d.manches || []), ...(d.matieres || []), ...(d.motifs || []), ...(d.motsCles || [])].map(x => x.toLowerCase())
   return (d.lang === 'en' ? [couleur, marque, type, ...details] : [type, marque, ...details, couleur]).filter(Boolean).join(' ')
 }
 
@@ -180,6 +185,7 @@ export function champsDemande(b: any) {
     matieres: liste(b.matieres),
     modeles: liste(b.modeles),
     motifs: liste(b.motifs),
+    manches: liste(b.manches),
     motsCles: parseMotsCles(b.motsCles),
     budgetMax: budget > 0 ? budget : null,
     notes: String(b.notes || '').trim(),
