@@ -25,7 +25,7 @@ async function api(method: string, body?: any) {
   return res.json()
 }
 
-const VIDE = { email: '', indicatif: '+33', telephone: '', prenom: '', type: '', tailles: [] as string[], marque: '', couleurs: [] as string[], matieres: [] as string[], modeles: [] as string[], motifs: [] as string[], budgetMax: '', motsCles: '', notes: '', lang: 'fr' as 'fr' | 'en' }
+const VIDE = { email: '', indicatif: '+33', telephone: '', prenom: '', type: '', tailles: [] as string[], marques: [] as string[], couleurs: [] as string[], matieres: [] as string[], modeles: [] as string[], motifs: [] as string[], budgetMax: '', motsCles: '', notes: '', lang: 'fr' as 'fr' | 'en' }
 
 export default function DemandesClientsPanel() {
   const [activeTab, setActiveTab] = useState<Tab>('creer')
@@ -38,6 +38,8 @@ export default function DemandesClientsPanel() {
   const [ouverte, setOuverte] = useState('')
   const [editId, setEditId] = useState('')
   const [toutesCouleurs, setToutesCouleurs] = useState(false)
+  const [marquesDispo, setMarquesDispo] = useState<string[]>([])
+  const [rechercheMarque, setRechercheMarque] = useState('')
 
   const vetement = estVetement(form.type)
   const choixTailles = taillesPourType(form.type)
@@ -53,7 +55,7 @@ export default function DemandesClientsPanel() {
     setLoading(true)
     try {
       const data = await api('GET')
-      if (data.success) setDemandes(data.demandes)
+      if (data.success) { setDemandes(data.demandes); setMarquesDispo(data.marques || []) }
     } finally { setLoading(false) }
   }
   useEffect(() => { charger() }, [])
@@ -82,7 +84,7 @@ export default function DemandesClientsPanel() {
   const toggleTaille = (t: string) =>
     setForm(f => ({ ...f, tailles: f.tailles.includes(t) ? f.tailles.filter(x => x !== t) : [...f.tailles, t] }))
 
-  type Liste = 'couleurs' | 'matieres' | 'modeles' | 'motifs'
+  type Liste = 'marques' | 'couleurs' | 'matieres' | 'modeles' | 'motifs'
   const toggle = (champ: Liste, v: string) =>
     setForm(f => ({ ...f, [champ]: f[champ].includes(v) ? f[champ].filter(x => x !== v) : [...f[champ], v] }))
 
@@ -91,7 +93,7 @@ export default function DemandesClientsPanel() {
     setForm({
       ...VIDE,
       email: d.email || '', telephone: d.telephone || '', prenom: d.prenom || '', type: d.type || '',
-      tailles: d.tailles || [], marque: d.marque || '',
+      tailles: d.tailles || [], marques: d.marques?.length ? d.marques : (d.marque ? [d.marque] : []),
       couleurs: d.couleurs?.length ? d.couleurs : (d.couleur ? [d.couleur] : []),
       matieres: d.matieres || [], modeles: d.modeles || [], motifs: d.motifs || [],
       budgetMax: d.budgetMax ? String(d.budgetMax) : '', motsCles: (d.motsCles || []).join(', '),
@@ -118,9 +120,9 @@ export default function DemandesClientsPanel() {
   const input = 'w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#22209C]'
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div>
       <div className="bg-white border-b border-gray-200 sticky top-0 z-30">
-        <div className="max-w-4xl mx-auto px-4">
+        <div>
           <div className="flex">
             <button
               onClick={() => setActiveTab('creer')}
@@ -146,8 +148,8 @@ export default function DemandesClientsPanel() {
       </div>
 
       {activeTab === 'creer' && (
-        <div className="max-w-xl mx-auto px-4 py-6">
-          <form onSubmit={creer} className="bg-white rounded-xl border border-gray-200 p-5 space-y-4">
+        <div className="pt-3">
+          <form onSubmit={creer} className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
               <div className="col-span-2">
                 <label className="text-xs text-gray-500">Email <span className="text-gray-400">(email ou téléphone obligatoire)</span></label>
@@ -234,15 +236,32 @@ export default function DemandesClientsPanel() {
                 </div>
               </div>
             )}
+            <div>
+              <label className="text-xs text-gray-500">Marque <span className="text-gray-400">(marques de nos produits, plusieurs possibles)</span></label>
+              {form.marques.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 mt-1">
+                  {form.marques.map(m => (
+                    <button type="button" key={m} onClick={() => toggle('marques', m)} className={puce(true)}>{m} ✕</button>
+                  ))}
+                </div>
+              )}
+              <input value={rechercheMarque} onChange={e => setRechercheMarque(e.target.value)} placeholder="Rechercher : cavalli…" className={`${input} mt-1`} />
+              {rechercheMarque.trim().length >= 2 && (
+                <div className="flex flex-wrap gap-1.5 mt-1">
+                  {marquesDispo
+                    .filter(m => m.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().includes(rechercheMarque.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()))
+                    .slice(0, 30)
+                    .map(m => (
+                      <button type="button" key={m} onClick={() => { toggle('marques', m); setRechercheMarque('') }} className={puce(form.marques.includes(m))}>{m}</button>
+                    ))}
+                </div>
+              )}
+            </div>
             {choixMultiple('Matière', 'matieres', matieresDispo)}
             {choixMultiple('Modèle', 'modeles', modelesDispo)}
             {form.type && choixMultiple('Motif', 'motifs', MOTIF_OPTIONS)}
 
             <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="text-xs text-gray-500">Marque</label>
-                <input value={form.marque} onChange={e => setForm({ ...form, marque: e.target.value })} placeholder="ex. Cavalli" className={input} />
-              </div>
               <div>
                 <label className="text-xs text-gray-500">Budget max (€)</label>
                 <input type="number" min="0" value={form.budgetMax} onChange={e => setForm({ ...form, budgetMax: e.target.value })} className={input} />
@@ -290,7 +309,7 @@ export default function DemandesClientsPanel() {
       )}
 
       {activeTab === 'liste' && (
-        <div className="max-w-4xl mx-auto px-4 py-6 space-y-2">
+        <div className="pt-3 space-y-2">
           {loading && <p className="text-sm text-gray-500">Chargement…</p>}
           {!loading && !demandes.length && <p className="text-sm text-gray-500">Aucune demande.</p>}
           {demandes.map(d => (
@@ -298,7 +317,7 @@ export default function DemandesClientsPanel() {
             <div className="flex items-center gap-3">
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-gray-900">
-                  {TYPES_DEMANDE.find(t => t.slug === d.type)?.label} {d.marque} {[...(d.modeles || []), ...(d.matieres || []), ...(d.motifs || [])].join(' ')} {d.couleurs?.length ? d.couleurs.join('/') : d.couleur}
+                  {TYPES_DEMANDE.find(t => t.slug === d.type)?.label} {d.marques?.length ? d.marques.join(' / ') : d.marque} {[...(d.modeles || []), ...(d.matieres || []), ...(d.motifs || [])].join(' ')} {d.couleurs?.length ? d.couleurs.join('/') : d.couleur}
                   {d.tailles?.length ? <span className="text-gray-500"> · {d.tailles.join('/')}</span> : null}
                   {d.budgetMax ? <span className="text-gray-500"> · ≤ {formatPrix(d.budgetMax)} €</span> : null}
                 </p>

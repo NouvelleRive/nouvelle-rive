@@ -58,6 +58,7 @@ export type DemandeCliente = {
   budgetMax?: number | null
   lang?: 'fr' | 'en'      // langue de la cliente → langue du mail
   motsCles?: string[]     // TOUS doivent apparaître dans la fiche (nom, description, matière…)
+  marques?: string[]      // choisies dans les marques existantes (blob produits)
   couleurs?: string[]     // champs produit (mêmes listes que la création produit) :
   matieres?: string[]     //   au moins une valeur par champ rempli doit correspondre
   modeles?: string[]
@@ -100,13 +101,15 @@ function champCorrespond(valeurs: string[] | undefined, champ: unknown, fiche: s
   return valeurs.some(v => { const n = norm(v); return c.includes(n) || fiche.includes(sansPluriel(n)) })
 }
 
-export function produitCorrespond(demande: Pick<DemandeCliente, 'type' | 'tailles' | 'marque' | 'couleur' | 'budgetMax' | 'motsCles' | 'couleurs' | 'matieres' | 'modeles' | 'motifs'>, d: any): boolean {
+export function produitCorrespond(demande: Pick<DemandeCliente, 'type' | 'tailles' | 'marque' | 'couleur' | 'budgetMax' | 'motsCles' | 'marques' | 'couleurs' | 'matieres' | 'modeles' | 'motifs'>, d: any): boolean {
   if (!produitEnVente(d)) return false
   const type = TYPES_DEMANDE.find(t => t.slug === demande.type)
   if (!type) return false
   const cat = norm(categorieLabel(d.categorie)) + ' ' + norm(d.nom)
   if (!type.motsCles.some(m => cat.includes(m))) return false
-  if (demande.marque && !norm(d.marque).includes(norm(demande.marque))) return false
+  if (demande.marques?.length) {
+    if (!demande.marques.some(m => norm(m) === norm(d.marque))) return false
+  } else if (demande.marque && !norm(d.marque).includes(norm(demande.marque))) return false
   if (demande.couleur) {
     const c = norm(d.color) + ' ' + norm(d.nom)
     if (!c.includes(norm(demande.couleur))) return false
@@ -127,12 +130,13 @@ export function produitCorrespond(demande: Pick<DemandeCliente, 'type' | 'taille
 
 
 // « pantalon Cavalli noir » (FR) / « black Cavalli trousers » (EN)
-export function demandeLibelle(d: Pick<DemandeCliente, 'type' | 'marque' | 'couleur' | 'lang' | 'couleurs' | 'matieres' | 'modeles' | 'motifs' | 'motsCles'>): string {
+export function demandeLibelle(d: Pick<DemandeCliente, 'type' | 'marque' | 'couleur' | 'lang' | 'marques' | 'couleurs' | 'matieres' | 'modeles' | 'motifs' | 'motsCles'>): string {
   const t = TYPES_DEMANDE.find(x => x.slug === d.type)
   const type = d.lang === 'en' ? (t?.labelEn || 'piece') : (t?.label.toLowerCase() || 'pièce')
   const couleur = d.couleurs?.length ? d.couleurs.join(' / ').toLowerCase() : d.couleur
+  const marque = d.marques?.length ? d.marques.join(' / ') : d.marque
   const details = [...(d.modeles || []), ...(d.matieres || []), ...(d.motifs || []), ...(d.motsCles || [])].map(x => x.toLowerCase())
-  return (d.lang === 'en' ? [couleur, d.marque, type, ...details] : [type, d.marque, ...details, couleur]).filter(Boolean).join(' ')
+  return (d.lang === 'en' ? [couleur, marque, type, ...details] : [type, marque, ...details, couleur]).filter(Boolean).join(' ')
 }
 
 // ─── Téléphone / WhatsApp ────────────────────────────────────────────────────
@@ -170,7 +174,8 @@ export function champsDemande(b: any) {
   return {
     prenom: String(b.prenom || '').trim(),
     tailles: liste(b.tailles),
-    marque: String(b.marque || '').trim(),
+    marque: '',
+    marques: liste(b.marques),
     couleurs: liste(b.couleurs),
     matieres: liste(b.matieres),
     modeles: liste(b.modeles),
@@ -180,4 +185,20 @@ export function champsDemande(b: any) {
     notes: String(b.notes || '').trim(),
     lang: (b.lang === 'en' ? 'en' : 'fr') as 'fr' | 'en',
   }
+}
+
+// Marques existantes dans nos produits (dédoublonnées sans accents/casse, orthographe la plus fréquente)
+export function marquesExistantes(produits: { raw: any }[]): string[] {
+  const parNorm = new Map<string, Map<string, number>>()
+  for (const { raw } of produits) {
+    const m = String(raw?.marque || '').trim()
+    if (!m) continue
+    const k = norm(m)
+    const v = parNorm.get(k) || new Map<string, number>()
+    v.set(m, (v.get(m) || 0) + 1)
+    parNorm.set(k, v)
+  }
+  return [...parNorm.values()]
+    .map(v => [...v.entries()].sort((a, b) => b[1] - a[1])[0][0])
+    .sort((a, b) => a.localeCompare(b, 'fr'))
 }

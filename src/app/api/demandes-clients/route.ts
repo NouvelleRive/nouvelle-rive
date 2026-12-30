@@ -11,7 +11,7 @@ import { randomBytes } from 'crypto'
 import { Timestamp } from 'firebase-admin/firestore'
 import { adminAuth, adminDb } from '@/lib/firebaseAdmin'
 import { getAllProduitsCached } from '@/lib/getAllProduitsCached'
-import { TYPES_DEMANDE, produitCorrespond, estVetement, normaliserTelephone, champsDemande } from '@/lib/demandesClients'
+import { TYPES_DEMANDE, produitCorrespond, estVetement, normaliserTelephone, champsDemande, marquesExistantes } from '@/lib/demandesClients'
 import { buildProduitPath } from '@/lib/produitSlug'
 
 const STAFF_EMAILS = new Set([
@@ -49,7 +49,7 @@ export async function GET(req: NextRequest) {
     const matches = x.statut === 'active' ? matchesEnStock(all, x) : []
     return { ...x, id: d.id, token: undefined, createdAt: x.createdAt?.toMillis?.() || null, nbMatches: matches.length, matches: matches.slice(0, 12) }
   })
-  return NextResponse.json({ success: true, demandes })
+  return NextResponse.json({ success: true, demandes, marques: marquesExistantes(all) })
 }
 
 // Validation commune création / modification → champs à écrire, ou message d'erreur
