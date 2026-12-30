@@ -150,14 +150,14 @@ export default function DemandesClientsPanel() {
       {activeTab === 'creer' && (
         <div className="pt-3">
           <form onSubmit={creer} className="space-y-4">
-            <div className="grid grid-cols-2 gap-3">
-              <div className="col-span-2">
-                <label className="text-xs text-gray-500">Email <span className="text-gray-400">(email ou téléphone obligatoire)</span></label>
-                <input type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} className={input} />
-              </div>
+            <div className="space-y-3">
               <div>
                 <label className="text-xs text-gray-500">Prénom *</label>
                 <input required value={form.prenom} onChange={e => setForm({ ...form, prenom: e.target.value })} className={input} />
+              </div>
+              <div>
+                <label className="text-xs text-gray-500">Email <span className="text-gray-400">(email ou téléphone obligatoire)</span></label>
+                <input type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} className={input} />
               </div>
               <div>
                 <label className="text-xs text-gray-500">Téléphone</label>
