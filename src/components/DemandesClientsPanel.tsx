@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from 'react'
 import { auth } from '@/lib/firebaseConfig'
-import { PlusCircle, ListChecks } from 'lucide-react'
+import { PlusCircle, ListChecks, Pencil, Trash2 } from 'lucide-react'
 import { TYPES_DEMANDE, GROUPES_DEMANDE, taillesPourType, estVetement, INDICATIFS, lienWhatsApp } from '@/lib/demandesClients'
 import { formatPrix } from '@/lib/formatPrix'
 import { getColorsPrioritized } from '@/lib/couleurs'
@@ -76,9 +76,11 @@ export default function DemandesClientsPanel() {
     } finally { setBusy(false) }
   }
 
-  async function changerStatut(id: string, statut: 'active' | 'stop') {
-    await api('PATCH', { id, statut })
-    setDemandes(ds => ds.map(d => (d.id === id ? { ...d, statut } : d)))
+  async function supprimer(d: any) {
+    if (!confirm(`Supprimer la demande de ${d.prenom || 'cette cliente'} ?`)) return
+    const data = await api('DELETE', { id: d.id })
+    if (data.success) setDemandes(ds => ds.filter(x => x.id !== d.id))
+    else alert('Erreur : ' + (data.error || 'inconnue'))
   }
 
   const toggleTaille = (t: string) =>
@@ -313,43 +315,44 @@ export default function DemandesClientsPanel() {
           {loading && <p className="text-sm text-gray-500">Chargement…</p>}
           {!loading && !demandes.length && <p className="text-sm text-gray-500">Aucune demande.</p>}
           {demandes.map(d => (
-            <div key={d.id} className={`bg-white rounded-xl border border-gray-200 p-4 ${d.statut === 'stop' ? 'opacity-50' : ''}`}>
-            <div className="flex items-center gap-3">
+            <div key={d.id} className={`bg-white rounded-xl border border-gray-200 p-3 ${d.statut === 'stop' ? 'opacity-50' : ''}`}>
+            <div className="flex items-start gap-2">
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-gray-900">
-                  {TYPES_DEMANDE.find(t => t.slug === d.type)?.label} {d.marques?.length ? d.marques.join(' / ') : d.marque} {[...(d.modeles || []), ...(d.matieres || []), ...(d.motifs || [])].join(' ')} {d.couleurs?.length ? d.couleurs.join('/') : d.couleur}
+                  {[TYPES_DEMANDE.find(t => t.slug === d.type)?.label, d.marques?.length ? d.marques.join(' / ') : d.marque, ...(d.modeles || []), ...(d.matieres || []), ...(d.motifs || []), d.couleurs?.length ? d.couleurs.join('/') : d.couleur].filter(Boolean).join(' ')}
                   {d.tailles?.length ? <span className="text-gray-500"> · {d.tailles.join('/')}</span> : null}
                   {d.budgetMax ? <span className="text-gray-500"> · ≤ {formatPrix(d.budgetMax)} €</span> : null}
                 </p>
                 <p className="text-xs text-gray-500 truncate">
-                  {d.lang === 'en' ? 'EN · ' : ''}{d.prenom} {d.email} {d.telephone} {d.createdAt ? `· ${new Date(d.createdAt).toLocaleDateString('fr-FR')}` : ''}
-                  {d.envoyes?.length ? ` · ${d.envoyes.length} pièce(s) envoyée(s)` : ''}
-                  {d.stopParCliente ? ' · arrêtée par la cliente' : ''}
+                  {d.lang === 'en' ? 'EN · ' : ''}{[d.prenom, d.email, d.telephone].filter(Boolean).join(' · ')}{d.createdAt ? ` · ${new Date(d.createdAt).toLocaleDateString('fr-FR')}` : ''}
                 </p>
+                {(d.envoyes?.length > 0 || d.stopParCliente) && (
+                  <p className="text-xs text-gray-500">
+                    {d.envoyes?.length ? `${d.envoyes.length} pièce(s) envoyée(s)` : ''}{d.stopParCliente ? `${d.envoyes?.length ? ' · ' : ''}arrêtée par la cliente` : ''}
+                  </p>
+                )}
                 {d.motsCles?.length > 0 && <p className="text-xs text-gray-600 truncate">Mots-clés : {d.motsCles.join(', ')}</p>}
                 {d.notes && <p className="text-xs text-gray-400 italic truncate">{d.notes}</p>}
               </div>
-              {d.nbMatches > 0 && (
+              <div className="flex gap-1.5 shrink-0">
+                <button onClick={() => modifier(d)} title="Modifier" className="p-2 bg-blue-100 text-blue-600 rounded-lg"><Pencil size={16} /></button>
+                <button onClick={() => supprimer(d)} title="Supprimer" className="p-2 bg-red-100 text-red-600 rounded-lg"><Trash2 size={16} /></button>
+              </div>
+            </div>
+            {(d.nbMatches > 0) && (
+              <div className="flex gap-2 mt-2">
                 <button onClick={() => setOuverte(o => (o === d.id ? '' : d.id))}
-                  className="text-xs bg-[#22209C] text-white rounded-full px-3 py-1.5 whitespace-nowrap">
+                  className="text-xs bg-[#22209C] text-white rounded-full px-3 py-1 whitespace-nowrap">
                   {d.nbMatches} en stock
                 </button>
-              )}
-              {d.telephone && d.matches?.length > 0 && (
-                <a href={lienWhatsApp(d, d.matches.slice(0, 5).map((p: any) => p.url))} target="_blank" rel="noopener noreferrer"
-                  className="text-xs bg-[#25D366] text-white rounded-lg px-3 py-1.5 whitespace-nowrap">
-                  WhatsApp
-                </a>
-              )}
-              <button onClick={() => modifier(d)}
-                className="text-xs border border-gray-200 rounded-lg px-3 py-1.5 text-gray-600 hover:border-[#22209C]">
-                Modifier
-              </button>
-              <button onClick={() => changerStatut(d.id, d.statut === 'stop' ? 'active' : 'stop')}
-                className="text-xs border border-gray-200 rounded-lg px-3 py-1.5 text-gray-600 hover:border-[#22209C]">
-                {d.statut === 'stop' ? 'Réactiver' : 'Arrêter'}
-              </button>
-            </div>
+                {d.telephone && d.matches?.length > 0 && (
+                  <a href={lienWhatsApp(d, d.matches.slice(0, 5).map((p: any) => p.url))} target="_blank" rel="noopener noreferrer"
+                    className="text-xs bg-[#25D366] text-white rounded-full px-3 py-1 whitespace-nowrap">
+                    WhatsApp
+                  </a>
+                )}
+              </div>
+            )}
             {ouverte === d.id && d.matches?.length > 0 && (
               <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 mt-3">
                 {d.matches.map((m: any) => (

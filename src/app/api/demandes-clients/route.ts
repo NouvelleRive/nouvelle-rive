@@ -2,7 +2,8 @@
 // Demandes clientes (vendeuse + admin) :
 //  GET   → liste des demandes (limit 300, jamais de scan complet)
 //  POST  → crée une demande + renvoie les pièces déjà en stock qui correspondent (blob, 0 read)
-//  PATCH → change le statut (active / stop)
+//  PATCH → change le statut (active / stop) ou modifie la demande
+//  DELETE → supprime la demande (poubelle)
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
@@ -100,5 +101,13 @@ export async function PATCH(req: NextRequest) {
   }
   if (!['active', 'stop'].includes(b.statut)) return NextResponse.json({ success: false, error: 'Paramètres invalides' }, { status: 400 })
   await ref.update({ statut: b.statut, majAt: Timestamp.now() })
+  return NextResponse.json({ success: true })
+}
+
+export async function DELETE(req: NextRequest) {
+  if (!(await staff(req))) return deny()
+  const { id } = await req.json().catch(() => ({}))
+  if (!id) return NextResponse.json({ success: false, error: 'Paramètres invalides' }, { status: 400 })
+  await adminDb.collection('demandesClients').doc(String(id)).delete()
   return NextResponse.json({ success: true })
 }
