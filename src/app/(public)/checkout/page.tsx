@@ -22,9 +22,13 @@ type AdresseLivraison = {
   adresse: string
   codePostal: string
   ville: string
+  etat?: string
   pays: string
   paysCode: string
 }
+
+// Pays où l'état / la province est indispensable à La Poste locale.
+const PAYS_AVEC_ETAT = ['US', 'CA', 'AU']
 
 const bleuElectrique = '#0000FF'
 const cleanProductName = (nom: string) => nom.replace(/^[A-Z]+\d*\s*[-–]\s*/i, '')
@@ -127,7 +131,9 @@ function CheckoutContent() {
         body: JSON.stringify({
           items: items.map(i => ({ id: i.id, nom: i.nom, prix: i.prix, imageUrl: i.imageUrl })),
           clientInfo,
-          adresse: modeLivraison === 'livraison' ? adresse : null,
+          adresse: modeLivraison === 'livraison'
+            ? { ...adresse, etat: PAYS_AVEC_ETAT.includes(adresse.paysCode) ? (adresse.etat || '').trim() : undefined }
+            : null,
           modeLivraison,
           paysCode: modeLivraison === 'livraison' ? adresse.paysCode : 'FR',
           attribution,
@@ -379,6 +385,14 @@ function CheckoutContent() {
                       ))}
                     </select>
                   </div>
+                  {PAYS_AVEC_ETAT.includes(adresse.paysCode) && (
+                    <div>
+                      <label className="block mb-2" style={{ fontSize: '10px', letterSpacing: '0.1em', color: '#666' }}>
+                        {t('ÉTAT / PROVINCE *', 'STATE / PROVINCE *', lang)}
+                      </label>
+                      <input type="text" required value={adresse.etat || ''} onChange={(e) => setAdresse({ ...adresse, etat: e.target.value })} className="w-full px-0 py-3 border-0 border-b border-black focus:outline-none focus:border-b-2" style={{ fontSize: '14px', background: 'transparent' }} />
+                    </div>
+                  )}
                 </div>
               </div>
             )}

@@ -34,6 +34,7 @@ type Commande = {
     adresse: string
     codePostal: string
     ville: string
+    etat?: string
     pays: string
   }
 }
@@ -258,6 +259,7 @@ export default function CommandeDetailPage() {
                     <p className="text-sm text-gray-600">
                       {commande.adresse.codePostal} {commande.adresse.ville}
                     </p>
+                    {commande.adresse.etat && <p className="text-sm text-gray-600">{commande.adresse.etat}</p>}
                     <p className="text-sm text-gray-600">{commande.adresse.pays}</p>
                   </>
                 )}

@@ -109,6 +109,7 @@ export async function sendConfirmationCommande(params: {
           <br>${pick(lang, 'Adresse de livraison', 'Delivery address')} :<br>
           ${adresse.adresse || adresse.rue || ''}<br>
           ${adresse.codePostal || ''} ${adresse.ville || ''}<br>
+          ${adresse.etat ? `${adresse.etat}<br>` : ''}
           ${adresse.pays || ''}
         ` : ''}
       </p>

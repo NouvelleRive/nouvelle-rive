@@ -35,6 +35,7 @@ interface Commande {
     complementAdresse?: string
     codePostal: string
     ville: string
+    etat?: string // état / province (US, CA, AU…) — à écrire sur le colis
     pays: string
   } | null
   statut: 'payée' | 'preparee' | 'expediee' | 'retiree' | 'annulee'
@@ -180,6 +181,7 @@ export default function CommandesPanel({
               complementAdresse: data.shippingAddress.addressLine2 || '',
               codePostal: data.shippingAddress.postalCode || data.shippingAddress.codePostal || '',
               ville: data.shippingAddress.city || data.shippingAddress.ville || '',
+              etat: data.shippingAddress.stateOrProvince || data.shippingAddress.etat || '',
               pays: data.shippingAddress.country || data.shippingAddress.pays || 'US',
             } : null,
             statut,
@@ -468,6 +470,8 @@ export default function CommandesPanel({
                 {adresse.rue || adresse.adresse}<br />
                 {adresse.complementAdresse && <>{adresse.complementAdresse}<br /></>}
                 {adresse.codePostal} {adresse.ville}<br />
+                {adresse.etat && <span className="inline-block my-0.5 px-1.5 bg-yellow-200 font-bold text-gray-900">État : {adresse.etat}</span>}
+                {adresse.etat && <br />}
                 {adresse.pays}
               </p>
             ) : (
@@ -665,8 +669,14 @@ export default function CommandesPanel({
                   {commandePourExpedition.client.prenom} {commandePourExpedition.client.nom}<br />
                   {commandePourExpedition.adresse.rue || commandePourExpedition.adresse.adresse}<br />
                   {commandePourExpedition.adresse.codePostal} {commandePourExpedition.adresse.ville}<br />
+                  {commandePourExpedition.adresse.etat && <><span className="font-bold">{commandePourExpedition.adresse.etat}</span><br /></>}
                   <span className="font-medium">{commandePourExpedition.adresse.pays}</span>
                 </p>
+                {commandePourExpedition.adresse.etat && (
+                  <p className="mt-2 p-2 bg-yellow-100 border border-yellow-400 rounded text-sm font-bold text-yellow-900">
+                    ⚠️ Écris bien l'état « {commandePourExpedition.adresse.etat} » sur le bordereau à La Poste, sinon le colis risque de revenir.
+                  </p>
+                )}
               </div>
             )}
 

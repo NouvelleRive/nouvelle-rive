@@ -751,6 +751,7 @@ export async function POST(request: Request) {
                     <p style="margin: 5px 0 0 0;">
                       ${adresse.adresse || adresse.rue || ''}<br>
                       ${adresse.codePostal || ''} ${adresse.ville || ''}<br>
+                      ${adresse.etat ? `<strong>${adresse.etat}</strong><br>` : ''}
                       ${adresse.pays || ''}
                     </p>
                   </div>

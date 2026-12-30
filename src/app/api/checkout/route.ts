@@ -291,6 +291,7 @@ export async function POST(request: Request) {
         addressLine1: adresse.adresse || adresse.rue,
         locality: adresse.ville,
         postalCode: adresse.codePostal,
+        ...(adresse.etat ? { administrativeDistrictLevel1: adresse.etat } : {}),
         country: codePays
       }
     }

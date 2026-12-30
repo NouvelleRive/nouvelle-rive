@@ -26,6 +26,7 @@ interface Commande {
     complementAdresse?: string
     codePostal: string
     ville: string
+    etat?: string
     pays: string
   }
   dateCommande: Date
@@ -134,6 +135,7 @@ export default function BordereauPage() {
                   <p>{adresse.rue || adresse.adresse}</p>
                   {adresse.complementAdresse && <p>{adresse.complementAdresse}</p>}
                   <p className="font-semibold mt-1">{adresse.codePostal} {adresse.ville}</p>
+                  {adresse.etat && <p className="font-bold text-lg">{adresse.etat}</p>}
                   <p>{adresse.pays}</p>
                 </div>
               )}

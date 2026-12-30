@@ -47,6 +47,7 @@ function BordereauContent() {
         <p>{adresse.rue || adresse.adresse}</p>
         {adresse.complementAdresse && <p>{adresse.complementAdresse}</p>}
         <p>{adresse.codePostal} {adresse.ville}</p>
+        {adresse.etat && <p className="font-bold">{adresse.etat}</p>}
         <p>{adresse.pays}</p>
         {client.email && <p className="text-sm text-gray-600">{client.email}</p>}
         {client.telephone && <p className="text-sm text-gray-600">{client.telephone}</p>}
