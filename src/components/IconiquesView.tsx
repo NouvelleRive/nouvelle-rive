@@ -10,7 +10,7 @@ import { useLang, t } from '@/lib/i18n'
 import { getCloudinaryUrl } from '@/lib/cloudinary'
 import InfiniteImageMarquee from '@/components/InfiniteImageMarquee'
 import IconiquesCourbe from '@/components/IconiquesCourbe'
-import IconiquesGrille from '@/components/IconiquesGrille'
+import IconiquesListe from '@/components/IconiquesListe'
 import { getImageTransform, imageTransformStyle, type ImageTransform } from '@/lib/imageTransform'
 
 /**
@@ -457,8 +457,6 @@ export default function IconiquesView({
   if (showCover) {
     return (
       <main className="bg-white" style={{ fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif' }}>
-        {/* Quadrillage 9:16 de toutes les favorites (même template vintage + upcy) ;
-            ancien carrousel courbe : voir IconiquesCourbe, encore utilisé en bas des pages pièce */}
         <div className="px-6 py-5 md:py-8 text-center">
           <h1
             id="titre"
@@ -469,12 +467,28 @@ export default function IconiquesView({
           </h1>
         </div>
         <style>{`.titre-courbe br { display: none }`}</style>
-        <IconiquesGrille
-          items={itemsCourbe}
+        {/* Format « chineuse vedette » de l'accueil : vidéo à gauche, titre + texte à droite, l'une sous l'autre
+            (ancien quadrillage : IconiquesGrille) */}
+        <IconiquesListe
+          items={iconiques.map((item, idx) => {
+            const tr = getImageTransform(item.imageTransforms, 0)
+            return {
+              key: item.id,
+              numero: idx + 1,
+              titre: lang === 'en' && item.nomEn ? item.nomEn : item.nom,
+              accroche: (lang === 'en' && item.pourquoiMustEn ? item.pourquoiMustEn : item.pourquoiMust) || '',
+              texte: (lang === 'en' && item.histoireEn ? item.histoireEn : item.histoire) || '',
+              image: item.images?.[0],
+              video: item.videoCouverture || undefined,
+              position: `${tr.x}% ${tr.y}%`,
+            }
+          })}
+          lienLabel={t('Voir les pièces', 'See the pieces', lang)}
           onOpen={(idx) => {
             setSlideDir('forward')
             setCurrentIndex(idx)
             setShowCover(false)
+            window.scrollTo({ top: 0 })
           }}
         />
       </main>
